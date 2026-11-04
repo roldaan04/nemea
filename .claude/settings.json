@@ -4,14 +4,18 @@
       "Bash(npm run *)",
       "Bash(npm install*)",
       "Bash(npx expo *)",
+      "Bash(npx create-expo-app*)",
       "Bash(npx tsc*)",
       "Bash(npx eslint*)",
       "Bash(npx prettier*)",
       "Bash(npx jest*)",
+      "Bash(uv init*)",
+      "Bash(uv python *)",
       "Bash(uv run *)",
       "Bash(uv add *)",
       "Bash(uv sync*)",
       "Bash(docker compose *)",
+      "Bash(git init*)",
       "Bash(git status*)",
       "Bash(git diff*)",
       "Bash(git log*)",
@@ -23,7 +27,10 @@
       "Read(./**/.env)",
       "Read(./**/.env.local)",
       "Read(./**/.env.production)",
-      "Bash(git push --force*)"
+      "Bash(git push*)",
+      "Bash(git remote add*)",
+      "Bash(git remote set-url*)",
+      "Bash(gh *)"
     ]
   }
 }
