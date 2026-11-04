@@ -1,65 +1,60 @@
-# NEMEA — kit de arranque para Claude Code
+# NEMEA
 
 > Hazlo. Mídelo. Supéralo.
 
-## Qué contiene
+App móvil de retos físicos y de habilidad con competición social: retos medibles, Liga semanal
+(3 huecos), rankings mensuales, progresión y recompensas. **Pagar mejora la experiencia, nunca la
+posición en el ranking.**
+
+## Estructura
+
 ```
-CLAUDE.md                          ← instrucciones permanentes del proyecto
-.claude/
-  settings.json                    ← permisos (comandos permitidos, .env bloqueado)
-  skills/
-    nemea-design/                  ← sistema de diseño Deep Teal
-      SKILL.md
-      assets/tokens.ts             ← tokens listos para copiar al tema
-      assets/lambda.svg            ← Λ (isotipo simple, SVG definitivo)
-      references/componentes.md
-      references/pantallas.md
-    nemea-producto/SKILL.md        ← reglas de negocio e invariantes testeables
-    architecture/SKILL.md          ← arquitectura y convenciones
+apps/
+  mobile/        Expo SDK 58 + React Native + TypeScript strict + Expo Router
+  api/           FastAPI + Python 3.12 + SQLAlchemy 2 + Alembic + PostgreSQL
+infra/           docker-compose (PostgreSQL 17 local)
 docs/
   producto.md · marca.md · roadmap.md · decisiones-pendientes.md
-  referencias/moodboard-pantallas.png · logos-vista-general.png
-.env.example · .gitignore
+  adr/           decisiones de arquitectura
+  brand/logos/   pack maestro de logos (SVG/PNG, iconos de app, splash)
+  referencias/   moodboard de pantallas y vista general de logos
+.claude/         instrucciones y skills para Claude Code (CLAUDE.md en la raíz)
+.github/         CI (lint, typecheck y tests de móvil y API)
 ```
 
-## Requisitos en tu máquina
-- Node.js LTS (20+) y npm
-- Python 3.12 + [uv](https://docs.astral.sh/uv/)
-- Docker Desktop (PostgreSQL local)
-- Git + cuenta de GitHub
-- App **Expo Go** en el móvil (o Android Studio / Xcode)
-- Claude Code instalado
+## Requisitos
 
-## Arranque
+- Node.js 24 LTS (`.nvmrc`) y npm
+- Python 3.12 gestionado con [uv](https://docs.astral.sh/uv/)
+- Docker Desktop
+- App **Expo Go** en el móvil (último SDK) o un build de desarrollo con EAS
+
+## Puesta en marcha
+
 ```bash
-# 1. Descomprime y entra
-unzip nemea-kit.zip && cd nemea
-git init && git add . && git commit -m "chore: kit inicial NEMEA"
+# 1. Base de datos
+docker compose -f infra/docker-compose.yml up -d db
 
-# 2. Abre Claude Code en la carpeta
-claude
+# 2. API
+cd apps/api
+cp .env.example .env
+uv sync && uv run alembic upgrade head
+uv run uvicorn app.main:create_app --factory --reload   # http://localhost:8000/docs
+
+# 3. Móvil (otra terminal)
+cd apps/mobile
+npm install
+npx expo start                                          # escanea el QR con Expo Go
 ```
 
-## Primer prompt para pegar en Claude Code
-```
-Lee CLAUDE.md, docs/roadmap.md y las skills nemea-design, nemea-producto y architecture.
-Mira las imágenes de docs/referencias.
+Comandos de calidad y detalles: `CLAUDE.md`, `apps/api/README.md` y `apps/mobile/README.md`.
 
-Vamos con la Fase 0. Antes de tocar nada:
-1. Resúmeme en 10 líneas qué has entendido del producto y de la marca.
-2. Propón el plan de la Fase 0: comandos de scaffolding (create-expo-app con plantilla TS y
-   Expo Router; FastAPI con uv), árbol de carpetas resultante, dependencias exactas,
-   componentes base y tests.
-3. Dime qué decisiones pendientes te afectan en esta fase.
+## Estado
 
-Espera mi OK antes de ejecutar.
-```
-
-## Prompts útiles para siguientes fases
-- «Fase 0, paso 2: construye la pantalla de Inicio con datos mock siguiendo `references/pantallas.md` y el moodboard. Pasa la checklist de nemea-design al terminar.»
-- «Fase 3: implementa las reglas R1–R9 de nemea-producto con modelos, migración Alembic, endpoints y tests en `tests/rules/`. Primero el plan.»
-- «Revisa este PR contra la tabla Permitido/Prohibido de nemea-producto.»
+Fase 0 (fundaciones) completada. Siguiente: Fase 1, identidad y perfil (`docs/roadmap.md`).
 
 ## Pendiente de tu lado
-- Cerrar la viabilidad legal del nombre antes de crear cuentas de tienda o assets públicos.
-- Crear el proyecto Supabase de desarrollo cuando lleguéis a la Fase 1.
+
+- Cerrar la viabilidad legal del nombre y el dominio antes de crear cuentas de tienda (el bundle id
+  `com.tuadministrativo.nemea` es provisional).
+- Crear el proyecto Supabase de desarrollo para la Fase 1.

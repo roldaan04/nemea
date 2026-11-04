@@ -2,15 +2,16 @@
 
 Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde y una demo funcionando.
 
-## Fase 0 · Fundaciones
-- [ ] Monorepo según skill `architecture` (`apps/mobile`, `apps/api`, `infra`, `docs`).
-- [ ] `apps/mobile`: Expo + TS strict + Expo Router + ESLint/Prettier + Jest. Tema oscuro fijo.
-- [ ] Copiar `tokens.ts` a `src/shared/theme/`, cargar Sora e Inter, `src/shared/brand.ts` (APP_NAME, slogan).
-- [ ] Componentes base: Button, Chip, SegmentedTabs, Card, StatTile, EmptyState, Skeleton, Wordmark.
-- [ ] Shell de navegación con las 5 tabs y pantallas placeholder con datos mock.
-- [ ] `apps/api`: FastAPI + settings + `/health` + SQLAlchemy 2 + Alembic + pytest + Ruff.
-- [ ] `infra/docker-compose.yml` con PostgreSQL local. `.env.example` de ambas apps.
-- [ ] CI GitHub Actions (lint + typecheck + tests).
+## Fase 0 · Fundaciones ✅ (2026-11-04)
+- [x] Monorepo según skill `architecture` (`apps/mobile`, `apps/api`, `infra`, `docs`). ADR 0001.
+- [x] `apps/mobile`: Expo SDK 58 + TS strict + Expo Router + ESLint/Prettier + Jest/RNTL. Tema oscuro fijo.
+- [x] `tokens.ts` en `src/shared/theme/` (sincronizado con la skill), Sora e Inter con splash, `src/shared/brand.ts` + `app.config.ts`.
+- [x] Iconos de app (iOS, adaptive Android) y splash nativo (isotipo) desde `docs/brand/logos/`.
+- [x] Componentes base: Button, Chip, SegmentedTabs, Card, StatTile, EmptyState, ErrorState, Skeleton, Wordmark, TabBar (+ AppText, Avatar, Photo, Screen, SectionHeader).
+- [x] Shell de navegación con las 5 tabs; Inicio maquetada con datos mock; resto con EmptyState.
+- [x] `apps/api`: FastAPI + settings + `/health` + `/health/ready` + errores `{code, message, details}` + logging estructurado + SQLAlchemy 2 + Alembic + pytest + Ruff + mypy.
+- [x] `infra/docker-compose.yml` con PostgreSQL 17 local. `.env.example` de ambas apps.
+- [x] CI GitHub Actions (lint + typecheck + tests de móvil y API). *Pendiente de primera ejecución tras el push.*
 
 ## Fase 1 · Identidad y perfil
 - [ ] Supabase Auth en móvil (email; Apple/Google después). Validación JWT en API (JWKS).

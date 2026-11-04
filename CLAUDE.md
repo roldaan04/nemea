@@ -48,19 +48,25 @@ Una tarea suele requerir varias: p. ej. un endpoint de intentos = `ingenieria-ca
 - Conversación, docs y textos de UI: **español de España** (tuteo, tono directo y retador).
 - Código, nombres de tablas, endpoints y commits: inglés. Commits estilo Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`).
 
-## Comandos (actualiza esta sección cuando existan)
+## Comandos
+Requisitos: Node 24 LTS (`.nvmrc`), Python 3.12 vía `uv`, Docker Desktop.
+
 ```bash
-# Móvil
-cd apps/mobile && npx expo start
-npm run lint && npm run typecheck && npm test
-
-# API
-cd apps/api && uv run uvicorn app.main:app --reload
-uv run pytest && uv run ruff check . && uv run ruff format --check .
-uv run alembic upgrade head
-
-# Base de datos local
+# Base de datos local (PostgreSQL 17 en el puerto 5433; crea también nemea_test)
 docker compose -f infra/docker-compose.yml up -d db
+
+# Móvil (desde apps/mobile)
+npm install
+npx expo start                      # Expo Go: escanea el QR (misma red Wi-Fi)
+npm run lint && npm run typecheck && npm test
+npx expo-doctor                     # compatibilidad de dependencias con el SDK
+npx expo install <paquete>          # SIEMPRE en lugar de npm install para libs de Expo/RN
+
+# API (desde apps/api; .env a partir de .env.example)
+uv sync
+uv run alembic upgrade head
+uv run uvicorn app.main:create_app --factory --reload            # http://localhost:8000/docs
+uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
 ```
 
 ## Definición de "hecho"
