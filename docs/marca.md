@@ -12,7 +12,8 @@
 - Vertical: isotipo arriba, wordmark y slogan debajo.
 - Isotipo solo; icono de app oscuro (principal) y turquesa; Λ sola para tamaños mínimos.
 - Tipografía del wordmark: Sora.
-- **Pendiente:** exportar SVG/PNG definitivos del pack (Claude Design) a `apps/mobile/assets/brand/` y generar iconos de app (1024 px), adaptive icon Android y splash.
+- **Pack maestro:** `docs/brand/logos/` (v1.0, ver `LEEME.txt`). La app usa un subconjunto en `apps/mobile/assets/brand/`: icono iOS 1024, adaptive icon Android (foreground + monochrome, fondo `bg`), splash-icon y los SVG de isotipo, Λ y wordmark (reproducidos como componentes en `src/shared/components/logo/`).
+- **Falta para fases posteriores:** icono de notificación Android (silueta blanca, Fase 7), variantes dark/tinted de icono iOS 18 (opcional), gráfico de Play Store 1024×500 (Fase 9).
 
 ## Dirección visual
 Dark Sport-Tech / Deep Teal. Sistema completo en la skill `nemea-design`.

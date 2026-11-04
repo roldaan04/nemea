@@ -12,7 +12,7 @@ Ubicación: `apps/mobile/src/shared/components/`. Cada componente: tipado estric
 ## Chip / Badge
 - Pill (`radius.full`), alto 28, padding horizontal 10, gap 6, bg `surface` o transparente con borde `border`.
 - Variantes semánticas:
-  - `league` → icono trofeo `coins` + "Liga"
+  - `league` → icono trofeo `ranking` + "Liga" (nunca dorado: `coins` es solo monedas)
   - `free` → icono diamante `diamonds` + "Libre"
   - `attempts` → "2 intentos"
   - `cost` → icono moneda `coins` + "150"
@@ -51,7 +51,7 @@ Ubicación: `apps/mobile/src/shared/components/`. Cada componente: tipado estric
 - Usuario actual: borde 1.5 `primary` + bg `primarySoft`; se mantiene "pegado" (sticky) si queda fuera de vista.
 
 ## Podium
-- Tres columnas (2.º · 1.º · 3.º), avatar 72 el 1.º y 56 los demás, anillo `primary` en el 1.º, corona `coins` sobre los tres, insignia numérica en el avatar.
+- Tres columnas (2.º · 1.º · 3.º), avatar 72 el 1.º y 56 los demás, anillo `primary` en el 1.º, corona `ranking` sobre los tres, insignia numérica en el avatar.
 - Nombre `label`, puntos `bodyStrong` tabulares.
 
 ## LeagueSlotCard (Inicio · "Tus retos de Liga 2/3")

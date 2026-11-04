@@ -21,15 +21,16 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 
 ## Legal y tiendas
 14. Viabilidad de la marca NEMEA (clases 9/41/42) y dominio definitivo antes de assets públicos.
+    - **Provisional (2026-11-04):** bundle id iOS y package Android `com.tuadministrativo.nemea`, scheme `nemea`, centralizados en `apps/mobile/src/shared/brand.ts`. Cerrar antes de la primera subida a tiendas (Fase 9): cambiarlos después crea una app nueva.
 15. Edad mínima y tratamiento de menores (vídeos de personas, ranking público, chat de grupo).
 16. RGPD: base legal para vídeos, consentimiento de anuncios (UMP en UE, ATT en iOS), política de privacidad.
 17. Compras: monedas y Premium deben ir por IAP de Apple/Google; ¿RevenueCat o integración directa?
 18. Premios reales con diamantes (fase futura): revisar normativa de sorteos/juego para evitar que se considere apuesta.
 
 ## Diseño
-19. Tipografías definitivas (Sora + Inter propuestas) y SVG definitivos del logo.
 20. Colores de estado (success/warning/danger) propuestos en `tokens.ts`: validar en pantallas reales.
-21. ¿Modo claro alguna vez? (v1: solo oscuro).
 
 ## Decidido
-- (vacío)
+- **#19 · Tipografías y logos (2026-11-04):** Sora (titulares, cifras, wordmark) + Inter (UI). SVG definitivos del pack v1.0 en `docs/brand/logos/`.
+- **#21 · Modo de color (2026-11-04):** v1 solo modo oscuro (`userInterfaceStyle: 'dark'`). Un modo claro futuro requeriría revisar tokens y contrastes.
+- **Color del ranking (2026-11-04):** trofeo, coronas, podio y chip de Liga en `ranking`; `coins` exclusivo de monedas (un color, un significado).

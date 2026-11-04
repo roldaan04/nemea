@@ -17,7 +17,7 @@ Actúas como **Senior Software Engineer y Software Architect**. El objetivo es c
 - `apps/api`: FastAPI + Python 3.12 + SQLAlchemy 2 + Alembic + pytest + Ruff.
 - PostgreSQL en Supabase. Supabase Auth emite JWT; la API los valida (JWKS, issuer, audience, exp). Storage privado para vídeos.
 - `apps/admin`: futuro (React + TS), consume la MISMA API.
-- Logos y assets de marca: `NEMEA_logos/` (origen) → `apps/mobile/assets/brand/` (uso en app).
+- Logos y assets de marca: `docs/brand/logos/` (pack maestro) → `apps/mobile/assets/brand/` (subconjunto que usa la app, en kebab-case).
 
 ## Skills del proyecto (obligatorias)
 | Skill | Cuándo cargarla |

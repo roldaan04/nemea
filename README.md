@@ -11,7 +11,7 @@ CLAUDE.md                          ← instrucciones permanentes del proyecto
     nemea-design/                  ← sistema de diseño Deep Teal
       SKILL.md
       assets/tokens.ts             ← tokens listos para copiar al tema
-      assets/lambda.svg            ← Λ provisional
+      assets/lambda.svg            ← Λ (isotipo simple, SVG definitivo)
       references/componentes.md
       references/pantallas.md
     nemea-producto/SKILL.md        ← reglas de negocio e invariantes testeables
@@ -61,6 +61,5 @@ Espera mi OK antes de ejecutar.
 - «Revisa este PR contra la tabla Permitido/Prohibido de nemea-producto.»
 
 ## Pendiente de tu lado
-- Exportar los SVG definitivos del logo (Claude Design) a `apps/mobile/assets/brand/` cuando exista la app.
 - Cerrar la viabilidad legal del nombre antes de crear cuentas de tienda o assets públicos.
 - Crear el proyecto Supabase de desarrollo cuando lleguéis a la Fase 1.
