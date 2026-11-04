@@ -1,0 +1,26 @@
+# Entorno local de NEMEA. Uso: docker compose -f infra/docker-compose.yml up -d db
+name: nemea
+
+services:
+  db:
+    # Misma versión mayor que Supabase (PG 17); revisar al crear el proyecto Supabase (Fase 1).
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nemea
+      POSTGRES_PASSWORD: nemea # solo desarrollo local; nunca reutilizar fuera de esta máquina
+      POSTGRES_DB: nemea
+    ports:
+      # 5433 en el host para no chocar con un PostgreSQL nativo en 5432.
+      - '${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - nemea-db:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nemea -d nemea']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  nemea-db:
