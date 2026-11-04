@@ -1,10 +1,16 @@
-import { Text, View } from 'react-native';
+import { Target } from 'lucide-react-native';
 
-// Placeholder de la Fase 0, bloque 1: se sustituye en los bloques 3 y 4.
+import { EmptyState, Screen } from '@/shared/components';
+
+// Placeholder de la Fase 0: el catálogo llega en la Fase 2.
 export default function ChallengesScreen() {
   return (
-    <View>
-      <Text accessibilityRole="header">Retos</Text>
-    </View>
+    <Screen title="Retos">
+      <EmptyState
+        icon={Target}
+        title="Los retos están en camino"
+        message="Muy pronto podrás elegir tu reto, medirte y subir en el ranking."
+      />
+    </Screen>
   );
 }

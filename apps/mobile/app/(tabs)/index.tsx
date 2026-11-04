@@ -1,10 +1,12 @@
-import { Text, View } from 'react-native';
+import { House } from 'lucide-react-native';
 
-// Placeholder de la Fase 0, bloque 1: se sustituye en los bloques 3 y 4.
+import { EmptyState, Screen } from '@/shared/components';
+
+// Provisional hasta el bloque 4 (Inicio maquetada con datos mock).
 export default function HomeScreen() {
   return (
-    <View>
-      <Text accessibilityRole="header">Inicio</Text>
-    </View>
+    <Screen title="Inicio">
+      <EmptyState icon={House} title="Tu inicio está en camino" message="En construcción." />
+    </Screen>
   );
 }

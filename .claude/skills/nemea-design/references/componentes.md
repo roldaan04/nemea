@@ -10,7 +10,7 @@ Ubicación: `apps/mobile/src/shared/components/`. Cada componente: tipado estric
 - loading: spinner del color del texto; mantiene ancho; ignora pulsaciones.
 
 ## Chip / Badge
-- Pill (`radius.full`), alto 28, padding horizontal 10, gap 6, bg `surface` o transparente con borde `border`.
+- Pill (`radius.full`), alto `sizes.chipHeight` (28), padding horizontal `space[3]`, gap `space[1]` (rejilla de 4), bg `surface` con borde `border`.
 - Variantes semánticas:
   - `league` → icono trofeo `ranking` + "Liga" (nunca dorado: `coins` es solo monedas)
   - `free` → icono diamante `diamonds` + "Libre"

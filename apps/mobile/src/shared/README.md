@@ -1,0 +1,28 @@
+# `src/shared`
+
+Código transversal de la app. **No importa nunca de `src/features/`** (dependencias en una sola
+dirección: `features` → `shared`).
+
+| Carpeta / archivo | Responsabilidad                                                                                                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `theme/`          | `tokens.ts` (única fuente de estilos, idéntica a la de la skill `nemea-design`), fuentes, tema de navegación.                                                                                                 |
+| `brand.ts`        | Nombre, slogan, scheme e identificadores de tienda. Única fuente de la marca.                                                                                                                                 |
+| `components/`     | Componentes base de `componentes.md`: `AppText`, `Button`, `Card`, `Chip`, `EmptyState`, `ErrorState`, `Screen`, `SegmentedTabs`, `Skeleton`, `StatTile`, `TabBar` y logos (`Isotipo`, `Lambda`, `Wordmark`). |
+| `hooks/`          | Hooks genéricos (`useReduceMotion`).                                                                                                                                                                          |
+| `util/`           | Utilidades puras (`formatNumber` es-ES con miles en 4 cifras, `pluralize`).                                                                                                                                   |
+
+## Reglas que se comprueban automáticamente
+
+- ESLint prohíbe colores hex fuera de `theme/tokens.ts` y el literal «NEMEA» fuera de `brand.ts`.
+- `tokens.test.ts` verifica el contraste WCAG de la paleta y que los tokens coinciden con la skill.
+- `logoPaths.test.ts` verifica que los logos coinciden con los SVG maestros.
+
+## Convenciones de componentes
+
+- Solo tokens; nada de tamaños o colores sueltos.
+- Todo lo pulsable con `accessibilityRole` y etiqueta; área táctil ≥ 44 (usa `hitSlop` si la pieza
+  visual es menor).
+- Iconos de `lucide-react-native` (outline); los de sistema económico, rellenos con su color
+  funcional. Un color, un significado: `ranking` para ranking/Liga, `coins` solo monedas.
+- Animaciones respetan `useReduceMotion`.
+- Test colocado junto al componente (`*.test.tsx`) con render, accesibilidad e interacción.

@@ -24,11 +24,10 @@ describe('Navegación por tabs', () => {
 
     expect(router.getPathname()).toBe('/');
     expect(screen.getByRole('header', { name: 'Inicio' })).toBeOnTheScreen();
-    // La tab bar por defecto expone role="button"; el bloque 3 la sustituye por TabBar propia
-    // con role="tab" y este test pasará a comprobar el rol.
     for (const label of ['Inicio', 'Retos', 'Ranking', 'Amigos', 'Perfil']) {
-      expect(screen.getByLabelText(new RegExp(`^${label}`))).toBeOnTheScreen();
+      expect(screen.getByRole('tab', { name: label })).toBeOnTheScreen();
     }
+    expect(screen.getByRole('tab', { name: 'Inicio' })).toBeSelected();
   });
 
   it.each([

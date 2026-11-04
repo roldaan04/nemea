@@ -1,10 +1,16 @@
-import { Text, View } from 'react-native';
+import { Users } from 'lucide-react-native';
 
-// Placeholder de la Fase 0, bloque 1: se sustituye en los bloques 3 y 4.
+import { EmptyState, Screen } from '@/shared/components';
+
+// Placeholder de la Fase 0: amigos y grupos llegan en la Fase 7.
 export default function FriendsScreen() {
   return (
-    <View>
-      <Text accessibilityRole="header">Amigos</Text>
-    </View>
+    <Screen title="Amigos">
+      <EmptyState
+        icon={Users}
+        title="Aquí estará tu gente"
+        message="Pronto podrás invitar a tus amigos, crear grupos y ver quién va por delante."
+      />
+    </Screen>
   );
 }

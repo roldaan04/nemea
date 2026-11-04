@@ -1,10 +1,16 @@
-import { Text, View } from 'react-native';
+import { UserRound } from 'lucide-react-native';
 
-// Placeholder de la Fase 0, bloque 1: se sustituye en los bloques 3 y 4.
+import { EmptyState, Screen } from '@/shared/components';
+
+// Placeholder de la Fase 0: el perfil llega en la Fase 1.
 export default function ProfileScreen() {
   return (
-    <View>
-      <Text accessibilityRole="header">Perfil</Text>
-    </View>
+    <Screen title="Perfil">
+      <EmptyState
+        icon={UserRound}
+        title="Tu perfil, muy pronto"
+        message="Aquí verás tu nivel, tus logros y tus récords personales."
+      />
+    </Screen>
   );
 }

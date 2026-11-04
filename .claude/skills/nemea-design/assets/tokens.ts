@@ -106,6 +106,7 @@ export const sizes = {
   touchMin: 44,
   buttonHeight: 52,
   tabBarHeight: 64,
+  segmentHeight: 36, // pills de SegmentedTabs (área táctil completada con hitSlop)
   chipHeight: 28, // < touchMin: los chips son informativos; si alguno es pulsable, usar hitSlop
   avatarSm: 32,
   avatarMd: 44,
@@ -129,6 +130,15 @@ export const motion = {
   base: 220,
   slow: 320,
   celebration: 1200, // solo logros, récords, podios, subida de nivel
+  pulse: 900, // medio ciclo del pulso de Skeleton
+} as const;
+
+/** Respuesta visual a la interacción (nemea-design §4: pressed escala 0.98 + opacidad). */
+export const interaction = {
+  pressedScale: 0.98,
+  pressedOpacity: 0.85,
+  disabledOpacity: 0.4,
+  skeletonMinOpacity: 0.45,
 } as const;
 
 export const theme = {
@@ -142,5 +152,6 @@ export const theme = {
   iconSize,
   shadow,
   motion,
+  interaction,
 } as const;
 export type Theme = typeof theme;
