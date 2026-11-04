@@ -14,9 +14,14 @@ node_modules/
 .expo/
 dist/
 web-build/
-ios/
-android/
+# Carpetas nativas generadas por CNG (ancladas: no ignorar p. ej. docs/brand/logos/**/ios/)
+/apps/mobile/ios/
+/apps/mobile/android/
 *.tsbuildinfo
+expo-env.d.ts
+coverage/
+npm-debug.log*
+*.log
 
 # Python
 __pycache__/
@@ -24,6 +29,9 @@ __pycache__/
 .venv/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
 
 # Sistema / IDE
 .DS_Store
