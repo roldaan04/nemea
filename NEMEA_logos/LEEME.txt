@@ -1,0 +1,35 @@
+NEMEA · PACK DE LOGOS · v1.0
+Slogan: Hazlo. Mídelo. Supéralo.
+Paleta: Fondo #0B1519 · Superficie #182628 · Turquesa #26C6BD · Texto #F3FAFA · Secundario #8AA3A8
+Tipografía: Sora (titulares, wordmark y slogan, convertidos a trazos: no hace falta instalar la fuente)
+
+CARPETAS
+01_isotipo ........... Laurel + Λ. Úsalo en cabeceras, avatar de perfil, medallas, notificaciones.
+                       "isotipo-simple" = solo la Λ, para tamaños muy pequeños (< 32 px).
+02_logo-horizontal ... Isotipo + NEMEA (con y sin slogan). Cabecera web, emails, onboarding.
+03_logo-vertical ..... Isotipo encima + NEMEA (con y sin slogan). Splash, login, pantallas centradas.
+04_wordmark .......... Solo "NEMEA" (con y sin slogan). Barra superior de la app, textos legales.
+05_slogan ............ Solo "Hazlo. Mídelo. Supéralo." para pantallas de bienvenida, redes, merchandising.
+06_icono-app
+   maestros/  SVG + PNG 1024 del icono principal (oscuro) y alternativo (turquesa), cuadrado y redondeado
+   ios/       AppIcon-1024 (App Store, sin transparencia ni esquinas: iOS las redondea) + tamaños sueltos
+   android/   adaptive-foreground / background / monochrome (iconos adaptativos y temáticos de Android 13+),
+              ic_launcher por densidad (mdpi…xxxhdpi) y play-store-512
+   web/       favicon.ico, favicon.svg, favicon-16/32/48, apple-touch-icon-180, pwa-192/512, pwa-maskable-512
+07_splash ............ Pantallas de carga iOS/Android + splash-icon-1024 (transparente, para Expo/Flutter)
+
+VARIANTES DE COLOR (sufijo del archivo)
+sobre-oscuro ...... para fondos #0B1519 / #182628 (versión principal)
+sobre-claro ....... para fondos blancos o claros
+sobre-turquesa .... para fondos #26C6BD
+mono-blanco ....... una sola tinta blanca (sobre fotos, fondos de color)
+mono-negro ........ una sola tinta oscura (impresión, sellos, documentos)
+
+FORMATOS
+SVG = maestro vectorial (escala sin perder calidad; úsalo siempre que la plataforma lo admita).
+PNG = fondo transparente, en 3 anchos (equivalen a @1x/@2x/@3x).
+
+REGLAS BÁSICAS
+· Deja alrededor del logo un margen mínimo igual a la altura de la "E" de NEMEA.
+· No cambies colores, no estires, no añadas sombras ni contornos.
+· Tamaño mínimo: horizontal 120 px de ancho · isotipo 32 px (por debajo, usa isotipo-simple).

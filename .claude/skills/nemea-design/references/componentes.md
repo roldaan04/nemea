@@ -1,0 +1,75 @@
+# Componentes NEMEA · anatomía
+
+Ubicación: `apps/mobile/src/shared/components/`. Cada componente: tipado estricto, solo tokens, `accessibilityRole`/`accessibilityLabel`, story/test de render básico.
+
+## Button
+- Props: `variant: 'primary' | 'secondary' | 'ghost'`, `size: 'md' | 'lg'`, `loading`, `disabled`, `icon?`, `fullWidth?`.
+- primary: bg `primary`, texto `onPrimary` (`bodySemibold`), radio `md`, alto 52. Pressed: `primaryPressed` + escala 0.98.
+- secondary: bg transparente, borde 1 `secondary`, texto `primary`.
+- ghost: solo texto `primary` (enlaces tipo "Ver todos ›").
+- loading: spinner del color del texto; mantiene ancho; ignora pulsaciones.
+
+## Chip / Badge
+- Pill (`radius.full`), alto 28, padding horizontal 10, gap 6, bg `surface` o transparente con borde `border`.
+- Variantes semánticas:
+  - `league` → icono trofeo `coins` + "Liga"
+  - `free` → icono diamante `diamonds` + "Libre"
+  - `attempts` → "2 intentos"
+  - `cost` → icono moneda `coins` + "150"
+  - `rewardDiamonds` → icono diamante + "50–200"
+  - `percentile` → icono diamante/trofeo + "Top 1 %"
+- Texto `label`, color `text`. Nunca solo color.
+
+## SegmentedTabs
+- Fila de pills; activa: bg `primary`, texto `onPrimary`; inactiva: bg `surface`, texto `textMuted`, borde `border`.
+- `accessibilityRole="tab"`, `accessibilityState={{ selected }}`.
+
+## ChallengeCard (lista)
+- Contenedor `surface`, radio `lg`, borde `border`, alto ~104.
+- Izquierda: foto 96×96 recortada (radio `md` en esquina izquierda).
+- Derecha: título `h3`, descripción `label` `textMuted` (2 líneas máx.), fila de chips (modo, intentos, coste).
+- Chevron `textMuted` a la derecha. Toda la tarjeta pulsable.
+
+## ChallengeHero (Inicio / Detalle)
+- Foto a sangre, radio `hero` (Inicio) o 0 (Detalle), scrim degradado.
+- Overline "RETO DESTACADO" (`caption`, tracking amplio, `textMuted`), título `display`, chips, botón circular `primary` con flecha.
+
+## StatTile
+- Bg `surface`, radio `lg`, borde `border`, centrado: icono 24 (color funcional), cifra `h2` tabular, etiqueta `caption` `textMuted`.
+- Grupo de 3 en fila con gap 8.
+
+## BalancePill (cabecera Inicio)
+- Icono moneda + saldo, icono diamante + saldo. `bodyStrong` tabular. Pulsable → monedero.
+
+## ProgressRing (Ejecución)
+- Anillo 200–240 px, trazo 10, pista `surface`, progreso `primary` (extremo redondeado).
+- Centro: valor `counter` + "/10" `h3` `textMuted`.
+- Animación del arco ≤ 220 ms por incremento.
+
+## RankRow
+- Alto 56, bg `surface`, radio `lg`. Posición (ancho fijo, tabular) · avatar 32 · nombre `bodyStrong` · puntos tabulares a la derecha.
+- Usuario actual: borde 1.5 `primary` + bg `primarySoft`; se mantiene "pegado" (sticky) si queda fuera de vista.
+
+## Podium
+- Tres columnas (2.º · 1.º · 3.º), avatar 72 el 1.º y 56 los demás, anillo `primary` en el 1.º, corona `coins` sobre los tres, insignia numérica en el avatar.
+- Nombre `label`, puntos `bodyStrong` tabulares.
+
+## LeagueSlotCard (Inicio · "Tus retos de Liga 2/3")
+- Ocupado: foto + nombre + "Esta semana".
+- Libre: borde discontinuo `border`, icono "+", texto "Elige tu tercer reto".
+
+## ConfirmLeagueSheet (bottom sheet)
+- Explica: consume 1 de 3 huecos semanales, irreversible al empezar el primer intento, nº de intentos, coste cubierto por bonificación semanal.
+- Botones: primario "Usar como Liga", secundario "Jugar como Libre".
+
+## ShareCard (resultado compartible)
+- Formato 1080×1920 (stories) y 1080×1080. Fondo `bg` + foto con scrim, cifra protagonista `display` enorme, nombre, reto, wordmark + Λ, CTA textual «¿Te atreves a superarlo?». Generada con `react-native-view-shot`.
+
+## EmptyState / ErrorState / Skeleton
+- Empty: icono outline grande `secondary`, título `h3`, texto `textMuted`, CTA.
+- Error: mensaje humano + "Reintentar".
+- Skeleton: bloques `surface` con pulso suave (respeta reduceMotion).
+
+## Celebration (logros)
+- Overlay con partículas turquesa/dorado, insignia que escala 0.8 → 1, háptica `success`, botón "Compartir".
+- Solo disparar desde eventos confirmados por la API (logro, récord, podio, nivel).

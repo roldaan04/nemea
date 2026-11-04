@@ -1,0 +1,34 @@
+# Entorno y secretos
+.env
+.env.local
+.env.production
+*.pem
+*.p8
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+ios/
+android/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Sistema / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Claude Code local
+.claude/settings.local.json
