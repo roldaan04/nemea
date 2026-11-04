@@ -15,6 +15,8 @@ export type ButtonProps = {
   loading?: boolean;
   disabled?: boolean;
   icon?: LucideIcon;
+  /** `end` para enlaces tipo «Ver todos ›». */
+  iconPosition?: 'start' | 'end';
   fullWidth?: boolean;
   accessibilityHint?: string;
 };
@@ -37,6 +39,7 @@ export function Button({
   loading = false,
   disabled = false,
   icon: Icon,
+  iconPosition = 'start',
   fullWidth = false,
   accessibilityHint,
 }: ButtonProps) {
@@ -62,10 +65,15 @@ export function Button({
       ]}
     >
       <View style={[styles.content, loading && styles.hidden]}>
-        {Icon ? <Icon size={iconSize.md} color={colors[labelColor]} /> : null}
+        {Icon && iconPosition === 'start' ? (
+          <Icon size={iconSize.md} color={colors[labelColor]} />
+        ) : null}
         <AppText variant="bodyStrong" color={labelColor} numberOfLines={1}>
           {label}
         </AppText>
+        {Icon && iconPosition === 'end' ? (
+          <Icon size={iconSize.md} color={colors[labelColor]} />
+        ) : null}
       </View>
       {loading ? (
         <ActivityIndicator style={StyleSheet.absoluteFill} color={colors[labelColor]} />

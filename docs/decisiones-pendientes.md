@@ -13,6 +13,7 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 8. Parámetros del tope de diamantes en Libres (por reto, por día, decreciente).
 9. Tablas de XP por nivel y recompensas de nivel.
 10. ¿Los Retos Libres pueden repetirse indefinidamente? ¿Cuentan para récord personal todas las veces?
+22. Chip «Liga»/«Libre» en listados de retos (moodboard): ¿indica que el reto es **elegible** para Liga (no todos lo serían), o es solo una sugerencia? Según R1 el usuario elige Liga o Libre antes del primer intento. Propuesta: campo `league_eligible` en `challenges`; el chip muestra «Liga» si es elegible y el usuario decide al empezar. Afecta a Fase 2 (modelo y catálogo).
 
 ## Validación
 11. Fase 1: validación manual por admin (según arquitectura). El moodboard menciona "detección automática": ¿objetivo futuro? ¿Qué retos son validables solo con vídeo?

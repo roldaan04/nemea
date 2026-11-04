@@ -1,0 +1,45 @@
+import { describeChallenge } from '@/features/challenges/describe';
+import { slotOrdinal } from '@/features/league/components/LeagueSlotCard';
+import { initialsOf } from '@/shared/components/Avatar';
+import { NBSP } from '@/shared/util/format';
+import { formatWeekday } from '@/shared/util/date';
+
+describe('describeChallenge', () => {
+  it('resume título, modalidad, intentos y coste en una frase', () => {
+    expect(
+      describeChallenge({ title: '100 metros', mode: 'league', maxAttempts: 1, costCoins: 1500 }),
+    ).toBe(`100 metros. Reto de Liga, 1${NBSP}intento, coste 1.500 monedas.`);
+  });
+});
+
+describe('slotOrdinal', () => {
+  it.each([
+    [0, 'primer'],
+    [1, 'segundo'],
+    [2, 'tercer'],
+    [3, '4.º'],
+  ])('%d → %s', (index, expected) => {
+    expect(slotOrdinal(index)).toBe(expected);
+  });
+});
+
+describe('initialsOf', () => {
+  it.each([
+    ['David', 'D'],
+    ['David Roldán', 'DR'],
+    ['  maría  josé  pérez ', 'MP'],
+  ])('%p → %s', (name, expected) => {
+    expect(initialsOf(name)).toBe(expected);
+  });
+});
+
+describe('formatWeekday', () => {
+  it('devuelve el día en español en la zona indicada', () => {
+    expect(formatWeekday('2026-11-09T00:00:00+01:00', 'Europe/Madrid')).toBe('lunes');
+    expect(formatWeekday('2026-11-09T00:00:00+01:00', 'UTC')).toBe('domingo');
+  });
+
+  it('rechaza fechas inválidas', () => {
+    expect(() => formatWeekday('no-es-fecha')).toThrow(RangeError);
+  });
+});

@@ -3,13 +3,13 @@
 Código transversal de la app. **No importa nunca de `src/features/`** (dependencias en una sola
 dirección: `features` → `shared`).
 
-| Carpeta / archivo | Responsabilidad                                                                                                                                                                                               |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `theme/`          | `tokens.ts` (única fuente de estilos, idéntica a la de la skill `nemea-design`), fuentes, tema de navegación.                                                                                                 |
-| `brand.ts`        | Nombre, slogan, scheme e identificadores de tienda. Única fuente de la marca.                                                                                                                                 |
-| `components/`     | Componentes base de `componentes.md`: `AppText`, `Button`, `Card`, `Chip`, `EmptyState`, `ErrorState`, `Screen`, `SegmentedTabs`, `Skeleton`, `StatTile`, `TabBar` y logos (`Isotipo`, `Lambda`, `Wordmark`). |
-| `hooks/`          | Hooks genéricos (`useReduceMotion`).                                                                                                                                                                          |
-| `util/`           | Utilidades puras (`formatNumber` es-ES con miles en 4 cifras, `pluralize`).                                                                                                                                   |
+| Carpeta / archivo | Responsabilidad                                                                                                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `theme/`          | `tokens.ts` (única fuente de estilos, idéntica a la de la skill `nemea-design`), fuentes, tema de navegación.                                                                                                                                     |
+| `brand.ts`        | Nombre, slogan, scheme e identificadores de tienda. Única fuente de la marca.                                                                                                                                                                     |
+| `components/`     | Componentes base de `componentes.md`: `AppText`, `Avatar`, `Button`, `Card`, `Chip`, `EmptyState`, `ErrorState`, `Photo`, `Screen`, `SectionHeader`, `SegmentedTabs`, `Skeleton`, `StatTile`, `TabBar` y logos (`Isotipo`, `Lambda`, `Wordmark`). |
+| `hooks/`          | Hooks genéricos (`useReduceMotion`).                                                                                                                                                                                                              |
+| `util/`           | Utilidades puras (`formatNumber` es-ES con miles en 4 cifras, `pluralize`, `formatWeekday`).                                                                                                                                                      |
 
 ## Reglas que se comprueban automáticamente
 

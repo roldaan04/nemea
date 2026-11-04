@@ -111,6 +111,12 @@ export const sizes = {
   avatarSm: 32,
   avatarMd: 44,
   avatarLg: 72,
+  heroHeight: 220, // ChallengeHero en Inicio
+  ctaRound: 48, // botón circular de flecha del hero
+  cardThumb: 96, // foto de ChallengeCard
+  slotCardHeight: 148, // LeagueSlotCard
+  dot: 6, // paginador de carrusel
+  dotActive: 18,
 } as const;
 
 export const iconSize = { sm: 14, md: 20, lg: 24, xl: 48 } as const;

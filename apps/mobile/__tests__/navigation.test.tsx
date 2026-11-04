@@ -23,7 +23,7 @@ describe('Navegación por tabs', () => {
     const router = await renderRouter(routes, { initialUrl: '/' });
 
     expect(router.getPathname()).toBe('/');
-    expect(screen.getByRole('header', { name: 'Inicio' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Cargando tu inicio')).toBeOnTheScreen();
     for (const label of ['Inicio', 'Retos', 'Ranking', 'Amigos', 'Perfil']) {
       expect(screen.getByRole('tab', { name: label })).toBeOnTheScreen();
     }

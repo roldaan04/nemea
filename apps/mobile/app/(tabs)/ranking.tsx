@@ -9,7 +9,7 @@ export default function RankingScreen() {
       <EmptyState
         icon={ChartColumn}
         title="La temporada acaba de empezar"
-        message="Tus 3 retos de Liga cuentan desde ya."
+        message="Tus retos de Liga cuentan desde ya."
       />
     </Screen>
   );

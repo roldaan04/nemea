@@ -1,3 +1,7 @@
+// Tests deterministas respecto a la hora local (fechas de reinicio de Liga, temporadas).
+// Zona de negocio propuesta (decisiones-pendientes #1); los workers heredan esta variable.
+process.env.TZ = 'Europe/Madrid';
+
 /** @type {import('jest').Config} */
 module.exports = {
   // jest-expo 58 ya define transformIgnorePatterns (incluye expo-router/standard-navigation y
