@@ -1,18 +1,25 @@
 # Feature `challenges` · Retos
 
-**Responsabilidad:** datos y piezas de UI del catálogo de retos (`/challenges*` de la API). En el
-Bloque 2 de la Fase 2: capa de datos y tarjetas; las pantallas de catálogo y detalle llegan en el
-Bloque 3.
+**Responsabilidad:** catálogo de retos (`/challenges*` de la API): datos, pantallas de catálogo y
+detalle, y las tarjetas que también usa Inicio.
 
-| Archivo                         | Papel                                                                                        |
-| ------------------------------- | -------------------------------------------------------------------------------------------- |
-| `api.ts`                        | `useChallengeCatalog` (paginado), `useChallengeHighlights`, `useChallenge` y sus claves.     |
-| `types.ts`                      | Tipos generados desde el OpenAPI (`ChallengeSummary`, `ChallengeDetail`…) y `CatalogFilter`. |
-| `describe.ts`                   | Frase accesible completa de un reto (título, modalidad, intentos, coste).                    |
-| `components/ChallengeHero.tsx`  | Tarjeta destacada con foto, degradado, chips y flecha.                                       |
-| `components/ChallengeCard.tsx`  | Tarjeta de lista con foto, título, descripción, chips y chevron.                             |
-| `components/ChallengeChips.tsx` | Fila de chips: modalidad («Liga» o «Solo libre»), intentos y coste.                          |
-| `__fixtures__/challenges.ts`    | Retos de ejemplo con la forma del contrato. Solo para tests (no entran en el bundle).        |
+| Archivo                             | Papel                                                                                         |
+| ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `api.ts`                            | `useChallengeCatalog` (paginado), `useChallengeHighlights`, `useChallenge`, claves y códigos. |
+| `types.ts`                          | Tipos generados desde el OpenAPI (`ChallengeSummary`, `ChallengeDetail`…) y `CatalogFilter`.  |
+| `labels.ts`                         | Etiquetas tolerantes de disciplina y dificultad (genérica si el código es nuevo) y duración.  |
+| `describe.ts`                       | Frase accesible completa de un reto (título, modalidad, intentos, coste).                     |
+| `screens/ChallengesScreen.tsx`      | Catálogo: pestañas Todos / Liga / Libres / Mis retos (`(tabs)/challenges`).                   |
+| `screens/ChallengeDetailScreen.tsx` | Detalle (`challenges/[id]`): carga, 404, error y vista.                                       |
+| `screens/ChallengeDetailView.tsx`   | Vista del detalle: foto, modalidad, cifras, Descripción · Técnica y CTA.                      |
+| `components/CatalogList.tsx`        | Lista virtualizada y paginada con todos sus estados.                                          |
+| `components/ChallengeHero.tsx`      | Tarjeta destacada con foto, degradado, chips y flecha.                                        |
+| `components/ChallengeCard.tsx`      | Tarjeta de lista con foto, título, descripción, chips y chevron.                              |
+| `components/ChallengeChips.tsx`     | Fila de chips: modalidad («Liga» o «Solo libre»), intentos y coste.                           |
+| `components/ChallengeStats.tsx`     | Intentos · Monedas · Diamantes con lectura completa.                                          |
+| `components/DetailHero.tsx`         | Foto a sangre del detalle con botón «Volver».                                                 |
+| `components/InfoBlock.tsx`          | Bloque de información con icono, encabezado y texto o lista.                                  |
+| `__fixtures__/challenges.ts`        | Retos de ejemplo con la forma del contrato. Solo para tests (no entran en el bundle).         |
 
 **Datos**
 
@@ -28,5 +35,7 @@ Bloque 3.
 por el reto e iguales para todos (R6); diamantes por rendimiento (R15). El móvil solo los muestra.
 
 **Compatibilidad:** `discipline`, `difficulty` y `metric.kind` son `string`: valores nuevos de la
-API no rompen apps instaladas. Las etiquetas de disciplina y dificultad (con alternativa genérica)
-llegan con las pantallas que las muestran (Bloque 3).
+API no rompen apps instaladas: `labels.ts` muestra «Otros» / «Sin clasificar» para códigos nuevos.
+
+**Pendiente (Fase 3):** «Comenzar reto» (hoy desactivado), «Mis retos», ConfirmLeagueSheet y
+bloqueos explicados. «Ranking del reto» y favoritos, cuando existan sus datos.

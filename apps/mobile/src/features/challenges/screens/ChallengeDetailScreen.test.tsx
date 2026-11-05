@@ -1,0 +1,153 @@
+import { render, screen, userEvent } from '@testing-library/react-native';
+
+import { toApiError } from '@/shared/api/errors';
+
+import { challengeDetail } from '../__fixtures__/challenges';
+import { useChallenge } from '../api';
+import { ChallengeDetailScreen } from './ChallengeDetailScreen';
+
+const mockRouter = { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) };
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  useLocalSearchParams: () => ({ id: 'reto-1' }),
+}));
+jest.mock('../api', () => ({
+  ...jest.requireActual('../api'),
+  useChallenge: jest.fn(),
+}));
+
+type ChallengeResult = ReturnType<typeof useChallenge>;
+const useChallengeMock = jest.mocked(useChallenge);
+
+async function renderDetail(overrides: Partial<ChallengeResult>) {
+  const result = {
+    isPending: false,
+    isError: false,
+    data: undefined,
+    error: null,
+    refetch: jest.fn(async () => undefined),
+    ...overrides,
+  } as unknown as ChallengeResult;
+  useChallengeMock.mockReturnValue(result);
+  await render(<ChallengeDetailScreen />);
+  return result;
+}
+
+beforeEach(() => jest.clearAllMocks());
+
+describe('ChallengeDetailScreen', () => {
+  it('pide el reto de la ruta', async () => {
+    await renderDetail({ isPending: true });
+
+    expect(useChallengeMock).toHaveBeenCalledWith('reto-1');
+    expect(screen.getByLabelText('Cargando el reto')).toBeOnTheScreen();
+  });
+
+  it('404: explica que el reto no está disponible y lleva al catálogo', async () => {
+    const user = userEvent.setup();
+    await renderDetail({
+      isError: true,
+      error: toApiError(404, { code: 'challenge_not_found', message: 'x', details: null }),
+    });
+
+    expect(
+      screen.getByRole('header', { name: 'Este reto no existe o ya no está disponible' }),
+    ).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Ver retos' }));
+
+    expect(mockRouter.replace).toHaveBeenCalledWith('/challenges');
+  });
+
+  it('otro error: mensaje y «Reintentar»', async () => {
+    const user = userEvent.setup();
+    const result = await renderDetail({
+      isError: true,
+      error: toApiError(0, { code: 'network_error', message: 'Sin red', details: null }),
+    });
+
+    await user.press(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(result.refetch).toHaveBeenCalledTimes(1);
+  });
+
+  describe('con datos', () => {
+    it('cabecera: modalidad, título, disciplina, dificultad y cifras accesibles', async () => {
+      await renderDetail({ data: challengeDetail() });
+
+      expect(screen.getByText('Liga')).toBeOnTheScreen();
+      expect(screen.getByRole('header', { name: 'Triples seguidos' })).toBeOnTheScreen();
+      expect(screen.getByText('Baloncesto · Difícil')).toBeOnTheScreen();
+      expect(screen.getByLabelText('2 intentos')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Coste: 150 monedas')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Recompensa: de 50 a 200 diamantes')).toBeOnTheScreen();
+      expect(screen.getByText(/Puedes jugarlo como reto de Liga/)).toBeOnTheScreen();
+    });
+
+    it('«Solo libre»: explica que no puntúa para el ranking', async () => {
+      await renderDetail({ data: challengeDetail({ league_eligible: false }) });
+
+      expect(screen.getByText('Solo libre')).toBeOnTheScreen();
+      expect(screen.getByText(/no puntúa para el ranking/)).toBeOnTheScreen();
+    });
+
+    it('descripción: reglas, fin del intento, validación y seguridad visibles de entrada', async () => {
+      await renderDetail({ data: challengeDetail() });
+
+      for (const title of ['Formato', 'Qué cuenta', 'Cuándo termina el intento', 'Reglas']) {
+        expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
+      }
+      expect(screen.getByRole('header', { name: 'Validación' })).toBeOnTheScreen();
+      expect(screen.getByRole('header', { name: 'Seguridad' })).toBeOnTheScreen();
+      expect(screen.getByText('•  Pista seca.')).toBeOnTheScreen();
+      // Sin límite de tiempo, no se muestra la fila «Tiempo».
+      expect(screen.queryByRole('header', { name: 'Tiempo' })).not.toBeOnTheScreen();
+    });
+
+    it('muestra la duración cuando el reto la tiene', async () => {
+      const base = challengeDetail();
+      await renderDetail({
+        data: challengeDetail({ metric: { ...base.metric, time_limit_seconds: 60 } }),
+      });
+
+      expect(screen.getByRole('header', { name: 'Tiempo' })).toBeOnTheScreen();
+      expect(screen.getByText('1 minuto')).toBeOnTheScreen();
+    });
+
+    it('técnica: calentamiento y consejos en su pestaña', async () => {
+      const user = userEvent.setup();
+      await renderDetail({ data: challengeDetail() });
+
+      await user.press(screen.getByRole('tab', { name: 'Técnica' }));
+
+      expect(screen.getByRole('header', { name: 'Calentamiento' })).toBeOnTheScreen();
+      expect(screen.getByText('•  Movilidad de hombros.')).toBeOnTheScreen();
+      expect(screen.getByText('Repite tu mecánica.')).toBeOnTheScreen();
+    });
+
+    it('«Comenzar reto» está desactivado hasta la Fase 3 y lo explica', async () => {
+      await renderDetail({ data: challengeDetail() });
+
+      expect(screen.getByRole('button', { name: 'Comenzar reto' })).toBeDisabled();
+      expect(screen.getByText('Muy pronto podrás jugarlo.')).toBeOnTheScreen();
+    });
+
+    it('«Volver» regresa a la pantalla anterior', async () => {
+      const user = userEvent.setup();
+      await renderDetail({ data: challengeDetail() });
+
+      await user.press(screen.getByRole('button', { name: 'Volver' }));
+
+      expect(mockRouter.back).toHaveBeenCalledTimes(1);
+    });
+
+    it('sin historial (enlace directo), «Volver» lleva al catálogo', async () => {
+      const user = userEvent.setup();
+      mockRouter.canGoBack.mockReturnValueOnce(false);
+      await renderDetail({ data: challengeDetail() });
+
+      await user.press(screen.getByRole('button', { name: 'Volver' }));
+
+      expect(mockRouter.replace).toHaveBeenCalledWith('/challenges');
+    });
+  });
+});

@@ -17,6 +17,10 @@ import type {
  * Reintentos: los de la configuración global (`shouldRetry`), que nunca repite errores 4xx como
  * `challenge_not_found` (404) o `invalid_cursor` (422).
  */
+/** Código de error de la API para un reto inexistente o no publicado (404). */
+export const CHALLENGE_NOT_FOUND = 'challenge_not_found';
+/** Cursor que ya no vale (p. ej. de otra versión): se reinicia el listado. */
+export const INVALID_CURSOR = 'invalid_cursor';
 export const CATALOG_PAGE_SIZE = 20;
 /** El catálogo cambia poco: 5 min sin volver a pedirlo al cambiar de pantalla. */
 export const CATALOG_STALE_TIME_MS = 5 * 60_000;

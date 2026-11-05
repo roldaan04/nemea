@@ -70,6 +70,8 @@ export function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={gate === 'ready'} redirectTo={entry}>
         <Stack.Screen name="(tabs)" />
+        {/* Detalle de reto: pantalla de pila sobre las tabs (foto a sangre y CTA fijo, sin tab bar). */}
+        <Stack.Screen name="challenges/[id]" />
       </Stack.Protected>
       <Stack.Screen name="legal/terms" options={{ presentation: 'modal' }} />
       <Stack.Screen name="legal/privacy" options={{ presentation: 'modal' }} />

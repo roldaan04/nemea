@@ -113,6 +113,7 @@ export const sizes = {
   avatarMd: 44,
   avatarLg: 72,
   heroHeight: 220, // ChallengeHero en Inicio
+  detailHeroHeight: 300, // foto a sangre del detalle de reto
   ctaRound: 48, // botón circular de flecha del hero
   cardThumb: 96, // foto de ChallengeCard
   slotCardHeight: 148, // LeagueSlotCard
