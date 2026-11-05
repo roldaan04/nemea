@@ -4,6 +4,66 @@
  */
 
 export interface paths {
+  '/challenges': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Catálogo de retos
+     * @description Retos publicados, ordenados por el catálogo y paginados con cursor. `league_eligible=true` filtra los retos de Liga; `false`, los «Solo libre». El cursor va ligado al filtro con el que se obtuvo.
+     */
+    get: operations['list_challenges'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/challenges/highlights': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retos destacados y recomendados
+     * @description Retos para Inicio. Los recomendados nunca repiten un destacado.
+     */
+    get: operations['get_challenge_highlights'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/challenges/{challenge_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Detalle de un reto
+     * @description Ficha completa: reglas, validación, técnica, calentamiento y seguridad.
+     */
+    get: operations['get_challenge'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -116,6 +176,183 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * ChallengeDetail
+     * @description Ficha completa del reto: reglas, validación, técnica, calentamiento y seguridad.
+     */
+    ChallengeDetail: {
+      /**
+       * Attempt End
+       * @description Cuándo termina el intento
+       */
+      attempt_end: string;
+      /**
+       * Difficulty
+       * @description `easy`, `medium` o `hard`
+       */
+      difficulty: string;
+      /**
+       * Discipline
+       * @description `basketball`, `football`, `athletics`, `strength`…
+       */
+      discipline: string;
+      /** Entry Cost Coins */
+      entry_cost_coins: number;
+      /** Format */
+      format: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Image Url
+       * @description URL pública de la imagen. Si aún no se ha subido, el cliente muestra un hueco.
+       */
+      image_url: string;
+      /**
+       * League Eligible
+       * @description Si es `false`, el reto es «Solo libre»: no se puede jugar como Liga (R1b).
+       */
+      league_eligible: boolean;
+      /**
+       * Max Attempts
+       * @description Intentos por participación, iguales para todos (R6)
+       */
+      max_attempts: number;
+      metric: components['schemas']['ChallengeMetric'];
+      reward_diamonds: components['schemas']['DiamondReward'];
+      /** Rules */
+      rules: string[];
+      /** Safety */
+      safety: string[];
+      /**
+       * Scoring
+       * @description Qué cuenta como repetición o resultado válido
+       */
+      scoring: string;
+      /** Short Description */
+      short_description: string;
+      /**
+       * Slug
+       * @description Identificador público estable (enlaces profundos)
+       */
+      slug: string;
+      /** Technique */
+      technique: string;
+      /** Title */
+      title: string;
+      /**
+       * Validation
+       * @description Cómo debe grabarse el vídeo para validarlo
+       */
+      validation: string;
+      /** Warm Up */
+      warm_up: string[];
+    };
+    /**
+     * ChallengeHighlights
+     * @description Retos para Inicio. Qué se destaca y recomienda lo decide el servidor.
+     */
+    ChallengeHighlights: {
+      /** Featured */
+      featured: components['schemas']['ChallengeSummary'][];
+      /** Recommended */
+      recommended: components['schemas']['ChallengeSummary'][];
+    };
+    /** ChallengeMetric */
+    ChallengeMetric: {
+      /**
+       * Better
+       * @description Qué resultado es mejor
+       * @enum {string}
+       */
+      better: 'higher' | 'lower';
+      /**
+       * Kind
+       * @description `count` (repeticiones) o `time` (tiempo). Puede crecer.
+       */
+      kind: string;
+      /**
+       * Time Limit Seconds
+       * @description Duración fija del intento (p. ej. 60 en «Flexiones 1 minuto»), si la hay.
+       */
+      time_limit_seconds: number | null;
+      /**
+       * Unit Label
+       * @description Unidad para mostrar: «toques», «segundos»…
+       */
+      unit_label: string;
+    };
+    /** ChallengePage */
+    ChallengePage: {
+      /** Items */
+      items: components['schemas']['ChallengeSummary'][];
+      /**
+       * Next Cursor
+       * @description Cursor opaco de la página siguiente, ligado al filtro usado; nulo al final.
+       */
+      next_cursor: string | null;
+    };
+    /**
+     * ChallengeSummary
+     * @description Reto tal como aparece en listados. No contiene nada que dependa del usuario.
+     */
+    ChallengeSummary: {
+      /**
+       * Difficulty
+       * @description `easy`, `medium` o `hard`
+       */
+      difficulty: string;
+      /**
+       * Discipline
+       * @description `basketball`, `football`, `athletics`, `strength`…
+       */
+      discipline: string;
+      /** Entry Cost Coins */
+      entry_cost_coins: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Image Url
+       * @description URL pública de la imagen. Si aún no se ha subido, el cliente muestra un hueco.
+       */
+      image_url: string;
+      /**
+       * League Eligible
+       * @description Si es `false`, el reto es «Solo libre»: no se puede jugar como Liga (R1b).
+       */
+      league_eligible: boolean;
+      /**
+       * Max Attempts
+       * @description Intentos por participación, iguales para todos (R6)
+       */
+      max_attempts: number;
+      metric: components['schemas']['ChallengeMetric'];
+      reward_diamonds: components['schemas']['DiamondReward'];
+      /** Short Description */
+      short_description: string;
+      /**
+       * Slug
+       * @description Identificador público estable (enlaces profundos)
+       */
+      slug: string;
+      /** Title */
+      title: string;
+    };
+    /**
+     * DiamondReward
+     * @description Rango de diamantes por rendimiento en un reto validado (regla R15).
+     */
+    DiamondReward: {
+      /** Max */
+      max: number;
+      /** Min */
+      min: number;
+    };
     /**
      * ErrorResponse
      * @description Contrato de error de la API (documentado en OpenAPI).
@@ -253,6 +490,153 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  list_challenges: {
+    parameters: {
+      query?: {
+        league_eligible?: boolean | null;
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChallengePage'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_challenge_highlights: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChallengeHighlights'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_challenge: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        challenge_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChallengeDetail'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   health: {
     parameters: {
       query?: never;

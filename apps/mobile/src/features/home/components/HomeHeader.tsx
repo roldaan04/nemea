@@ -1,27 +1,26 @@
 import { StyleSheet, View } from 'react-native';
 
-import { BalancePill } from '@/features/wallet/components/BalancePill';
 import { AppText, Avatar } from '@/shared/components';
 import { space } from '@/shared/theme';
 
-import type { HomeSummary } from '../types';
+export type HomeHeaderProps = { displayName: string };
 
-export type HomeHeaderProps = Pick<HomeSummary, 'user' | 'wallet'>;
-
-/** Cabecera de Inicio: avatar, saludo, nivel y saldos. */
-export function HomeHeader({ user, wallet }: HomeHeaderProps) {
+/**
+ * Cabecera de Inicio: avatar y saludo. Nivel y saldos (BalancePill) vuelven cuando la API los
+ * tenga (Fases 3 y 5).
+ */
+export function HomeHeader({ displayName }: HomeHeaderProps) {
   return (
     <View style={styles.row}>
-      <Avatar name={user.firstName} />
-      <View style={styles.greeting}>
-        <AppText variant="bodyStrong" accessibilityRole="header" numberOfLines={1}>
-          ¡Hola, {user.firstName}!
-        </AppText>
-        <AppText variant="label" color="textMuted">
-          Nivel {user.level}
-        </AppText>
-      </View>
-      <BalancePill coins={wallet.coins} diamonds={wallet.diamonds} />
+      <Avatar name={displayName} />
+      <AppText
+        variant="bodyStrong"
+        accessibilityRole="header"
+        numberOfLines={1}
+        style={styles.greeting}
+      >
+        ¡Hola, {displayName}!
+      </AppText>
     </View>
   );
 }

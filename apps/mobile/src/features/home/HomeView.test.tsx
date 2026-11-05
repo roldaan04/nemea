@@ -1,10 +1,9 @@
 import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
-import { NBSP } from '@/shared/util/format';
+import { juggling, sprint, triples } from '@/features/challenges/__fixtures__/challenges';
 
 import { HomeView, type HomeViewProps } from './HomeView';
-import { homeMock, homeMockFirstTime } from './mocks';
-import type { HomeState } from './types';
+import type { HomeData, HomeState } from './types';
 
 function renderHome(state: HomeState, overrides: Partial<HomeViewProps> = {}) {
   const handlers = {
@@ -22,6 +21,12 @@ async function layoutCarousel() {
     nativeEvent: { layout: { width: 343, height: 260, x: 0, y: 0 } },
   });
 }
+
+const data: HomeData = {
+  displayName: 'David',
+  featured: [triples, sprint],
+  recommended: [juggling],
+};
 
 describe('HomeView', () => {
   it('carga: muestra el esqueleto anunciado como progreso', async () => {
@@ -42,47 +47,41 @@ describe('HomeView', () => {
   });
 
   describe('con datos', () => {
-    const state: HomeState = { status: 'success', data: homeMock };
+    const state: HomeState = { status: 'success', data };
 
-    it('cabecera: saludo, nivel y saldos con lectura completa', async () => {
+    it('cabecera: saludo con el nombre visible, sin nivel ni saldos inventados', async () => {
       await renderHome(state).rendered;
 
       expect(screen.getByRole('header', { name: '¡Hola, David!' })).toBeOnTheScreen();
-      expect(screen.getByText('Nivel 12')).toBeOnTheScreen();
-      expect(screen.getByLabelText(`320${NBSP}monedas, 48${NBSP}diamantes`)).toBeOnTheScreen();
+      expect(screen.queryByText(/Nivel/)).not.toBeOnTheScreen();
+      expect(screen.queryByLabelText(/monedas,.*diamantes/)).not.toBeOnTheScreen();
     });
 
-    it('Liga: contador x/y a partir de los huecos y cuándo se reinician', async () => {
+    it('no muestra la Liga hasta que la API tenga huecos (Fase 3)', async () => {
       await renderHome(state).rendered;
 
-      expect(screen.getByRole('header', { name: 'Tus retos de Liga' })).toBeOnTheScreen();
-      expect(screen.getByLabelText('2 de 3 retos de Liga usados esta semana')).toBeOnTheScreen();
-      expect(screen.getByLabelText(/Reto de Liga 1: 10 triples seguidos/)).toBeOnTheScreen();
-      expect(screen.getByText('Tus huecos de Liga se reinician el lunes.')).toBeOnTheScreen();
+      expect(screen.queryByRole('header', { name: 'Tus retos de Liga' })).not.toBeOnTheScreen();
     });
 
-    it('hueco libre: invita a elegir el tercer reto y lleva al catálogo', async () => {
-      const user = userEvent.setup();
-      const { handlers, rendered } = renderHome(state);
-      await rendered;
-
-      await user.press(
-        screen.getByRole('button', { name: 'Hueco de Liga libre. Elige tu tercer reto' }),
-      );
-
-      expect(handlers.onBrowseChallenges).toHaveBeenCalledTimes(1);
-    });
-
-    it('destacados: cada hero es un botón que anuncia su posición y abre el reto', async () => {
+    it('destacados: cada hero anuncia su posición y su modalidad, y abre el reto', async () => {
       const user = userEvent.setup();
       const { handlers, rendered } = renderHome(state);
       await rendered;
       await layoutCarousel();
 
-      const hero = screen.getByRole('button', { name: /^Reto destacado 1 de 3: 10 triples/ });
-      await user.press(hero);
+      await user.press(
+        screen.getByRole('button', {
+          name: /^Reto destacado 1 de 2: Triples seguidos\. Reto de Liga/,
+        }),
+      );
+      expect(handlers.onOpenChallenge).toHaveBeenCalledWith(triples.id);
 
-      expect(handlers.onOpenChallenge).toHaveBeenCalledWith('triples-seguidos');
+      expect(
+        screen.getByRole('button', {
+          name: /^Reto destacado 2 de 2: 100 metros\. Reto solo libre/,
+        }),
+      ).toBeOnTheScreen();
+      expect(screen.getByText('Solo libre')).toBeOnTheScreen();
     });
 
     it('recomendados: tarjetas pulsables y «Ver todos» al catálogo', async () => {
@@ -90,30 +89,22 @@ describe('HomeView', () => {
       const { handlers, rendered } = renderHome(state);
       await rendered;
 
-      await user.press(screen.getByRole('button', { name: /^Dominio de balón\. Reto Libre/ }));
+      await user.press(screen.getByRole('button', { name: /^Dominio de balón\. Reto de Liga/ }));
       await user.press(screen.getByRole('button', { name: 'Ver todos' }));
 
-      expect(handlers.onOpenChallenge).toHaveBeenCalledWith('dominio-de-balon');
+      expect(handlers.onOpenChallenge).toHaveBeenCalledWith(juggling.id);
       expect(handlers.onBrowseChallenges).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe('primera vez', () => {
-    const state: HomeState = { status: 'success', data: homeMockFirstTime };
+  it('catálogo vacío: mensaje en lugar de secciones vacías', async () => {
+    await renderHome({
+      status: 'success',
+      data: { displayName: 'David', featured: [], recommended: [] },
+    }).rendered;
 
-    it('sustituye la Liga por la invitación a hacer el primer reto', async () => {
-      const user = userEvent.setup();
-      const { handlers, rendered } = renderHome(state);
-      await rendered;
-
-      expect(
-        screen.getByRole('header', { name: 'Aún no has hecho ningún reto' }),
-      ).toBeOnTheScreen();
-      expect(screen.getByText(/Tienes 3\shuecos de Liga/)).toBeOnTheScreen();
-      expect(screen.queryByRole('header', { name: 'Tus retos de Liga' })).not.toBeOnTheScreen();
-
-      await user.press(screen.getByRole('button', { name: 'Haz tu primer reto' }));
-      expect(handlers.onBrowseChallenges).toHaveBeenCalledTimes(1);
-    });
+    expect(screen.getByRole('header', { name: 'Los retos están en camino' })).toBeOnTheScreen();
+    expect(screen.queryByTestId('featured-carousel')).not.toBeOnTheScreen();
+    expect(screen.queryByRole('header', { name: 'Retos recomendados' })).not.toBeOnTheScreen();
   });
 });

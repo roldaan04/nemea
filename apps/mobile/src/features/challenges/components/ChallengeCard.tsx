@@ -23,13 +23,13 @@ export function ChallengeCard({ challenge, onPress }: ChallengeCardProps) {
       accessibilityHint="Abre el reto"
     >
       <View style={styles.row}>
-        <Photo source={challenge.image} style={styles.thumb} />
+        <Photo source={{ uri: challenge.image_url }} style={styles.thumb} />
         <View style={styles.body}>
           <AppText variant="h3" numberOfLines={1}>
             {challenge.title}
           </AppText>
           <AppText variant="label" color="textMuted" numberOfLines={2}>
-            {challenge.description}
+            {challenge.short_description}
           </AppText>
           <ChallengeChips {...challenge} />
         </View>

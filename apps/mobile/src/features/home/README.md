@@ -1,29 +1,28 @@
 # Feature `home` · Inicio
 
-**Responsabilidad:** pantalla de Inicio (`pantallas.md` §1): saludo, nivel y saldos, retos destacados,
-huecos de Liga de la semana y retos recomendados.
+**Responsabilidad:** pantalla de Inicio (`pantallas.md` §1). En la Fase 2: saludo con el nombre
+visible, retos destacados y retos recomendados, todo con datos de la API.
 
-| Archivo          | Papel                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| `HomeScreen.tsx` | Contenedor: conecta `useHomeData` y la navegación.                                    |
-| `HomeView.tsx`   | Vista presentacional con los estados carga · error · primera vez · contenido.         |
-| `useHomeData.ts` | Carga de datos con forma `{ state, retry }` (la misma que tendrá con TanStack Query). |
-| `types.ts`       | `HomeSummary` (forma prevista del contrato de API) y `HomeState`.                     |
-| `mocks.ts`       | Datos de demostración de la Fase 0 (se eliminan al conectar la API).                  |
-| `components/`    | Cabecera, carrusel de destacados, sección de Liga, recomendados y esqueleto.          |
+| Archivo          | Papel                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| `HomeScreen.tsx` | Contenedor: `useChallengeHighlights` + `useMe` y la navegación.                        |
+| `HomeView.tsx`   | Vista presentacional con los estados carga · error · catálogo vacío · contenido.       |
+| `types.ts`       | `HomeData` (nombre, destacados, recomendados) y `HomeState`.                           |
+| `components/`    | Cabecera (avatar + saludo), carrusel de destacados, recomendados y esqueleto de carga. |
 
 **Reglas que respeta**
 
-- El móvil no decide nada de negocio: nº de huecos de Liga (R2), saldos, nivel e instante de
-  reinicio semanal (R4) llegan en `HomeSummary`. El contador «x/y» sale de `league.slots`.
-- Un solo CTA primario visible: en «primera vez» el hero oculta su flecha y manda «Haz tu primer reto».
+- El móvil no decide nada de negocio: qué retos se destacan y recomiendan lo decide la API
+  (`GET /challenges/highlights`), sin repetir retos entre ambas listas.
+- **Nada de datos inventados:** nivel, saldos (`BalancePill`) y huecos de Liga (`LeagueSection`)
+  no se muestran hasta que la API los tenga (Fases 3 y 5). Los componentes se conservan, con sus
+  tests, en `features/league` y `features/wallet`.
+- Un solo CTA primario visible: la flecha turquesa del reto destacado.
 
-**Dependencias:** `features/challenges` (hero y tarjeta), `features/league` (hueco), `features/wallet`
-(saldo), `shared`.
+**Dependencias:** `features/challenges` (datos, hero y tarjeta), `features/profile` (`useMe`),
+`shared`.
 
 **Pendiente / deuda**
 
-- Estado _sin conexión_: requiere `@react-native-community/netinfo` (cuando haya datos reales).
-- Abrir un reto lleva al catálogo hasta que exista el detalle (Fase 2).
-- El día de reinicio se formatea en la zona del dispositivo (decisiones-pendientes #1).
-- Chip Liga/Libre en listados: semántica pendiente (decisiones-pendientes #22).
+- Abrir un reto lleva al catálogo hasta que exista el detalle (Bloque 3 de la Fase 2).
+- Estado «primera vez» («Haz tu primer reto») y Liga: vuelven con las participaciones (Fase 3).

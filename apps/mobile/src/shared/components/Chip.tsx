@@ -13,6 +13,7 @@ import { AppText, type TextColor } from './AppText';
 export type ChipProps =
   | { kind: 'league' }
   | { kind: 'free' }
+  | { kind: 'soloFree' }
   | { kind: 'attempts'; count: number }
   | { kind: 'cost'; coins: number }
   | { kind: 'rewardDiamonds'; min: number; max: number }
@@ -45,6 +46,15 @@ function chipContent(props: ChipProps): ChipContent {
         filled: true,
         label: 'Libre',
         accessibilityLabel: 'Reto Libre',
+      };
+    // Reto no elegible para Liga (decisión #22): solo se puede jugar en modo Libre.
+    case 'soloFree':
+      return {
+        icon: Gem,
+        iconColor: 'diamonds',
+        filled: true,
+        label: 'Solo libre',
+        accessibilityLabel: 'Reto solo libre',
       };
     case 'attempts': {
       const label = pluralize(props.count, 'intento', 'intentos');

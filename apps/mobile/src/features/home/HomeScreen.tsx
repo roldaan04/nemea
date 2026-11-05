@@ -1,34 +1,40 @@
 import { useRouter } from 'expo-router';
 
+import { useChallengeHighlights } from '@/features/challenges/api';
 import { useMe } from '@/features/profile/api';
 
 import { HomeView } from './HomeView';
 import type { HomeState } from './types';
-import { useHomeData } from './useHomeData';
 
 /**
- * Contenedor de Inicio: conecta datos y navegación con la vista.
- * El saludo usa el nombre visible real (`/me`); nivel, saldos y retos siguen siendo datos de
- * demostración hasta sus fases. Abrir un reto lleva al catálogo hasta que exista el detalle.
+ * Contenedor de Inicio: conecta datos (API) y navegación con la vista.
+ * Abrir un reto lleva al catálogo hasta que exista la pantalla de detalle (Bloque 3, Fase 2).
  */
 export function HomeScreen() {
   const router = useRouter();
-  const { state, retry } = useHomeData();
+  const highlights = useChallengeHighlights();
+  // La puerta de navegación solo muestra Inicio con el perfil ya cargado (estado `ready`).
   const me = useMe();
   const browseChallenges = () => router.navigate('/challenges');
 
-  const withRealName: HomeState =
-    state.status === 'success' && me.data
-      ? {
-          ...state,
-          data: { ...state.data, user: { ...state.data.user, firstName: me.data.display_name } },
-        }
-      : state;
+  let state: HomeState;
+  if (highlights.isPending) state = { status: 'loading' };
+  else if (highlights.isError) state = { status: 'error' };
+  else {
+    state = {
+      status: 'success',
+      data: {
+        displayName: me.data?.display_name ?? '',
+        featured: highlights.data.featured,
+        recommended: highlights.data.recommended,
+      },
+    };
+  }
 
   return (
     <HomeView
-      state={withRealName}
-      onRetry={retry}
+      state={state}
+      onRetry={() => void highlights.refetch()}
       onOpenChallenge={browseChallenges}
       onBrowseChallenges={browseChallenges}
     />

@@ -1,24 +1,16 @@
-import type { PhotoSource } from '@/shared/components/Photo';
+import type { components } from '@/shared/api/schema';
 
 /**
- * Modalidad que muestra el chip del reto en listados.
- * TODO(decision-pendiente #22): confirmar si indica que el reto es elegible para Liga o si es la
- * modalidad sugerida; el usuario siempre elige Liga o Libre antes del primer intento (R1).
+ * Tipos del catálogo, generados desde el OpenAPI de la API (`npm run api:types`): si el contrato
+ * cambia, el móvil deja de compilar.
+ *
+ * `discipline`, `difficulty` y `metric.kind` son `string` a propósito: la API puede añadir valores
+ * y una app ya instalada debe mostrarlos con una etiqueta genérica en vez de romperse.
  */
-export type ChallengeMode = 'league' | 'free';
+export type ChallengeSummary = components['schemas']['ChallengeSummary'];
+export type ChallengeDetail = components['schemas']['ChallengeDetail'];
+export type ChallengePage = components['schemas']['ChallengePage'];
+export type ChallengeHighlights = components['schemas']['ChallengeHighlights'];
 
-/** Resumen de reto tal como lo mostrarán los listados (forma prevista del contrato de la API). */
-export type ChallengeSummary = {
-  id: string;
-  title: string;
-  description: string;
-  mode: ChallengeMode;
-  /** Intentos por participación; definidos por el reto e iguales para todos (R6). */
-  maxAttempts: number;
-  /** Coste de entrada en monedas. */
-  costCoins: number;
-  /** Rango de diamantes por rendimiento (R15). */
-  rewardDiamonds: { min: number; max: number };
-  /** En la Fase 0 es un asset local; con la API será una URL firmada de Storage. */
-  image: PhotoSource;
-};
+/** Pestañas filtrables del catálogo (pantallas.md §2). «Mis retos» llega con la Fase 3. */
+export type CatalogFilter = 'all' | 'league' | 'soloFree';

@@ -43,7 +43,7 @@ export function ChallengeHero({
       onPress={onPress}
       style={({ pressed }) => [styles.hero, { width }, pressed && styles.pressed]}
     >
-      <Photo source={challenge.image} style={StyleSheet.absoluteFill} />
+      <Photo source={{ uri: challenge.image_url }} style={StyleSheet.absoluteFill} />
       <LinearGradient
         colors={colors.photoScrim}
         locations={SCRIM_LOCATIONS}

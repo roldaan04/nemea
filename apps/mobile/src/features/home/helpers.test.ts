@@ -5,10 +5,18 @@ import { NBSP } from '@/shared/util/format';
 import { formatDayMonth, formatWeekday } from '@/shared/util/date';
 
 describe('describeChallenge', () => {
+  const challenge = { title: '100 metros', max_attempts: 1, entry_cost_coins: 1500 };
+
   it('resume título, modalidad, intentos y coste en una frase', () => {
-    expect(
-      describeChallenge({ title: '100 metros', mode: 'league', maxAttempts: 1, costCoins: 1500 }),
-    ).toBe(`100 metros. Reto de Liga, 1${NBSP}intento, coste 1.500 monedas.`);
+    expect(describeChallenge({ ...challenge, league_eligible: true })).toBe(
+      `100 metros. Reto de Liga, 1${NBSP}intento, coste 1.500 monedas.`,
+    );
+  });
+
+  it('un reto no elegible para Liga se anuncia como solo libre', () => {
+    expect(describeChallenge({ ...challenge, league_eligible: false })).toBe(
+      `100 metros. Reto solo libre, 1${NBSP}intento, coste 1.500 monedas.`,
+    );
   });
 });
 

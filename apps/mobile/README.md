@@ -44,7 +44,6 @@ src/
   shared/               theme (tokens), brand.ts, components, hooks, util (ver su README)
   types/                tipos de entorno Expo versionados
 assets/brand/           subconjunto del pack de logos (ver su README)
-assets/demo/            fotos de demostración con licencia (solo Fase 0)
 app.config.ts           nombre, ids, icono y splash desde brand.ts + tokens.ts
 ```
 

@@ -1,23 +1,15 @@
 import type { ChallengeSummary } from '@/features/challenges/types';
-import type { LeagueSlot } from '@/features/league/types';
 
 /**
- * Datos de la pantalla de Inicio. Todas las cifras de negocio (huecos totales, saldos, nivel)
- * llegan del backend: el móvil solo las muestra (CLAUDE.md, regla 3).
+ * Datos de Inicio en la Fase 2: saludo y retos (destacados y recomendados) de la API.
+ * Nivel, saldos y huecos de Liga se muestran cuando existan en la API (Fases 3 y 5): nunca con
+ * datos inventados.
  */
-export type HomeSummary = {
-  user: { firstName: string; level: number };
-  wallet: { coins: number; diamonds: number };
-  /** `true` si el usuario aún no ha completado ningún reto (estado «primera vez»). */
-  isFirstTime: boolean;
+export type HomeData = {
+  displayName: string;
   featured: ChallengeSummary[];
-  league: {
-    slots: LeagueSlot[];
-    /** Instante UTC (ISO 8601) en que se reinician los huecos (R4: lo calcula el backend). */
-    resetsAt: string;
-  };
   recommended: ChallengeSummary[];
 };
 
 export type HomeState =
-  { status: 'loading' } | { status: 'error' } | { status: 'success'; data: HomeSummary };
+  { status: 'loading' } | { status: 'error' } | { status: 'success'; data: HomeData };

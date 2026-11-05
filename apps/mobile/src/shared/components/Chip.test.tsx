@@ -8,6 +8,7 @@ describe('Chip', () => {
   it.each<[ChipProps, string, string]>([
     [{ kind: 'league' }, 'Liga', 'Reto de Liga'],
     [{ kind: 'free' }, 'Libre', 'Reto Libre'],
+    [{ kind: 'soloFree' }, 'Solo libre', 'Reto solo libre'],
     [{ kind: 'attempts', count: 2 }, `2${NBSP}intentos`, `2${NBSP}intentos`],
     [{ kind: 'attempts', count: 1 }, `1${NBSP}intento`, `1${NBSP}intento`],
     [{ kind: 'cost', coins: 1500 }, '1.500', `Coste: 1.500${NBSP}monedas`],

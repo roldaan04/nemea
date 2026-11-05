@@ -1,14 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 
-import { LeagueSlotCard } from '@/features/league/components/LeagueSlotCard';
 import { AppText, SectionHeader } from '@/shared/components';
 import { space } from '@/shared/theme';
 import { formatWeekday } from '@/shared/util/date';
 
-import type { HomeSummary } from '../types';
+import type { LeagueWeek } from '../types';
+import { LeagueSlotCard } from './LeagueSlotCard';
 
 export type LeagueSectionProps = {
-  league: HomeSummary['league'];
+  league: LeagueWeek;
   onChooseChallenge: () => void;
 };
 

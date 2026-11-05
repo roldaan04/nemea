@@ -30,7 +30,7 @@ export function LeagueSlotCard({ slot, index, onChooseChallenge }: LeagueSlotCar
         accessible
         accessibilityLabel={`Reto de Liga ${index + 1}: ${slot.challenge.title}, esta semana`}
       >
-        <Photo source={slot.challenge.image} style={styles.photo} />
+        <Photo source={{ uri: slot.challenge.image_url }} style={styles.photo} />
         <View style={styles.caption}>
           <AppText variant="label" numberOfLines={2}>
             {slot.challenge.title}
