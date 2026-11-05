@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -86,3 +87,29 @@ def test_secret_key_is_masked_in_repr() -> None:
     settings = make_settings(supabase_secret_key="sb_secret_very_private")
 
     assert "sb_secret_very_private" not in repr(settings)
+
+
+def test_empty_variables_fall_back_to_defaults(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Regresión: `LOG_JSON=` vacío (tal cual en .env.example) impedía arrancar la API."""
+    env_file = tmp_path / ".env"
+    env_file.write_text("LOG_JSON=\nLOG_LEVEL=\n", encoding="utf-8")
+    monkeypatch.setenv("CORS_ORIGINS", "")
+
+    settings = make_settings(_env_file=env_file)
+
+    assert settings.log_json is None
+    assert settings.log_level == "INFO"
+    assert settings.cors_origins == []
+
+
+def test_env_example_loads_as_is(tmp_path: Path) -> None:
+    """Copiar .env.example y rellenar solo lo obligatorio debe bastar para arrancar."""
+    example = (Path(__file__).resolve().parents[1] / ".env.example").read_text(encoding="utf-8")
+    env_file = tmp_path / ".env"
+    env_file.write_text(example, encoding="utf-8")
+
+    settings = make_settings(_env_file=env_file)
+
+    assert settings.log_json is None

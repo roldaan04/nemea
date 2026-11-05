@@ -20,7 +20,11 @@ _LOCAL_HOSTS = ("http://localhost", "http://127.0.0.1")
 class DatabaseSettings(BaseSettings):
     """Solo la conexión a la BD (lo único que necesitan Alembic y los scripts de BD)."""
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    # `env_ignore_empty`: `VAR=` (vacía, como en .env.example) cuenta como no definida y se usa el
+    # valor por defecto, en lugar de intentar interpretar "" (p. ej. `LOG_JSON=` como booleano).
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", env_ignore_empty=True
+    )
 
     database_url: str = Field(description="URL SQLAlchemy: postgresql+psycopg://user:pass@host/db")
 
