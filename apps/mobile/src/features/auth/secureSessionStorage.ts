@@ -41,36 +41,72 @@ async function deleteChunks(key: string, from: number, to: number): Promise<void
   }
 }
 
+function warn(operation: string, error: unknown): void {
+  // Sin datos de la sesión: solo la operación y el tipo de error.
+  console.warn(`[auth] SecureStore ${operation} falló; se continúa sin sesión persistida.`, {
+    error: error instanceof Error ? error.name : typeof error,
+  });
+}
+
+async function readSession(key: string): Promise<string | null> {
+  const count = await readCount(key);
+  if (count === 0) return null;
+  const chunks: string[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const chunk = await SecureStore.getItemAsync(chunkKey(key, index), OPTIONS);
+    if (chunk === null) {
+      // Escritura interrumpida: mejor sin sesión (volver a entrar) que con una corrupta.
+      await removeSession(key);
+      return null;
+    }
+    chunks.push(chunk);
+  }
+  return chunks.join('');
+}
+
+async function writeSession(key: string, value: string): Promise<void> {
+  const previousCount = await readCount(key);
+  const chunks = splitIntoChunks(value);
+  for (const [index, chunk] of chunks.entries()) {
+    await SecureStore.setItemAsync(chunkKey(key, index), chunk, OPTIONS);
+  }
+  await SecureStore.setItemAsync(countKey(key), String(chunks.length), OPTIONS);
+  await deleteChunks(key, chunks.length, previousCount);
+}
+
+async function removeSession(key: string): Promise<void> {
+  const count = await readCount(key);
+  await deleteChunks(key, 0, count);
+  await SecureStore.deleteItemAsync(countKey(key), OPTIONS);
+}
+
+/**
+ * Adaptador para supabase-js. Tolerante a fallos del almacén seguro (dispositivo bloqueado,
+ * llavero corrupto, plataforma sin SecureStore): si leer falla se trata como «sin sesión» y
+ * si guardar falla la sesión sigue en memoria. Así la app nunca se queda bloqueada en el
+ * splash esperando una sesión que no puede leer.
+ */
 export const secureSessionStorage = {
   async getItem(key: string): Promise<string | null> {
-    const count = await readCount(key);
-    if (count === 0) return null;
-    const chunks: string[] = [];
-    for (let index = 0; index < count; index += 1) {
-      const chunk = await SecureStore.getItemAsync(chunkKey(key, index), OPTIONS);
-      if (chunk === null) {
-        // Escritura interrumpida: mejor sin sesión (volver a entrar) que con una corrupta.
-        await this.removeItem(key);
-        return null;
-      }
-      chunks.push(chunk);
+    try {
+      return await readSession(key);
+    } catch (error) {
+      warn('getItem', error);
+      return null;
     }
-    return chunks.join('');
   },
-
   async setItem(key: string, value: string): Promise<void> {
-    const previousCount = await readCount(key);
-    const chunks = splitIntoChunks(value);
-    for (const [index, chunk] of chunks.entries()) {
-      await SecureStore.setItemAsync(chunkKey(key, index), chunk, OPTIONS);
+    try {
+      await writeSession(key, value);
+    } catch (error) {
+      warn('setItem', error);
     }
-    await SecureStore.setItemAsync(countKey(key), String(chunks.length), OPTIONS);
-    await deleteChunks(key, chunks.length, previousCount);
   },
-
   async removeItem(key: string): Promise<void> {
-    const count = await readCount(key);
-    await deleteChunks(key, 0, count);
-    await SecureStore.deleteItemAsync(countKey(key), OPTIONS);
+    try {
+      await removeSession(key);
+    } catch (error) {
+      warn('removeItem', error);
+    }
   },
 };

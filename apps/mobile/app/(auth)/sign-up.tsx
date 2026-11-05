@@ -1,6 +1,3 @@
-import { Screen } from '@/shared/components';
+import { SignUpScreen } from '@/features/auth/screens/SignUpScreen';
 
-// Placeholder del Bloque 2 (Fase 1): la pantalla definitiva llega en el Bloque 3.
-export default function SignUpScreen() {
-  return <Screen title="Crea tu cuenta">{null}</Screen>;
-}
+export default SignUpScreen;

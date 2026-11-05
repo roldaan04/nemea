@@ -105,6 +105,7 @@ export const radius = { sm: 8, md: 14, lg: 16, xl: 20, hero: 24, full: 999 } as 
 export const sizes = {
   touchMin: 44,
   buttonHeight: 52,
+  inputHeight: 52,
   tabBarHeight: 64,
   segmentHeight: 36, // pills de SegmentedTabs (área táctil completada con hitSlop)
   chipHeight: 28, // < touchMin: los chips son informativos; si alguno es pulsable, usar hitSlop
@@ -137,6 +138,7 @@ export const motion = {
   slow: 320,
   celebration: 1200, // solo logros, récords, podios, subida de nivel
   pulse: 900, // medio ciclo del pulso de Skeleton
+  splash: 1200, // splash animado de marca (isotipo → wordmark → slogan)
 } as const;
 
 /** Respuesta visual a la interacción (nemea-design §4: pressed escala 0.98 + opacidad). */

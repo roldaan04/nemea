@@ -66,4 +66,21 @@ describe('secureSessionStorage', () => {
     expect(backing.size).toBe(0);
     expect(await secureSessionStorage.getItem(KEY)).toBeNull();
   });
+
+  it('si el almacén seguro falla al leer, se trata como «sin sesión» (no bloquea el arranque)', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    jest.mocked(SecureStore.getItemAsync).mockRejectedValueOnce(new Error('keychain locked'));
+
+    await expect(secureSessionStorage.getItem(KEY)).resolves.toBeNull();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('si falla al guardar, no rompe el inicio de sesión (la sesión sigue en memoria)', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    jest.mocked(SecureStore.setItemAsync).mockRejectedValueOnce(new Error('disk full'));
+
+    await expect(secureSessionStorage.setItem(KEY, 'valor')).resolves.toBeUndefined();
+    warn.mockRestore();
+  });
 });

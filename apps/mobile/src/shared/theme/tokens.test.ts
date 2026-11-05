@@ -42,6 +42,8 @@ describe('tokens', () => {
       ['diamonds', 'surface', palette.diamonds, palette.surface],
       ['ranking', 'surface', palette.ranking, palette.surface],
       ['xp', 'surface', palette.xp, palette.surface],
+      ['danger', 'bg', palette.danger, palette.bg],
+      ['danger', 'surface', palette.danger, palette.surface],
     ])('%s sobre %s cumple AA para texto normal (≥ 4.5:1)', (_fg, _bg, fg, bg) => {
       expect(contrast(fg, bg)).toBeGreaterThanOrEqual(AA_TEXT);
     });

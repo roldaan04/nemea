@@ -16,7 +16,9 @@ import TabsLayout from '../app/(tabs)/_layout';
 import ChallengesScreen from '../app/(tabs)/challenges';
 import FriendsScreen from '../app/(tabs)/friends';
 import HomeScreen from '../app/(tabs)/index';
-import ProfileScreen from '../app/(tabs)/profile';
+import ProfileLayout from '../app/(tabs)/profile/_layout';
+import EditProfileScreen from '../app/(tabs)/profile/edit';
+import ProfileScreen from '../app/(tabs)/profile/index';
 import RankingScreen from '../app/(tabs)/ranking';
 import AuthCallbackScreen from '../app/auth/callback';
 import PrivacyScreen from '../app/legal/privacy';
@@ -28,6 +30,22 @@ jest.mock('@/navigation/appGate', () => ({
   useAppGate: () => ({ gate: mockGate.current, retry: jest.fn() }),
 }));
 jest.mock('@/features/auth/authSync', () => ({ startAuthSync: () => () => undefined }));
+// El splash animado tiene su propio test: aquí termina al instante.
+jest.mock('@/navigation/LoadingSplash', () => {
+  const { useEffect } = jest.requireActual('react');
+  const { Text } = jest.requireActual('react-native');
+  return {
+    LoadingSplash: ({ onIntroFinished }: { onIntroFinished?: () => void }) => {
+      useEffect(() => onIntroFinished?.(), [onIntroFinished]);
+      return <Text accessibilityLabel="Cargando">…</Text>;
+    },
+  };
+});
+// Sin red en los tests: /me devuelve un perfil fijo.
+jest.mock('@/features/profile/api', () => ({
+  ...jest.requireActual('@/features/profile/api'),
+  fetchMe: jest.fn(async () => ({ display_name: 'Ana', username: 'ana' })),
+}));
 jest.mock('@/shared/config/env', () => ({
   envResult: {
     ok: true,
@@ -56,7 +74,9 @@ const routes = {
   '(tabs)/challenges': ChallengesScreen,
   '(tabs)/ranking': RankingScreen,
   '(tabs)/friends': FriendsScreen,
-  '(tabs)/profile': ProfileScreen,
+  '(tabs)/profile/_layout': ProfileLayout,
+  '(tabs)/profile/index': ProfileScreen,
+  '(tabs)/profile/edit': EditProfileScreen,
   'legal/terms': TermsScreen,
   'legal/privacy': PrivacyScreen,
   'auth/callback': AuthCallbackScreen,
@@ -90,7 +110,9 @@ describe('Navegación protegida por sesión', () => {
     mockGate.current = 'signedOut';
     await renderRouter(routes, { initialUrl: '/' });
 
-    expect(screen.getByRole('header', { name: 'Bienvenida' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('header', { name: 'Retos reales. Resultados medibles.' }),
+    ).toBeOnTheScreen();
     expect(screen.queryByRole('tab', { name: 'Inicio' })).not.toBeOnTheScreen();
   });
 
@@ -99,7 +121,9 @@ describe('Navegación protegida por sesión', () => {
     await renderRouter(routes, { initialUrl: '/ranking' });
 
     expect(screen.queryByRole('header', { name: 'Ranking' })).not.toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'Bienvenida' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('header', { name: 'Retos reales. Resultados medibles.' }),
+    ).toBeOnTheScreen();
   });
 
   it('sin perfil: lleva a «Crea tu perfil»', async () => {
@@ -128,6 +152,6 @@ describe('Navegación protegida por sesión', () => {
     const router = await renderRouter(routes, { initialUrl: '/legal/terms' });
 
     expect(router.getPathname()).toBe('/legal/terms');
-    expect(screen.getByRole('header', { name: 'Términos' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Términos de uso' })).toBeOnTheScreen();
   });
 });

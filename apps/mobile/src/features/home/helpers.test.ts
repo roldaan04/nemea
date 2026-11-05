@@ -2,7 +2,7 @@ import { describeChallenge } from '@/features/challenges/describe';
 import { slotOrdinal } from '@/features/league/components/LeagueSlotCard';
 import { initialsOf } from '@/shared/components/Avatar';
 import { NBSP } from '@/shared/util/format';
-import { formatWeekday } from '@/shared/util/date';
+import { formatDayMonth, formatWeekday } from '@/shared/util/date';
 
 describe('describeChallenge', () => {
   it('resume título, modalidad, intentos y coste en una frase', () => {
@@ -41,5 +41,15 @@ describe('formatWeekday', () => {
 
   it('rechaza fechas inválidas', () => {
     expect(() => formatWeekday('no-es-fecha')).toThrow(RangeError);
+  });
+});
+
+describe('formatDayMonth', () => {
+  it('devuelve día y mes en español', () => {
+    expect(formatDayMonth('2026-12-05T10:00:00Z')).toBe('5 de diciembre');
+  });
+
+  it('rechaza fechas inválidas', () => {
+    expect(() => formatDayMonth('nope')).toThrow(RangeError);
   });
 });

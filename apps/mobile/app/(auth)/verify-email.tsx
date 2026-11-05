@@ -1,6 +1,3 @@
-import { Screen } from '@/shared/components';
+import { VerifyEmailScreen } from '@/features/auth/screens/VerifyEmailScreen';
 
-// Placeholder del Bloque 2 (Fase 1): la pantalla definitiva llega en el Bloque 3.
-export default function VerifyEmailScreen() {
-  return <Screen title="Verifica tu email">{null}</Screen>;
-}
+export default VerifyEmailScreen;

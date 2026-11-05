@@ -1,10 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { startAuthSync } from '@/features/auth/authSync';
 import { connectQueryManagers, createQueryClient } from '@/shared/api/queryClient';
-import { ErrorState, Screen } from '@/shared/components';
+import { ErrorState, OfflineBanner, Screen } from '@/shared/components';
 import { colors } from '@/shared/theme';
 
 import { useAppGate } from './appGate';
@@ -21,7 +22,10 @@ export function AppRoot() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <RootNavigator />
+      <View style={styles.root}>
+        <OfflineBanner />
+        <RootNavigator />
+      </View>
     </QueryClientProvider>
   );
 }
@@ -38,8 +42,11 @@ const ENTRY_ROUTE = {
  */
 export function RootNavigator() {
   const { gate, retry } = useAppGate();
+  // El splash de marca se ve completo una vez por arranque, aunque la sesión cargue antes.
+  const [introDone, setIntroDone] = useState(false);
+  const finishIntro = useCallback(() => setIntroDone(true), []);
 
-  if (gate === 'loading') return <LoadingSplash />;
+  if (gate === 'loading' || !introDone) return <LoadingSplash onIntroFinished={finishIntro} />;
   if (gate === 'error') {
     return (
       <Screen>
@@ -70,3 +77,7 @@ export function RootNavigator() {
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+});

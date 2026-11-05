@@ -1,6 +1,6 @@
-import { Screen } from '@/shared/components';
+import { TERMS } from '@/features/legal/content';
+import { LegalScreen } from '@/features/legal/LegalScreen';
 
-// Placeholder del Bloque 2 (Fase 1): la pantalla definitiva llega en el Bloque 3.
 export default function TermsScreen() {
-  return <Screen title="Términos">{null}</Screen>;
+  return <LegalScreen document={TERMS} />;
 }

@@ -5,7 +5,8 @@ import { borderWidth, colors, iconSize, interaction, radius, sizes, space } from
 
 import { AppText, type TextColor } from './AppText';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+/** `destructive`: acciones irreversibles (eliminar cuenta). Texto en `danger`, sin relleno. */
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 
 export type ButtonProps = {
   label: string;
@@ -25,6 +26,7 @@ const LABEL_COLOR: Record<ButtonVariant, TextColor> = {
   primary: 'onPrimary',
   secondary: 'primary',
   ghost: 'primary',
+  destructive: 'danger',
 };
 
 /**
@@ -98,6 +100,7 @@ const styles = StyleSheet.create({
     borderColor: colors.secondary,
   },
   ghost: { backgroundColor: 'transparent', paddingHorizontal: space[2] },
+  destructive: { backgroundColor: 'transparent', paddingHorizontal: space[2] },
   fullWidth: { alignSelf: 'stretch' },
   pressed: {
     transform: [{ scale: interaction.pressedScale }],

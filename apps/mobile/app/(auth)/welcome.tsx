@@ -1,6 +1,3 @@
-import { Screen } from '@/shared/components';
+import { WelcomeScreen } from '@/features/auth/screens/WelcomeScreen';
 
-// Placeholder del Bloque 2 (Fase 1): la pantalla definitiva llega en el Bloque 3.
-export default function WelcomeScreen() {
-  return <Screen title="Bienvenida">{null}</Screen>;
-}
+export default WelcomeScreen;

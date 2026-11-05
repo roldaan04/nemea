@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, screenPadding, space } from '@/shared/theme';
@@ -12,28 +12,41 @@ export type ScreenProps = {
   title?: string;
   /** `false` para pantallas que gestionan su propio scroll (listas virtualizadas). */
   scroll?: boolean;
+  /** Formularios: evita que el teclado tape los campos y el botón. */
+  keyboardAware?: boolean;
 };
 
 /** Contenedor de pantalla: zona segura superior, fondo `bg` y margen lateral de tokens. */
-export function Screen({ children, title, scroll = true }: ScreenProps) {
+export function Screen({ children, title, scroll = true, keyboardAware = false }: ScreenProps) {
   const header = title ? (
     <AppText variant="h1" accessibilityRole="header" style={styles.title}>
       {title}
     </AppText>
   ) : null;
 
+  const body = scroll ? (
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      {header}
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={[styles.content, styles.fill]}>
+      {header}
+      {children}
+    </View>
+  );
+
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
-      {scroll ? (
-        <ScrollView contentContainerStyle={styles.content}>
-          {header}
-          {children}
-        </ScrollView>
+      {keyboardAware ? (
+        <KeyboardAvoidingView
+          style={styles.fill}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          {body}
+        </KeyboardAvoidingView>
       ) : (
-        <View style={[styles.content, styles.fill]}>
-          {header}
-          {children}
-        </View>
+        body
       )}
     </SafeAreaView>
   );

@@ -1,3 +1,12 @@
+/** Día y mes en español («5 de diciembre») para un instante ISO 8601. */
+export function formatDayMonth(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) {
+    throw new RangeError(`formatDayMonth espera una fecha ISO válida, recibió "${isoDate}"`);
+  }
+  return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long' }).format(date);
+}
+
 /**
  * Nombre del día de la semana en español ("lunes") para un instante ISO 8601.
  *
