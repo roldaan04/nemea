@@ -40,3 +40,6 @@ htmlcov/
 
 # Claude Code local
 .claude/settings.local.json
+
+# Apuntes personales de aprendizaje: solo locales (el resto de la documentación se versiona)
+docs/aprendizaje/
