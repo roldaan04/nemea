@@ -21,9 +21,13 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [x] Seguridad: rate limiting básico, sin datos personales en logs, mensajes que no revelan si un email existe y escaneo de secretos del bundle en CI.
 - [ ] Prueba manual guiada con Supabase real (JWKS, flujo de email con SMTP propio, borrado de un usuario de prueba).
 
-## Fase 2 · Catálogo
-- [ ] Modelo `challenges` + seed (Triples seguidos, Dominio de balón, 100 metros, Dominadas, Precisión, Flexiones 1 min).
-- [ ] `GET /challenges`, `GET /challenges/{id}`. Pantallas Retos (con filtros) y Detalle. Inicio con destacado y recomendados.
+## Fase 2 · Catálogo ✅ (2026-11-06)
+- [x] Modelo `challenges` (borradores incompletos, publicados completos con seguridad y calentamiento) y seed versionado por slug (Triples seguidos, Dominio de balón, 100 metros, Dominadas, Flexiones 1 min; Precisión en borrador). ADR 0003.
+- [x] `GET /challenges` (filtro `league_eligible`, cursor ligado al filtro), `GET /challenges/highlights` y `GET /challenges/{id}`. Test de R6.
+- [x] Móvil: tipos generados, `useInfiniteQuery`, catálogo con pestañas Todos / Liga / Libres / Mis retos, detalle (Descripción · Técnica, CTA desactivado hasta la Fase 3) e Inicio con destacados y recomendados reales.
+- [x] Fotos con licencia de Pexels en `docs/brand/fotos/` (fuera del bundle).
+- [ ] Subir las fotos al bucket público `challenge-media` (manual, panel de Supabase).
+- [ ] Revisión del contenido del catálogo (decisiones-pendientes #25) y definición de Precisión (#24).
 
 ## Fase 3 · Liga, participaciones e intentos (sin vídeo)
 - [ ] Semanas de Liga, 3 huecos, irreversibilidad, intentos fijos (tests R1–R9).

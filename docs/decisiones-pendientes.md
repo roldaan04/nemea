@@ -13,6 +13,8 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 8. Parámetros del tope de diamantes en Libres (por reto, por día, decreciente).
 9. Tablas de XP por nivel y recompensas de nivel.
 10. ¿Los Retos Libres pueden repetirse indefinidamente? ¿Cuentan para récord personal todas las veces?
+24. Reto «Precisión»: disciplina, métrica (evitar techos bajos tipo «aciertos de 10», que generan muchos empates) y reglas. Sembrado como borrador no visible hasta que se defina.
+25. Revisión del contenido del catálogo antes de producción: reglas, qué cuenta, fin del intento, validación, técnica, calentamiento y seguridad de cada reto (`apps/api/app/modules/challenges/seed_data.py`, provisionales y aceptados para desarrollo el 2026-11-06).
 
 ## Validación
 11. Fase 1: validación manual por admin (según arquitectura). El moodboard menciona "detección automática": ¿objetivo futuro? ¿Qué retos son validables solo con vídeo?
@@ -26,6 +28,7 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 16. RGPD pendiente: base legal para vídeos, consentimiento de anuncios (UMP en UE, ATT en iOS, Fase 8) y política de privacidad definitiva. El consentimiento del registro ya está decidido (ver «Decidido»).
 17. Compras: monedas y Premium deben ir por IAP de Apple/Google; ¿RevenueCat o integración directa?
 18. Premios reales con diamantes (fase futura): revisar normativa de sorteos/juego para evitar que se considere apuesta.
+23. Aviso de salud y responsabilidad en los Términos (retos físicos con riesgo de lesión). Lo redacta y revisa un profesional **antes de abrir la Liga**. Las condiciones de seguridad prácticas de cada reto ya están en el catálogo; no son texto legal.
 
 ## Diseño
 20. Colores de estado (success/warning/danger) propuestos en `tokens.ts`: validar en pantallas reales.
@@ -41,3 +44,7 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 - **#22 · Chip Liga/Libre (2026-11-05):** cada reto tiene `league_eligible`. Si es `true`, el chip dice «Liga»; si es `false`, «Solo libre». La pestaña «Liga» del catálogo filtra `league_eligible = true`. El usuario sigue eligiendo Liga o Libre antes del primer intento (R1), pero solo en retos elegibles. Se implementa en la Fase 2.
 - **Verificación de email y recuperación (2026-11-05):** código de 6 dígitos como vía principal; enlace `nemea://auth/callback?token_hash=…` como respaldo.
 - **BD de producción (2026-11-05, provisional):** el Postgres del proyecto Supabase (esquema `public`, gestionado por Alembic), sin FK a `auth.users` (ADR 0002).
+- **Pestaña «Libres» (2026-11-06):** filtra `league_eligible = false` (retos «Solo libre»). Los retos elegibles para Liga también se pueden jugar en modo Libre desde «Todos» o «Liga» (R1).
+- **Catálogo inicial (2026-11-06, cifras provisionales):** Triples seguidos, Dominio de balón, Dominadas y Flexiones 1 minuto, elegibles para Liga; 100 metros, «Solo libre» hasta resolver la validación de tiempos con vídeo (#11); Precisión, en borrador (#24). Intentos, coste y diamantes en `seed_data.py`.
+- **Imágenes del catálogo (2026-11-06):** bucket **público** `challenge-media` de Supabase Storage, con fotos de Pexels sin caras reconocibles (créditos en `docs/brand/fotos/`). Nunca contenido de usuarios (ADR 0003).
+- **Inicio sin datos inventados (2026-11-06):** nivel, saldos y huecos de Liga se ocultan hasta que la API los tenga (Fases 3 y 5).

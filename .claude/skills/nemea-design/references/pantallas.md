@@ -16,13 +16,15 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 - "Tus retos de Liga" + contador `2/3` → 3 LeagueSlotCard (ocupados/libre). Indicar cuándo se reinicia la semana.
 - "Retos recomendados" + "Ver todos ›" → ChallengeCards.
 - Estados: primera vez (sin retos jugados → CTA "Haz tu primer reto"), sin conexión, carga.
+- Fase 2: solo saludo, destacados y recomendados (`GET /challenges/highlights`). Nivel, saldos y Liga se ocultan hasta que la API los tenga (nunca datos inventados). Catálogo vacío → «Los retos están en camino».
 
 ## 2. Catálogo de retos (`(tabs)/challenges`)
-- Título "Retos", SegmentedTabs: Todos / Liga / Libres / Mis retos. «Liga» filtra los retos con `league_eligible = true`.
+- Título "Retos", SegmentedTabs: Todos / Liga / Libres / Mis retos. «Liga» filtra los retos con `league_eligible = true`; «Libres», los «Solo libre» (`league_eligible = false`).
 - Chip de modalidad en cada tarjeta: «Liga» si el reto es elegible para Liga; «Solo libre» si no (decisiones-pendientes #22).
 - Lista de ChallengeCards (disciplina, dificultad, intentos, coste, recompensa).
 - Filtros futuros: disciplina, dificultad, equipo necesario.
-- Vacío en "Mis retos": «Aún no has hecho ningún reto. Elige uno y empieza a medir.»
+- Vacío en "Mis retos": «Aún no has hecho ningún reto. Elige uno y empieza a medir.» (Fase 2: siempre vacío, con «Ver todos los retos»).
+- Lista paginada (scroll infinito, tira para actualizar). Estados: carga (esqueletos), error con «Reintentar», vacío propio de cada pestaña, «cargando más» y error al cargar más (con cursor inválido, el listado se reinicia).
 
 ## 3. Detalle del reto (`challenges/[id]`)
 - Hero a sangre con back y favorito. Chip de modo, título `h1`, descripción.
@@ -30,6 +32,7 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 - Tabs: Descripción · Ranking del reto · Técnica.
 - Descripción: filas con icono — Formato, Tiempo, Reglas, Validación.
 - Récord personal si existe.
+- Fase 2: pestañas Descripción · Técnica (sin «Ranking del reto» ni favorito hasta tener datos). Descripción: Formato, Tiempo (si lo hay), Qué cuenta, Cuándo termina el intento, Reglas, Validación y **Seguridad** (visible sin buscarla). Técnica: Calentamiento y Técnica. Línea «disciplina · dificultad» y explicación de la modalidad (Liga o solo libre). «Comenzar reto» desactivado con «Muy pronto podrás jugarlo.»
 - CTA fijo abajo: «Comenzar reto» → si quedan huecos de Liga, abre ConfirmLeagueSheet (Liga o Libre).
 - Bloqueos visibles y explicados: sin monedas, sin huecos de Liga esta semana, reto ya usado como Liga.
 
