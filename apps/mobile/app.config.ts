@@ -43,6 +43,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     ['expo-status-bar', { style: 'light' }],
     'expo-font',
+    'expo-secure-store',
     [
       // Splash nativo: solo isotipo sobre `bg` (Android 12+ solo admite un icono centrado).
       // El splash animado con wordmark y slogan llega en la Fase 1.

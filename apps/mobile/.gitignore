@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# export local para escanear secretos (CI)
+/dist-check

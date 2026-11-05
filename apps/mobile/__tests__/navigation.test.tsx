@@ -1,29 +1,73 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
 
+import type { AppGate } from '@/navigation/appGate';
+
 import RootLayout from '../app/_layout';
+import AuthLayout from '../app/(auth)/_layout';
+import ForgotPasswordScreen from '../app/(auth)/forgot-password';
+import ResetPasswordScreen from '../app/(auth)/reset-password';
+import SignInScreen from '../app/(auth)/sign-in';
+import SignUpScreen from '../app/(auth)/sign-up';
+import VerifyEmailScreen from '../app/(auth)/verify-email';
+import WelcomeScreen from '../app/(auth)/welcome';
+import SetupLayout from '../app/(setup)/_layout';
+import CreateProfileScreen from '../app/(setup)/create-profile';
 import TabsLayout from '../app/(tabs)/_layout';
 import ChallengesScreen from '../app/(tabs)/challenges';
 import FriendsScreen from '../app/(tabs)/friends';
 import HomeScreen from '../app/(tabs)/index';
 import ProfileScreen from '../app/(tabs)/profile';
 import RankingScreen from '../app/(tabs)/ranking';
+import AuthCallbackScreen from '../app/auth/callback';
+import PrivacyScreen from '../app/legal/privacy';
+import TermsScreen from '../app/legal/terms';
+
+const mockGate: { current: AppGate } = { current: 'ready' };
+
+jest.mock('@/navigation/appGate', () => ({
+  useAppGate: () => ({ gate: mockGate.current, retry: jest.fn() }),
+}));
+jest.mock('@/features/auth/authSync', () => ({ startAuthSync: () => () => undefined }));
+jest.mock('@/shared/config/env', () => ({
+  envResult: {
+    ok: true,
+    env: {
+      apiUrl: 'http://api.test',
+      supabaseUrl: 'https://x.supabase.co',
+      supabasePublishableKey: 'sb_publishable_x',
+    },
+  },
+  requireEnv: () => ({ apiUrl: 'http://api.test' }),
+}));
 
 const routes = {
   _layout: RootLayout,
+  '(auth)/_layout': AuthLayout,
+  '(auth)/welcome': WelcomeScreen,
+  '(auth)/sign-in': SignInScreen,
+  '(auth)/sign-up': SignUpScreen,
+  '(auth)/verify-email': VerifyEmailScreen,
+  '(auth)/forgot-password': ForgotPasswordScreen,
+  '(auth)/reset-password': ResetPasswordScreen,
+  '(setup)/_layout': SetupLayout,
+  '(setup)/create-profile': CreateProfileScreen,
   '(tabs)/_layout': TabsLayout,
   '(tabs)/index': HomeScreen,
   '(tabs)/challenges': ChallengesScreen,
   '(tabs)/ranking': RankingScreen,
   '(tabs)/friends': FriendsScreen,
   '(tabs)/profile': ProfileScreen,
+  'legal/terms': TermsScreen,
+  'legal/privacy': PrivacyScreen,
+  'auth/callback': AuthCallbackScreen,
 };
 
-describe('Navegación por tabs', () => {
-  it('abre Inicio por defecto y expone las 5 tabs', async () => {
+describe('Navegación protegida por sesión', () => {
+  it('con perfil: abre Inicio y expone las 5 tabs', async () => {
+    mockGate.current = 'ready';
     const router = await renderRouter(routes, { initialUrl: '/' });
 
     expect(router.getPathname()).toBe('/');
-    expect(screen.getByLabelText('Cargando tu inicio')).toBeOnTheScreen();
     for (const label of ['Inicio', 'Retos', 'Ranking', 'Amigos', 'Perfil']) {
       expect(screen.getByRole('tab', { name: label })).toBeOnTheScreen();
     }
@@ -34,11 +78,56 @@ describe('Navegación por tabs', () => {
     ['/challenges', 'Retos'],
     ['/ranking', 'Ranking'],
     ['/friends', 'Amigos'],
-    ['/profile', 'Perfil'],
-  ])('resuelve %s', async (url, title) => {
+  ])('con perfil: resuelve %s', async (url, title) => {
+    mockGate.current = 'ready';
     const router = await renderRouter(routes, { initialUrl: url });
 
     expect(router.getPathname()).toBe(url);
     expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
+  });
+
+  it('sin sesión: muestra la bienvenida', async () => {
+    mockGate.current = 'signedOut';
+    await renderRouter(routes, { initialUrl: '/' });
+
+    expect(screen.getByRole('header', { name: 'Bienvenida' })).toBeOnTheScreen();
+    expect(screen.queryByRole('tab', { name: 'Inicio' })).not.toBeOnTheScreen();
+  });
+
+  it('sin sesión: una ruta de la app redirige fuera de la zona protegida', async () => {
+    mockGate.current = 'signedOut';
+    await renderRouter(routes, { initialUrl: '/ranking' });
+
+    expect(screen.queryByRole('header', { name: 'Ranking' })).not.toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Bienvenida' })).toBeOnTheScreen();
+  });
+
+  it('sin perfil: lleva a «Crea tu perfil»', async () => {
+    mockGate.current = 'needsProfile';
+    await renderRouter(routes, { initialUrl: '/' });
+
+    expect(screen.getByRole('header', { name: 'Crea tu perfil' })).toBeOnTheScreen();
+  });
+
+  it('cargando: muestra el splash', async () => {
+    mockGate.current = 'loading';
+    await renderRouter(routes, { initialUrl: '/' });
+
+    expect(screen.getByLabelText('Cargando')).toBeOnTheScreen();
+  });
+
+  it('error al cargar el perfil: permite reintentar', async () => {
+    mockGate.current = 'error';
+    await renderRouter(routes, { initialUrl: '/' });
+
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeOnTheScreen();
+  });
+
+  it('las pantallas legales son accesibles sin sesión', async () => {
+    mockGate.current = 'signedOut';
+    const router = await renderRouter(routes, { initialUrl: '/legal/terms' });
+
+    expect(router.getPathname()).toBe('/legal/terms');
+    expect(screen.getByRole('header', { name: 'Términos' })).toBeOnTheScreen();
   });
 });

@@ -36,6 +36,14 @@ jobs:
       - run: npm run test:ci
       - name: Expo doctor (versiones compatibles con el SDK)
         run: npx --yes expo-doctor
+      - name: Cliente API al día con el OpenAPI de la API
+        run: |
+          npm run api:types
+          git diff --exit-code -- src/shared/api/schema.d.ts
+      - name: Ningún secreto en el bundle
+        run: |
+          npx expo export --platform android --no-bytecode --output-dir dist-check
+          node scripts/check-bundle-secrets.mjs dist-check
 
   api:
     name: API · ruff, mypy, migraciones, tests

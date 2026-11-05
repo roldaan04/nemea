@@ -7,3 +7,4 @@ ios/
 android/
 package-lock.json
 expo-env.d.ts
+dist-check/

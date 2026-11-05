@@ -1,9 +1,11 @@
-import { Stack, ThemeProvider } from 'expo-router';
+import { ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
-import { colors } from '@/shared/theme';
+import { AppRoot } from '@/navigation/AppRoot';
+import { ConfigErrorScreen } from '@/navigation/ConfigErrorScreen';
+import { envResult } from '@/shared/config/env';
 import { navigationTheme } from '@/shared/theme/navigationTheme';
 import { useBrandFonts } from '@/shared/theme/useBrandFonts';
 
@@ -26,7 +28,7 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navigationTheme}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+      {envResult.ok ? <AppRoot /> : <ConfigErrorScreen errors={envResult.errors} />}
     </ThemeProvider>
   );
 }

@@ -26,6 +26,14 @@ const noBrandName = [
   },
 ];
 
+// La configuración pública (EXPO_PUBLIC_*) se lee y valida solo en src/shared/config/env.ts.
+const noProcessEnv = [
+  {
+    selector: "MemberExpression[object.name='process'][property.name='env']",
+    message: 'Lee la configuración desde @/shared/config/env (validada), no de process.env.',
+  },
+];
+
 module.exports = defineConfig([
   expoConfig,
   prettierConfig,
@@ -35,17 +43,21 @@ module.exports = defineConfig([
   {
     files: ['**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-syntax': ['error', ...noHexColors, ...noBrandName],
+      'no-restricted-syntax': ['error', ...noHexColors, ...noBrandName, ...noProcessEnv],
     },
+  },
+  {
+    files: ['src/shared/config/env.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...noHexColors, ...noBrandName] },
   },
   {
     // La fuente de verdad de colores puede contener hex (pero no el nombre de marca).
     files: ['src/shared/theme/tokens.ts'],
-    rules: { 'no-restricted-syntax': ['error', ...noBrandName] },
+    rules: { 'no-restricted-syntax': ['error', ...noBrandName, ...noProcessEnv] },
   },
   {
     // La fuente de verdad de marca puede contener el nombre (pero no colores).
     files: ['src/shared/brand.ts'],
-    rules: { 'no-restricted-syntax': ['error', ...noHexColors] },
+    rules: { 'no-restricted-syntax': ['error', ...noHexColors, ...noProcessEnv] },
   },
 ]);
