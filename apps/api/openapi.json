@@ -1,6 +1,322 @@
 {
   "components": {
     "schemas": {
+      "ChallengeDetail": {
+        "description": "Ficha completa del reto: reglas, validación, técnica, calentamiento y seguridad.",
+        "properties": {
+          "attempt_end": {
+            "description": "Cuándo termina el intento",
+            "title": "Attempt End",
+            "type": "string"
+          },
+          "difficulty": {
+            "description": "`easy`, `medium` o `hard`",
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "discipline": {
+            "description": "`basketball`, `football`, `athletics`, `strength`…",
+            "title": "Discipline",
+            "type": "string"
+          },
+          "entry_cost_coins": {
+            "title": "Entry Cost Coins",
+            "type": "integer"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "image_url": {
+            "description": "URL pública de la imagen. Si aún no se ha subido, el cliente muestra un hueco.",
+            "title": "Image Url",
+            "type": "string"
+          },
+          "league_eligible": {
+            "description": "Si es `false`, el reto es «Solo libre»: no se puede jugar como Liga (R1b).",
+            "title": "League Eligible",
+            "type": "boolean"
+          },
+          "max_attempts": {
+            "description": "Intentos por participación, iguales para todos (R6)",
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/ChallengeMetric"
+          },
+          "reward_diamonds": {
+            "$ref": "#/components/schemas/DiamondReward"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "safety": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Safety",
+            "type": "array"
+          },
+          "scoring": {
+            "description": "Qué cuenta como repetición o resultado válido",
+            "title": "Scoring",
+            "type": "string"
+          },
+          "short_description": {
+            "title": "Short Description",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Identificador público estable (enlaces profundos)",
+            "title": "Slug",
+            "type": "string"
+          },
+          "technique": {
+            "title": "Technique",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "validation": {
+            "description": "Cómo debe grabarse el vídeo para validarlo",
+            "title": "Validation",
+            "type": "string"
+          },
+          "warm_up": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warm Up",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "short_description",
+          "discipline",
+          "difficulty",
+          "league_eligible",
+          "max_attempts",
+          "entry_cost_coins",
+          "reward_diamonds",
+          "metric",
+          "image_url",
+          "format",
+          "scoring",
+          "attempt_end",
+          "rules",
+          "validation",
+          "technique",
+          "warm_up",
+          "safety"
+        ],
+        "title": "ChallengeDetail",
+        "type": "object"
+      },
+      "ChallengeHighlights": {
+        "description": "Retos para Inicio. Qué se destaca y recomienda lo decide el servidor.",
+        "properties": {
+          "featured": {
+            "items": {
+              "$ref": "#/components/schemas/ChallengeSummary"
+            },
+            "title": "Featured",
+            "type": "array"
+          },
+          "recommended": {
+            "items": {
+              "$ref": "#/components/schemas/ChallengeSummary"
+            },
+            "title": "Recommended",
+            "type": "array"
+          }
+        },
+        "required": [
+          "featured",
+          "recommended"
+        ],
+        "title": "ChallengeHighlights",
+        "type": "object"
+      },
+      "ChallengeMetric": {
+        "properties": {
+          "better": {
+            "description": "Qué resultado es mejor",
+            "enum": [
+              "higher",
+              "lower"
+            ],
+            "title": "Better",
+            "type": "string"
+          },
+          "kind": {
+            "description": "`count` (repeticiones) o `time` (tiempo). Puede crecer.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "time_limit_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Duración fija del intento (p. ej. 60 en «Flexiones 1 minuto»), si la hay.",
+            "title": "Time Limit Seconds"
+          },
+          "unit_label": {
+            "description": "Unidad para mostrar: «toques», «segundos»…",
+            "title": "Unit Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "better",
+          "unit_label",
+          "time_limit_seconds"
+        ],
+        "title": "ChallengeMetric",
+        "type": "object"
+      },
+      "ChallengePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChallengeSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cursor opaco de la página siguiente, ligado al filtro usado; nulo al final.",
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ChallengePage",
+        "type": "object"
+      },
+      "ChallengeSummary": {
+        "description": "Reto tal como aparece en listados. No contiene nada que dependa del usuario.",
+        "properties": {
+          "difficulty": {
+            "description": "`easy`, `medium` o `hard`",
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "discipline": {
+            "description": "`basketball`, `football`, `athletics`, `strength`…",
+            "title": "Discipline",
+            "type": "string"
+          },
+          "entry_cost_coins": {
+            "title": "Entry Cost Coins",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "image_url": {
+            "description": "URL pública de la imagen. Si aún no se ha subido, el cliente muestra un hueco.",
+            "title": "Image Url",
+            "type": "string"
+          },
+          "league_eligible": {
+            "description": "Si es `false`, el reto es «Solo libre»: no se puede jugar como Liga (R1b).",
+            "title": "League Eligible",
+            "type": "boolean"
+          },
+          "max_attempts": {
+            "description": "Intentos por participación, iguales para todos (R6)",
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/ChallengeMetric"
+          },
+          "reward_diamonds": {
+            "$ref": "#/components/schemas/DiamondReward"
+          },
+          "short_description": {
+            "title": "Short Description",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Identificador público estable (enlaces profundos)",
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "short_description",
+          "discipline",
+          "difficulty",
+          "league_eligible",
+          "max_attempts",
+          "entry_cost_coins",
+          "reward_diamonds",
+          "metric",
+          "image_url"
+        ],
+        "title": "ChallengeSummary",
+        "type": "object"
+      },
+      "DiamondReward": {
+        "description": "Rango de diamantes por rendimiento en un reto validado (regla R15).",
+        "properties": {
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "min": {
+            "title": "Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ],
+        "title": "DiamondReward",
+        "type": "object"
+      },
       "ErrorResponse": {
         "description": "Contrato de error de la API (documentado en OpenAPI).",
         "properties": {
@@ -330,6 +646,236 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/challenges": {
+      "get": {
+        "description": "Retos publicados, ordenados por el catálogo y paginados con cursor. `league_eligible=true` filtra los retos de Liga; `false`, los «Solo libre». El cursor va ligado al filtro con el que se obtuvo.",
+        "operationId": "list_challenges",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "league_eligible",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "League Eligible"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Catálogo de retos",
+        "tags": [
+          "challenges"
+        ]
+      }
+    },
+    "/challenges/highlights": {
+      "get": {
+        "description": "Retos para Inicio. Los recomendados nunca repiten un destacado.",
+        "operationId": "get_challenge_highlights",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeHighlights"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Retos destacados y recomendados",
+        "tags": [
+          "challenges"
+        ]
+      }
+    },
+    "/challenges/{challenge_id}": {
+      "get": {
+        "description": "Ficha completa: reglas, validación, técnica, calentamiento y seguridad.",
+        "operationId": "get_challenge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "challenge_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Challenge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Detalle de un reto",
+        "tags": [
+          "challenges"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "description": "Indica que el proceso está vivo. No consulta dependencias externas.",

@@ -100,6 +100,11 @@ class Settings(DatabaseSettings):
     def supabase_jwks_url(self) -> str:
         return f"{self.supabase_issuer}/.well-known/jwks.json"
 
+    @property
+    def supabase_storage_public_url(self) -> str:
+        """Prefijo de los objetos de buckets **públicos** de Supabase Storage (sin barra final)."""
+        return f"{self.supabase_url}/storage/v1/object/public"
+
 
 class ConfigurationError(RuntimeError):
     """Configuración inválida o incompleta. El mensaje nombra las variables de entorno."""

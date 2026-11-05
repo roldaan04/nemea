@@ -1,0 +1,326 @@
+"""Catálogo inicial de retos, versionado en git (fuente de verdad del contenido).
+
+`app.scripts.seed_challenges` lo sincroniza con la BD de la API por `slug`.
+
+ESTADO DEL CONTENIDO: provisional (Fase 2, 2026-11-06).
+- Cifras (intentos, coste y diamantes): valores provisionales confirmados por producto.
+- Textos de reglas, técnica, validación, calentamiento y seguridad: borrador pendiente de revisión
+  antes de publicar en producción. No son texto legal: el aviso de salud de los Términos está en
+  decisiones-pendientes y lo redactará un profesional.
+- «Precisión» va como borrador (no visible) hasta que se defina su métrica.
+"""
+
+from dataclasses import dataclass
+from typing import Final, Literal
+
+KNOWN_DISCIPLINES: Final = ("basketball", "football", "athletics", "strength")
+
+# Recomendaciones comunes a todos los retos físicos (se añaden a las específicas de cada uno).
+_COMMON_SAFETY: Final = (
+    "Para si notas dolor, mareo o falta de aire anormal. Ningún resultado vale una lesión.",
+    "No lo hagas si estás lesionado o convaleciente.",
+)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ChallengeSeed:
+    """Un reto del catálogo. En borradores solo son obligatorios slug, título y orden."""
+
+    slug: str
+    title: str
+    status: Literal["draft", "published"]
+    sort_order: int
+    featured_rank: int | None = None
+    short_description: str | None = None
+    discipline: str | None = None
+    difficulty: Literal["easy", "medium", "hard"] | None = None
+    league_eligible: bool = False
+    max_attempts: int | None = None
+    entry_cost_coins: int | None = None
+    diamonds_min: int | None = None
+    diamonds_max: int | None = None
+    metric_kind: Literal["count", "time"] | None = None
+    better: Literal["higher", "lower"] | None = None
+    unit_label: str | None = None
+    time_limit_seconds: int | None = None
+    format: str | None = None
+    scoring: str | None = None
+    attempt_end: str | None = None
+    rules: tuple[str, ...] | None = None
+    validation: str | None = None
+    technique: str | None = None
+    warm_up: tuple[str, ...] | None = None
+    safety: tuple[str, ...] | None = None
+    image_path: str | None = None
+
+
+CHALLENGES: Final[tuple[ChallengeSeed, ...]] = (
+    ChallengeSeed(
+        slug="triples-seguidos",
+        title="Triples seguidos",
+        status="published",
+        sort_order=10,
+        featured_rank=1,
+        short_description="¿Cuántos triples encadenas sin fallar?",
+        discipline="basketball",
+        difficulty="hard",
+        league_eligible=True,
+        max_attempts=2,
+        entry_cost_coins=150,
+        diamonds_min=50,
+        diamonds_max=200,
+        metric_kind="count",
+        better="higher",
+        unit_label="triples",
+        format=(
+            "Lanza triples uno tras otro desde detrás de la línea de 3 puntos. Cuenta cuántos "
+            "encestas seguidos antes del primer fallo."
+        ),
+        scoring=(
+            "Cuenta cada canasta lanzada con los dos pies detrás de la línea de 3 puntos, sin "
+            "pisarla. Si pisas la línea al lanzar, ese tiro no cuenta y el intento termina."
+        ),
+        attempt_end=(
+            "El intento termina con el primer tiro fallado, al pisar la línea al lanzar o si "
+            "pasan más de 15 segundos entre un tiro y el siguiente."
+        ),
+        rules=(
+            "Canasta a altura reglamentaria (3,05 m) y línea de 3 puntos marcada.",
+            "Puedes recoger tú el balón o que alguien te lo pase.",
+            "Puedes lanzar desde cualquier punto detrás de la línea y cambiar de posición.",
+        ),
+        validation=(
+            "Graba en un solo plano, sin cortes, en el que se vean a la vez la canasta, la línea "
+            "de 3 puntos y tus pies en cada lanzamiento."
+        ),
+        technique=(
+            "Encuentra tu posición favorita y repítela: pies estables, codo alineado con el aro "
+            "y la misma mecánica en cada tiro. Respira entre lanzamientos y no aceleres."
+        ),
+        warm_up=(
+            "5 minutos de movilidad de hombros, muñecas, caderas y tobillos.",
+            "Tiros cercanos al aro y aléjate poco a poco hasta la línea de 3 puntos.",
+        ),
+        safety=(
+            "Pista seca, sin obstáculos ni personas en la zona de rebote.",
+            "Usa calzado deportivo con buen agarre.",
+            *_COMMON_SAFETY,
+        ),
+        image_path="challenges/triples-seguidos.jpg",
+    ),
+    ChallengeSeed(
+        slug="dominio-de-balon",
+        title="Dominio de balón",
+        status="published",
+        sort_order=20,
+        featured_rank=2,
+        short_description="¿Cuántos toques seguidos puedes dar sin que caiga?",
+        discipline="football",
+        difficulty="medium",
+        league_eligible=True,
+        max_attempts=1,
+        entry_cost_coins=100,
+        diamonds_min=20,
+        diamonds_max=80,
+        metric_kind="count",
+        better="higher",
+        unit_label="toques",
+        format=(
+            "Mantén el balón en el aire con toques seguidos. Empieza levantándolo del suelo con "
+            "el pie o soltándolo desde las manos: el primer toque cuenta como 1."
+        ),
+        scoring=(
+            "Cuenta cada toque con cualquier parte del cuerpo salvo brazos y manos (del hombro "
+            "a la punta de los dedos), como en el fútbol."
+        ),
+        attempt_end=(
+            "El intento termina cuando el balón toca el suelo o cualquier objeto, cuando lo "
+            "tocas con el brazo o la mano, o al llegar a 10 minutos de grabación (cuenta lo "
+            "conseguido hasta ese momento)."
+        ),
+        rules=(
+            "Balón de fútbol de talla 5 (reglamentario).",
+            "Puedes moverte libremente mientras el balón siga dentro del plano del vídeo.",
+        ),
+        validation=(
+            "Graba en un solo plano, sin cortes, en el que se vean tu cuerpo entero y el balón "
+            "en todo momento. Si el balón sale del plano, los toques fuera de cámara no cuentan."
+        ),
+        technique=(
+            "Toques suaves con el empeine y el tobillo firme. Mantén el balón a la altura de la "
+            "cintura y usa muslos y cabeza para recuperar el control cuando se te escape."
+        ),
+        warm_up=(
+            "5 minutos de trote suave y movilidad de tobillos, rodillas y caderas.",
+            "Unos toques de prueba con cada pierna.",
+        ),
+        safety=(
+            "Espacio amplio, sin obstáculos, cristales ni tráfico cerca.",
+            *_COMMON_SAFETY,
+        ),
+        image_path="challenges/dominio-de-balon.jpg",
+    ),
+    ChallengeSeed(
+        slug="100-metros",
+        title="100 metros",
+        status="published",
+        sort_order=30,
+        featured_rank=3,
+        short_description="Tu mejor tiempo en 100 metros lisos.",
+        discipline="athletics",
+        difficulty="medium",
+        # «Solo libre» hasta resolver cómo validar un tiempo fiable con vídeo de móvil
+        # (decisiones-pendientes #11).
+        league_eligible=False,
+        max_attempts=1,
+        entry_cost_coins=150,
+        diamonds_min=40,
+        diamonds_max=160,
+        metric_kind="time",
+        better="lower",
+        unit_label="segundos",
+        format="Corre 100 metros en línea recta lo más rápido que puedas. Gana el menor tiempo.",
+        scoring=(
+            "El tiempo va desde tu primer movimiento en la salida hasta que tu torso cruza la "
+            "línea de meta. Salida de pie o agachado, sin tacos."
+        ),
+        attempt_end="El intento termina al cruzar la línea de meta.",
+        rules=(
+            "Distancia de 100 metros medida: pista de atletismo o recorrido medido y llano.",
+            "Corre siempre por la misma calle o línea recta, sin atajos.",
+        ),
+        validation=(
+            "Graba sin cortes de forma que se vean la salida y la llegada; lo ideal es una "
+            "cámara fija en la línea de meta, en perpendicular, con la salida visible al fondo."
+        ),
+        technique=(
+            "Sal con el cuerpo inclinado hacia delante y ve irguiéndote en los primeros 20 "
+            "metros. Brazos a 90° y relajados; no frenes antes de la línea: termina pasándola."
+        ),
+        warm_up=(
+            "10 minutos de trote suave.",
+            "Movilidad dinámica de caderas, rodillas y tobillos (skipping, talones al glúteo).",
+            "2 o 3 aceleraciones progresivas de 30 a 50 metros.",
+        ),
+        safety=(
+            "Nunca en la calzada ni con tráfico: usa una pista o una zona cerrada y llana.",
+            "Superficie seca y calzado de running.",
+            *_COMMON_SAFETY,
+        ),
+        image_path="challenges/100-metros.jpg",
+    ),
+    ChallengeSeed(
+        slug="dominadas",
+        title="Dominadas",
+        status="published",
+        sort_order=40,
+        short_description="El máximo de dominadas seguidas sin bajar de la barra.",
+        discipline="strength",
+        difficulty="hard",
+        league_eligible=True,
+        max_attempts=2,
+        entry_cost_coins=100,
+        diamonds_min=30,
+        diamonds_max=120,
+        metric_kind="count",
+        better="higher",
+        unit_label="dominadas",
+        format="Haz tantas dominadas seguidas como puedas, sin soltar la barra.",
+        scoring=(
+            "Una dominada válida empieza colgado con los brazos totalmente estirados, sube hasta "
+            "que la barbilla quede claramente por encima de la barra y vuelve a estirar los "
+            "brazos por completo. Agarre prono (palmas hacia delante), anchura libre."
+        ),
+        attempt_end=(
+            "El intento termina al soltar la barra, al apoyar los pies en el suelo o en "
+            "cualquier soporte, o si pasan más de 5 segundos sin empezar la siguiente "
+            "repetición."
+        ),
+        rules=(
+            "Sin balanceo ni impulso de piernas (kipping): el cuerpo sube con los brazos.",
+            "Las repeticiones a medias (sin barbilla por encima o sin estirar los brazos) no "
+            "cuentan, pero el intento continúa.",
+        ),
+        validation=(
+            "Graba de lado o en diagonal, sin cortes, con la barra y tu cuerpo entero visibles "
+            "para que se vea la extensión completa y la barbilla sobre la barra."
+        ),
+        technique=(
+            "Activa las escápulas antes de tirar, mantén el abdomen firme y las piernas quietas. "
+            "Sube exhalando y baja controlando: no te dejes caer."
+        ),
+        warm_up=(
+            "Movilidad de hombros y muñecas con círculos amplios.",
+            "Colgarse 10–20 segundos y elevaciones escapulares sin flexionar los codos.",
+            "Una serie suave de 2 o 3 dominadas (o con ayuda), dejando descansar después.",
+        ),
+        safety=(
+            "Barra firme y bien anclada que aguante tu peso; evita barras de puerta sin fijación "
+            "comprobada.",
+            "Altura suficiente para colgar con los brazos estirados sin tocar el suelo, pero sin "
+            "tener que saltar desde muy alto para bajar.",
+            "Para si notas dolor en hombros, codos o muñecas.",
+            *_COMMON_SAFETY,
+        ),
+        image_path="challenges/dominadas.jpg",
+    ),
+    ChallengeSeed(
+        slug="precision",
+        title="Precisión",
+        # Borrador hasta definir disciplina, métrica y reglas (no visible para los usuarios).
+        status="draft",
+        sort_order=50,
+    ),
+    ChallengeSeed(
+        slug="flexiones-1-minuto",
+        title="Flexiones 1 minuto",
+        status="published",
+        sort_order=60,
+        short_description="Máximo número de flexiones en 1 minuto.",
+        discipline="strength",
+        difficulty="easy",
+        league_eligible=True,
+        max_attempts=2,
+        entry_cost_coins=150,
+        diamonds_min=30,
+        diamonds_max=120,
+        metric_kind="count",
+        better="higher",
+        unit_label="flexiones",
+        time_limit_seconds=60,
+        format="Haz todas las flexiones que puedas en 60 segundos.",
+        scoring=(
+            "Una flexión válida empieza con los brazos estirados y el cuerpo recto de la cabeza "
+            "a los talones, baja hasta que los codos formen como mucho un ángulo de 90° y vuelve "
+            "a estirar los brazos por completo. Solo apoyas manos y puntas de los pies."
+        ),
+        attempt_end=(
+            "El intento termina a los 60 segundos o si apoyas las rodillas, la cadera o el pecho "
+            "en el suelo. Puedes descansar, pero solo arriba, con los brazos estirados."
+        ),
+        rules=(
+            "Manos a la anchura de los hombros, más o menos.",
+            "Las flexiones con la cadera hundida o elevada, o sin llegar abajo o arriba, no "
+            "cuentan, pero el tiempo sigue corriendo.",
+        ),
+        validation=(
+            "Graba de perfil, sin cortes, con el cuerpo entero visible para que se vean la "
+            "línea del cuerpo y el ángulo de los codos. El minuto empieza con la primera "
+            "flexión."
+        ),
+        technique=(
+            "Abdomen y glúteos apretados para mantener el cuerpo recto. Codos a unos 45° del "
+            "tronco, no abiertos en cruz. Marca un ritmo que puedas sostener los 60 segundos."
+        ),
+        warm_up=(
+            "Movilidad de hombros, muñecas y codos.",
+            "Plancha de 20–30 segundos y unas pocas flexiones suaves.",
+        ),
+        safety=(
+            "Superficie firme y que no resbale; si te molestan las muñecas, usa una esterilla.",
+            "Para si notas dolor en muñecas, hombros o zona lumbar.",
+            *_COMMON_SAFETY,
+        ),
+        image_path="challenges/flexiones-1-minuto.jpg",
+    ),
+)

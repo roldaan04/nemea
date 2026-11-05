@@ -19,3 +19,17 @@ def test_authenticated_endpoints_declare_bearer_security_and_error_responses() -
     assert get_me["security"] == [{"HTTPBearer": []}]
     assert {"401", "404"} <= set(get_me["responses"])
     assert "birth_date" not in spec["components"]["schemas"]["MeResponse"]["properties"]
+
+
+def test_catalog_endpoints_require_a_session_and_keep_growable_fields_open() -> None:
+    spec = build_openapi()
+    paths = spec["paths"]
+
+    for path in ("/challenges", "/challenges/highlights", "/challenges/{challenge_id}"):
+        assert paths[path]["get"]["security"] == [{"HTTPBearer": []}], path
+    # Valores que pueden crecer se publican como string (no enum): un valor nuevo no rompe los
+    # tipos generados en apps ya instaladas.
+    summary = spec["components"]["schemas"]["ChallengeSummary"]["properties"]
+    for field in ("discipline", "difficulty"):
+        assert summary[field]["type"] == "string"
+        assert "enum" not in summary[field]

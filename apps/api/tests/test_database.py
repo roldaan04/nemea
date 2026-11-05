@@ -7,7 +7,8 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, inspect, text
 from sqlalchemy.orm import Session
 
-import app.modules.profiles.models  # noqa: F401  (registra los modelos)
+import app.modules.challenges.models
+import app.modules.profiles.models  # noqa: F401
 from app.core.config import Settings
 from app.core.database import Base
 from tests.db_support import alembic_config
