@@ -38,12 +38,35 @@ class AppError(Exception):
         message: str,
         status_code: int = status.HTTP_400_BAD_REQUEST,
         details: dict[str, Any] | list[Any] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
         self.status_code = status_code
         self.details = details
+        # Cabeceras HTTP adicionales (p. ej. `WWW-Authenticate`, `Retry-After`).
+        self.headers = headers
+
+
+_ERROR_DESCRIPTIONS = {
+    401: "Sin sesión o sesión no válida",
+    403: "Sin permiso",
+    404: "No encontrado",
+    409: "Conflicto con el estado actual",
+    410: "Recurso eliminado",
+    422: "Datos no válidos",
+    429: "Demasiadas peticiones",
+    503: "Servicio no disponible temporalmente",
+}
+
+
+def error_responses(*status_codes: int) -> dict[int | str, dict[str, Any]]:
+    """Declaración OpenAPI de las respuestas de error de un endpoint (todas con ErrorResponse)."""
+    return {
+        code: {"model": ErrorResponse, "description": _ERROR_DESCRIPTIONS.get(code, "Error")}
+        for code in status_codes
+    }
 
 
 # (code, mensaje por defecto en español) para los errores HTTP genéricos de Starlette.
@@ -60,11 +83,14 @@ def _error_response(
     status_code: int,
     code: str,
     message: str,
+    *,
     details: dict[str, Any] | list[Any] | None = None,
+    extra_headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     body = ErrorResponse(code=code, message=message, details=details)
-    request_id = current_request_id(request)
-    headers = {REQUEST_ID_HEADER: request_id} if request_id else None
+    headers = dict(extra_headers or {})
+    if request_id := current_request_id(request):
+        headers[REQUEST_ID_HEADER] = request_id
     return JSONResponse(
         status_code=status_code,
         content=jsonable_encoder(body, exclude_none=False),
@@ -75,7 +101,14 @@ def _error_response(
 async def _handle_app_error(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)  # noqa: S101 - garantizado por el registro del handler
     logger.info("app_error", code=exc.code, status_code=exc.status_code)
-    return _error_response(request, exc.status_code, exc.code, exc.message, exc.details)
+    return _error_response(
+        request,
+        exc.status_code,
+        exc.code,
+        exc.message,
+        details=exc.details,
+        extra_headers=exc.headers,
+    )
 
 
 async def _handle_validation_error(request: Request, exc: Exception) -> JSONResponse:
@@ -90,7 +123,7 @@ async def _handle_validation_error(request: Request, exc: Exception) -> JSONResp
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "validation_error",
         "Los datos enviados no son válidos.",
-        details,
+        details=details,
     )
 
 

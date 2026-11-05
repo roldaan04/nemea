@@ -2,6 +2,7 @@ import json
 
 import pytest
 import structlog
+from pydantic import SecretStr
 
 from app.core.config import Settings
 from app.core.logging import REDACTED, configure_logging, redact_sensitive
@@ -17,6 +18,9 @@ def test_redacts_sensitive_keys_and_keeps_the_rest() -> None:
         "SUPABASE_SERVICE_ROLE_KEY": "abc",
         "api_key": "xyz",
         "refresh_token": "r1",
+        "email": "ana@example.com",
+        "birth_date": "2010-01-01",
+        "username": "ana",
         "user_id": "u-42",
     }
 
@@ -27,13 +31,22 @@ def test_redacts_sensitive_keys_and_keeps_the_rest() -> None:
     assert result["SUPABASE_SERVICE_ROLE_KEY"] == REDACTED
     assert result["api_key"] == REDACTED
     assert result["refresh_token"] == REDACTED
+    assert result["email"] == REDACTED
+    assert result["birth_date"] == REDACTED
+    assert result["username"] == REDACTED
     assert result["user_id"] == "u-42"
     assert result["event"] == "login"
 
 
 def test_json_tracebacks_never_include_frame_locals(capsys: pytest.CaptureFixture[str]) -> None:
     configure_logging(
-        Settings(database_url=DB_URL, log_json=True, _env_file=None),
+        Settings(
+            database_url=DB_URL,
+            supabase_url="https://abc.supabase.co",
+            supabase_secret_key=SecretStr("sb_secret_x"),
+            log_json=True,
+            _env_file=None,
+        ),
     )
     authorization = "Bearer super-secret-token"  # variable local que no debe filtrarse
 

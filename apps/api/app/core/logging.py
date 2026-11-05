@@ -16,8 +16,10 @@ from structlog.tracebacks import ExceptionDictTransformer
 from app.core.config import Settings
 
 REDACTED = "[REDACTED]"
+# Secretos y datos personales: nunca deben llegar a los logs (el user_id UUID sí, es pseudónimo).
 _SENSITIVE_KEY = re.compile(
-    r"authorization|passw(or)?d|secret|token|cookie|jwt|(api|service|role|private|access)[_-]?key",
+    r"authorization|passw(or)?d|secret|token|cookie|jwt|(api|service|role|private|access)[_-]?key"
+    r"|e-?mail|birth|username|display[_-]?name",
     re.I,
 )
 

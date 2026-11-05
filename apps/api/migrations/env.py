@@ -5,19 +5,20 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from app.core.config import get_settings
+import app.modules.profiles.models  # noqa: F401  (registra los modelos en Base.metadata)
+from app.core.config import DatabaseSettings
 from app.core.database import Base
 
-# Importa aquí los modelos de cada módulo para que `--autogenerate` los vea, p. ej.:
-#   import app.modules.users.models
+# Importa aquí los modelos de cada módulo nuevo para que `--autogenerate` los vea.
 
 config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
-# Los tests inyectan `sqlalchemy.url`; en el resto de casos se usa DATABASE_URL.
+# Los tests inyectan `sqlalchemy.url`; en el resto de casos se usa DATABASE_URL. Migrar solo
+# necesita la BD: no se exigen las credenciales de Supabase.
 if not config.get_main_option("sqlalchemy.url"):
-    config.set_main_option("sqlalchemy.url", get_settings().database_url)
+    config.set_main_option("sqlalchemy.url", DatabaseSettings().database_url)
 
 target_metadata = Base.metadata
 

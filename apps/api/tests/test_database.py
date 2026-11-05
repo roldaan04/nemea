@@ -1,11 +1,15 @@
 """Infraestructura de BD: aislamiento de los tests y migraciones reversibles."""
 
 from alembic import command
+from alembic.autogenerate import compare_metadata
+from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, inspect, text
 from sqlalchemy.orm import Session
 
+import app.modules.profiles.models  # noqa: F401  (registra los modelos)
 from app.core.config import Settings
+from app.core.database import Base
 from tests.db_support import alembic_config
 
 
@@ -36,3 +40,14 @@ def test_migration_history_is_linear() -> None:
     script = ScriptDirectory.from_config(alembic_config("postgresql+psycopg://unused/x_test"))
 
     assert len(script.get_heads()) == 1, "Hay varias cabezas: fusiona las migraciones"
+
+
+def test_models_match_the_migrations(engine: Engine) -> None:
+    """Si alguien cambia un modelo sin crear la migración, este test lo detecta."""
+    with engine.connect() as connection:
+        migration_context = MigrationContext.configure(
+            connection, opts={"compare_type": True, "compare_server_default": True}
+        )
+        differences = compare_metadata(migration_context, Base.metadata)
+
+    assert differences == [], f"Modelos y migraciones no coinciden: {differences}"

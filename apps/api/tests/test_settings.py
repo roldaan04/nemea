@@ -1,13 +1,20 @@
+import os
+
 import pytest
 from pydantic import ValidationError
 
-from app.core.config import Settings
+from app.core.config import ConfigurationError, Settings, load_settings
 
 VALID_URL = "postgresql+psycopg://user:pass@localhost:5432/nemea"
+REQUIRED = {
+    "database_url": VALID_URL,
+    "supabase_url": "https://abc.supabase.co",
+    "supabase_secret_key": "sb_secret_x",
+}
 
 
 def make_settings(**overrides: object) -> Settings:
-    values: dict[str, object] = {"database_url": VALID_URL, "_env_file": None} | overrides
+    values: dict[str, object] = REQUIRED | {"_env_file": None} | overrides
     return Settings(**values)  # type: ignore[arg-type]
 
 
@@ -41,8 +48,41 @@ def test_json_logs_default_depends_on_environment(
     assert settings.use_json_logs is expected
 
 
-def test_requires_database_url(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("DATABASE_URL", raising=False)
+def test_missing_required_variables_fail_with_clear_message(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for variable in ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_SECRET_KEY"):
+        monkeypatch.delenv(variable, raising=False)
+    monkeypatch.chdir(os.path.dirname(__file__))  # sin apps/api/.env a la vista
 
-    with pytest.raises(ValidationError, match="database_url"):
-        Settings(_env_file=None)
+    with pytest.raises(ConfigurationError) as error:
+        load_settings()
+
+    message = str(error.value)
+    assert "DATABASE_URL: falta (obligatoria)" in message
+    assert "SUPABASE_URL: falta (obligatoria)" in message
+    assert "SUPABASE_SECRET_KEY: falta (obligatoria)" in message
+    assert ".env.example" in message
+
+
+def test_rejects_legacy_or_publishable_key_as_secret() -> None:
+    with pytest.raises(ValidationError, match="sb_secret_"):
+        make_settings(supabase_secret_key="sb_publishable_abc")
+
+
+def test_rejects_non_https_supabase_url() -> None:
+    with pytest.raises(ValidationError, match="https"):
+        make_settings(supabase_url="http://abc.supabase.co")
+
+
+def test_derives_issuer_and_jwks_url_from_supabase_url() -> None:
+    settings = make_settings(supabase_url="https://abc.supabase.co/")
+
+    assert settings.supabase_issuer == "https://abc.supabase.co/auth/v1"
+    assert settings.supabase_jwks_url == "https://abc.supabase.co/auth/v1/.well-known/jwks.json"
+
+
+def test_secret_key_is_masked_in_repr() -> None:
+    settings = make_settings(supabase_secret_key="sb_secret_very_private")
+
+    assert "sb_secret_very_private" not in repr(settings)

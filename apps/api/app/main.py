@@ -1,7 +1,7 @@
 """Punto de entrada de la API.
 
 Se usa como factoría para que la configuración se lea al arrancar (no al importar) y los tests
-puedan crear la app con sus propios settings:
+puedan crear la app con sus propios settings y dependencias externas falsas:
 
     uv run uvicorn app.main:create_app --factory --reload
 """
@@ -11,16 +11,31 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.routing import APIRoute
 
+from app.core.auth import JwksCache, TokenVerifier, http_jwks_fetcher
 from app.core.config import Settings, get_settings
 from app.core.database import create_db_engine, create_session_factory
 from app.core.errors import ErrorResponse, register_exception_handlers
 from app.core.logging import configure_logging
+from app.core.rate_limit import RateLimiter
 from app.core.request_context import REQUEST_ID_HEADER, RequestContextMiddleware
+from app.core.supabase_admin import HttpSupabaseAdmin, SupabaseAdmin
 from app.modules.health.router import router as health_router
+from app.modules.profiles.router import router as profiles_router
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def _operation_id(route: APIRoute) -> str:
+    """operationId estable y legible en el OpenAPI (= nombre de la función del endpoint)."""
+    return route.name
+
+
+def create_app(
+    settings: Settings | None = None,
+    *,
+    token_verifier: TokenVerifier | None = None,
+    supabase_admin: SupabaseAdmin | None = None,
+) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings)
     engine = create_db_engine(settings.database_url)
@@ -35,12 +50,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=settings.app_version,
         lifespan=lifespan,
         responses={500: {"model": ErrorResponse, "description": "Error inesperado"}},
+        generate_unique_id_function=_operation_id,
         # La documentación interactiva no se publica en producción.
         docs_url=None if settings.environment == "production" else "/docs",
         redoc_url=None,
     )
     app.state.settings = settings
     app.state.session_factory = create_session_factory(engine)
+    # El JWKS se descarga de forma perezosa (primera petición autenticada), no al arrancar.
+    app.state.token_verifier = token_verifier or TokenVerifier(
+        JwksCache(
+            http_jwks_fetcher(settings.supabase_jwks_url),
+            ttl_seconds=settings.jwks_cache_ttl_seconds,
+        ),
+        issuer=settings.supabase_issuer,
+        audience=settings.supabase_jwt_audience,
+    )
+    app.state.supabase_admin = supabase_admin or HttpSupabaseAdmin(
+        settings.supabase_url, settings.supabase_secret_key
+    )
+    app.state.rate_limiter = RateLimiter()
 
     register_exception_handlers(app)
     if settings.cors_origins:
@@ -50,9 +79,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_origins=settings.cors_origins,
             allow_methods=["GET", "POST", "PATCH", "DELETE"],
             allow_headers=["Authorization", "Content-Type", REQUEST_ID_HEADER],
-            expose_headers=[REQUEST_ID_HEADER],
+            expose_headers=[REQUEST_ID_HEADER, "Retry-After"],
         )
     app.add_middleware(RequestContextMiddleware)
 
     app.include_router(health_router)
+    app.include_router(profiles_router)
     return app
