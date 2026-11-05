@@ -13,7 +13,6 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 8. Parámetros del tope de diamantes en Libres (por reto, por día, decreciente).
 9. Tablas de XP por nivel y recompensas de nivel.
 10. ¿Los Retos Libres pueden repetirse indefinidamente? ¿Cuentan para récord personal todas las veces?
-22. Chip «Liga»/«Libre» en listados de retos (moodboard): ¿indica que el reto es **elegible** para Liga (no todos lo serían), o es solo una sugerencia? Según R1 el usuario elige Liga o Libre antes del primer intento. Propuesta: campo `league_eligible` en `challenges`; el chip muestra «Liga» si es elegible y el usuario decide al empezar. Afecta a Fase 2 (modelo y catálogo).
 
 ## Validación
 11. Fase 1: validación manual por admin (según arquitectura). El moodboard menciona "detección automática": ¿objetivo futuro? ¿Qué retos son validables solo con vídeo?
@@ -23,8 +22,8 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 ## Legal y tiendas
 14. Viabilidad de la marca NEMEA (clases 9/41/42) y dominio definitivo antes de assets públicos.
     - **Provisional (2026-11-04):** bundle id iOS y package Android `com.tuadministrativo.nemea`, scheme `nemea`, centralizados en `apps/mobile/src/shared/brand.ts`. Cerrar antes de la primera subida a tiendas (Fase 9): cambiarlos después crea una app nueva.
-15. Edad mínima y tratamiento de menores (vídeos de personas, ranking público, chat de grupo).
-16. RGPD: base legal para vídeos, consentimiento de anuncios (UMP en UE, ATT en iOS), política de privacidad.
+15. Tratamiento de menores más allá de la edad mínima (vídeos de personas, ranking público, chat de grupo). La edad mínima ya está decidida (ver «Decidido»).
+16. RGPD pendiente: base legal para vídeos, consentimiento de anuncios (UMP en UE, ATT en iOS, Fase 8) y política de privacidad definitiva. El consentimiento del registro ya está decidido (ver «Decidido»).
 17. Compras: monedas y Premium deben ir por IAP de Apple/Google; ¿RevenueCat o integración directa?
 18. Premios reales con diamantes (fase futura): revisar normativa de sorteos/juego para evitar que se considere apuesta.
 
@@ -35,3 +34,10 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 - **#19 · Tipografías y logos (2026-11-04):** Sora (titulares, cifras, wordmark) + Inter (UI). SVG definitivos del pack v1.0 en `docs/brand/logos/`.
 - **#21 · Modo de color (2026-11-04):** v1 solo modo oscuro (`userInterfaceStyle: 'dark'`). Un modo claro futuro requeriría revisar tokens y contrastes.
 - **Color del ranking (2026-11-04):** trofeo, coronas, podio y chip de Liga en `ranking`; `coins` exclusivo de monedas (un color, un significado).
+- **#15 · Edad mínima (2026-11-05) — decidido, pendiente de revisión legal antes de publicar:** 14 años en v1. El registro pide la fecha de nacimiento y bloquea a menores con un mensaje claro (en la app y, sobre todo, en la API). La fecha es privada: nunca se devuelve ni se edita (correcciones por soporte).
+- **#16 · Consentimiento en el registro (2026-11-05):** casilla obligatoria, no premarcada, de Términos y Política de privacidad, y casilla opcional de comunicaciones comerciales. Se guardan `terms_version`, `terms_accepted_at` (hora del servidor), `marketing_opt_in` y `marketing_opt_in_updated_at`. Textos legales provisionales. UMP/ATT de anuncios, en la Fase 8.
+- **Borrado de cuenta (2026-11-05):** `DELETE /me` borra el perfil y el usuario de Supabase Auth; si Supabase falla, no se borra nada. Una lápida impide que un token aún vigente recree el perfil (ADR 0002).
+- **Usernames (2026-11-05):** 3–20 caracteres `[a-z0-9_.]`, únicos sin distinguir mayúsculas, sin punto al inicio/final ni `..`, cambio una vez cada 30 días. Reservados: lista exacta y los términos `nemea`, `admin` y `soporte` como segmento inicial o final (`admin_juan`, `juan.admin`, `nemea2`); no los que solo los contienen dentro de una palabra (`administrativo`).
+- **#22 · Chip Liga/Libre (2026-11-05):** cada reto tiene `league_eligible`. Si es `true`, el chip dice «Liga»; si es `false`, «Solo libre». La pestaña «Liga» del catálogo filtra `league_eligible = true`. El usuario sigue eligiendo Liga o Libre antes del primer intento (R1), pero solo en retos elegibles. Se implementa en la Fase 2.
+- **Verificación de email y recuperación (2026-11-05):** código de 6 dígitos como vía principal; enlace `nemea://auth/callback?token_hash=…` como respaldo.
+- **BD de producción (2026-11-05, provisional):** el Postgres del proyecto Supabase (esquema `public`, gestionado por Alembic), sin FK a `auth.users` (ADR 0002).

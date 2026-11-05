@@ -13,12 +13,23 @@ Ubicación: `apps/mobile/src/shared/components/`. Cada componente: tipado estric
 - Pill (`radius.full`), alto `sizes.chipHeight` (28), padding horizontal `space[3]`, gap `space[1]` (rejilla de 4), bg `surface` con borde `border`.
 - Variantes semánticas:
   - `league` → icono trofeo `ranking` + "Liga" (nunca dorado: `coins` es solo monedas)
-  - `free` → icono diamante `diamonds` + "Libre"
+  - `free` → icono diamante `diamonds` + "Libre"; en el catálogo, "Solo libre" cuando el reto no es elegible para Liga (decisiones #22; cambio de texto en la Fase 2)
   - `attempts` → "2 intentos"
   - `cost` → icono moneda `coins` + "150"
   - `rewardDiamonds` → icono diamante + "50–200"
   - `percentile` → icono diamante/trofeo + "Top 1 %"
 - Texto `label`, color `text`. Nunca solo color.
+
+## TextField / Checkbox / CodeField (formularios)
+- TextField: etiqueta visible siempre, alto `sizes.inputHeight`, borde `borderStrong`; error con icono + texto en `danger` (nunca solo color) y borde `danger`; contraseñas con botón «Mostrar/Ocultar contraseña».
+- Checkbox: `accessibilityRole="checkbox"` con estado; caja de 24 dentro de un área táctil de 44; nunca premarcada por defecto (RGPD).
+- CodeField: código de un solo uso, solo dígitos, cifras tabulares, autocompletado del sistema.
+
+## OfflineBanner
+- Aviso global «Sin conexión. Revisa tu red.» con icono, rol de alerta y región en vivo; no se muestra mientras el estado de red es desconocido.
+
+## Button destructive
+- Acciones irreversibles (eliminar cuenta): sin relleno, texto `danger`, siempre tras confirmación.
 
 ## SegmentedTabs
 - Fila de pills; activa: bg `primary`, texto `onPrimary`; inactiva: bg `surface`, texto `textMuted`, borde `border`.

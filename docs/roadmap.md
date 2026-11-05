@@ -13,9 +13,13 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [x] `infra/docker-compose.yml` con PostgreSQL 17 local. `.env.example` de ambas apps.
 - [x] CI GitHub Actions (lint + typecheck + tests de móvil y API). *Pendiente de primera ejecución tras el push.*
 
-## Fase 1 · Identidad y perfil
-- [ ] Supabase Auth en móvil (email; Apple/Google después). Validación JWT en API (JWKS).
-- [ ] Tabla `profiles`, endpoint `GET/PATCH /me`. Onboarding (3 pasos) y splash con isotipo.
+## Fase 1 · Identidad y perfil ✅ (2026-11-05)
+- [x] Supabase Auth en móvil (email con código de 6 dígitos; Apple/Google después). Validación JWT en API por JWKS (ES256/RS256, iss, aud, exp). ADR 0002.
+- [x] Tabla `profiles` (+ lápida `account_deletions`), `GET/PATCH/DELETE /me`, `POST /me/profile` idempotente y disponibilidad de username. Edad mínima 14 y consentimientos RGPD validados en la API.
+- [x] Sesión en expo-secure-store, rutas protegidas, cliente HTTP tipado desde el OpenAPI y TanStack Query.
+- [x] Onboarding (3 pasos), splash animado, registro, verificación, login, recuperación, crear/editar perfil, cerrar sesión y eliminar cuenta. Estados de carga, error y offline.
+- [x] Seguridad: rate limiting básico, sin datos personales en logs, mensajes que no revelan si un email existe y escaneo de secretos del bundle en CI.
+- [ ] Prueba manual guiada con Supabase real (JWKS, flujo de email con SMTP propio, borrado de un usuario de prueba).
 
 ## Fase 2 · Catálogo
 - [ ] Modelo `challenges` + seed (Triples seguidos, Dominio de balón, 100 metros, Dominadas, Precisión, Flexiones 1 min).

@@ -14,6 +14,7 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 
 ### Retos y modos
 - R1. Un reto se juega en modo **LIGA** o **LIBRE**. El usuario elige **antes** del primer intento.
+- R1b. Solo los retos con `league_eligible = true` pueden jugarse como Liga; los demás son «Solo libre» (decisiones-pendientes #22, decidido). La API lo valida: usar en Liga un reto no elegible se rechaza.
 - R2. Cada usuario tiene **exactamente 3 huecos de Liga por semana**. Igual para Free y Premium. No se compran ni se regalan huecos extra.
 - R3. La elección de Liga es **irreversible** desde que empieza el primer intento. (Antes del primer intento: decidir si se puede liberar el hueco → pendiente.)
 - R4. La semana se calcula en la zona horaria de negocio (pendiente de aprobar; propuesta `Europe/Madrid`, lunes 00:00). Fechas en BD en UTC.
@@ -97,5 +98,5 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 | Jugar más por diversión | Convertir dinero en posición global |
 
 ## Modelo de datos orientativo (no es definitivo)
-`users/profiles`, `challenges` (disciplina, dificultad, max_attempts, coste, rango diamantes, métrica, unidad, mejor=mayor/menor), `seasons`, `league_weeks`, `participations` (user, challenge, mode, week, season, status), `attempts` (participation, n, video_object, result_value, status), `validations`, `ledger_entries` (user, asset: coins|coins_league_bonus|diamonds|xp|ranking_points, delta, reason, ref, idempotency_key, created_at — inmutable), `balances` (proyección), `personal_records`, `achievements` + `user_achievements`, `groups` + `group_members`, `friendships`, `cosmetics` + `user_cosmetics`, `subscriptions`, `purchases` (recibos IAP verificados en servidor).
+`users/profiles`, `challenges` (disciplina, dificultad, max_attempts, coste, rango diamantes, métrica, unidad, mejor=mayor/menor, **league_eligible**), `seasons`, `league_weeks`, `participations` (user, challenge, mode, week, season, status), `attempts` (participation, n, video_object, result_value, status), `validations`, `ledger_entries` (user, asset: coins|coins_league_bonus|diamonds|xp|ranking_points, delta, reason, ref, idempotency_key, created_at — inmutable), `balances` (proyección), `personal_records`, `achievements` + `user_achievements`, `groups` + `group_members`, `friendships`, `cosmetics` + `user_cosmetics`, `subscriptions`, `purchases` (recibos IAP verificados en servidor).
 Restricciones en BD: unique de hueco Liga por (user, week, slot), check `slot BETWEEN 1 AND 3`, unique (participation, n), unique idempotency_key, FKs en todo.

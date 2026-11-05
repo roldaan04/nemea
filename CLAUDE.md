@@ -61,13 +61,20 @@ npx expo start                      # Expo Go: escanea el QR (misma red Wi-Fi)
 npm run lint && npm run typecheck && npm test
 npx expo-doctor                     # compatibilidad de dependencias con el SDK
 npx expo install <paquete>          # SIEMPRE en lugar de npm install para libs de Expo/RN
+npm run api:types                   # regenera el cliente tipado desde ../api/openapi.json
+npx expo export --platform android --no-bytecode --output-dir dist-check
+node scripts/check-bundle-secrets.mjs dist-check   # ningún secreto en el bundle
 
 # API (desde apps/api; .env a partir de .env.example)
 uv sync
 uv run alembic upgrade head
 uv run uvicorn app.main:create_app --factory --reload            # http://localhost:8000/docs
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
+uv run python -m app.scripts.export_openapi                     # tras cambiar un endpoint
 ```
+
+Contrato API ↔ móvil: si cambias un endpoint, exporta el OpenAPI (API) y ejecuta `npm run api:types`
+(móvil). CI falla si alguno de los dos está desfasado.
 
 ## Definición de "hecho"
 - Checklist de `ingenieria-calidad` superada.

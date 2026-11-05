@@ -3,9 +3,12 @@
 Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio · Retos · Ranking · Amigos · Perfil.
 
 ## 0. Splash / Onboarding / Auth (`(auth)/`)
-- Splash: `bg`, isotipo Corona centrado, wordmark, slogan.
-- Onboarding (3 pasos máx.): 1) Retos reales medibles, 3 de Liga a la semana. 2) Compite en rankings mensuales y con amigos. 3) Pagar no te sube en el ranking (mensaje de juego limpio).
-- Login/registro con Supabase Auth (email + Apple/Google cuando proceda). Aceptación de términos y edad mínima (ver decisiones pendientes).
+- Splash: el nativo muestra el isotipo sobre `bg`; después, splash animado en JS (isotipo → wordmark → slogan, con «Supéralo.» en `primary`). Con «reducir movimiento», sin animación.
+- Onboarding (3 pasos): 1) Retos reales medibles; tus retos de Liga semanales cuentan para el ranking (sin cifras: el número de huecos lo decide el backend). 2) Compite en rankings mensuales y con amigos. 3) Pagar no te sube en el ranking (juego limpio). «Saltar» va al último paso, con «Crear cuenta» (primario) y «Ya tengo cuenta».
+- Registro (`(auth)/sign-up`): email, contraseña (≥ 10 con letras y números), fecha de nacimiento DD/MM/AAAA (privada; menores de 14 bloqueados antes de crear la cuenta), casilla obligatoria no premarcada de Términos y Privacidad (enlaces en modal) y casilla opcional de comunicaciones. Tras enviar, mensaje genérico (no revela si el email existe).
+- Verificación (`(auth)/verify-email`): código de 6 dígitos y reenvío con espera visible. Recuperación: email → código → contraseña nueva. Enlace de respaldo `nemea://auth/callback`.
+- Login (`(auth)/sign-in`): error único «Email o contraseña incorrectos».
+- Crea tu perfil (`(setup)/create-profile`): username con disponibilidad en vivo y nombre visible; vuelve a pedir fecha y términos si se perdieron los datos del registro.
 
 ## 1. Inicio (`(tabs)/index`)
 - Cabecera: avatar, «¡Hola, {nombre}!», «Nivel 12», BalancePill (monedas, diamantes).
@@ -15,7 +18,8 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 - Estados: primera vez (sin retos jugados → CTA "Haz tu primer reto"), sin conexión, carga.
 
 ## 2. Catálogo de retos (`(tabs)/challenges`)
-- Título "Retos", SegmentedTabs: Todos / Liga / Libres / Mis retos.
+- Título "Retos", SegmentedTabs: Todos / Liga / Libres / Mis retos. «Liga» filtra los retos con `league_eligible = true`.
+- Chip de modalidad en cada tarjeta: «Liga» si el reto es elegible para Liga; «Solo libre» si no (decisiones-pendientes #22).
 - Lista de ChallengeCards (disciplina, dificultad, intentos, coste, recompensa).
 - Filtros futuros: disciplina, dificultad, equipo necesario.
 - Vacío en "Mis retos": «Aún no has hecho ningún reto. Elige uno y empieza a medir.»
@@ -49,7 +53,8 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 - Lista de amigos, invitar (deep link), grupos privados, ranking del grupo, chat de grupo (fase posterior), actividad ("Jorge te ha superado por 8 puntos").
 
 ## 8. Perfil (`(tabs)/profile`)
-- Avatar con marco cosmético, nombre, título, nivel + barra XP (`xp`), logros (grid de insignias, bloqueadas en gris con candado), récords personales, historial de temporadas, ajustes.
+- Fase 1: avatar (iniciales), nombre visible, @username y email; «Editar perfil» (username una vez cada 30 días, nombre visible, comunicaciones); Términos y Privacidad; «Cerrar sesión»; «Eliminar cuenta» (botón destructivo, doble confirmación).
+- Fases posteriores: marco cosmético, título, nivel + barra XP (`xp`), logros (grid de insignias, bloqueadas en gris con candado), récords personales e historial de temporadas.
 
 ## 9. Monedero y tienda (`wallet`, `store`)
 - Saldos, movimientos (ledger legible), bonificación semanal de Liga.
