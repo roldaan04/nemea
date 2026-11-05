@@ -11,8 +11,12 @@ cd apps/api
 cp .env.example .env                                   # una vez
 uv sync
 uv run alembic upgrade head
+uv run python -m app.scripts.seed_challenges         # catálogo de retos (idempotente)
 uv run uvicorn app.main:create_app --factory --reload  # http://localhost:8000/docs
 ```
+
+El seed escribe en la BD de `DATABASE_URL` (el PostgreSQL de Docker en desarrollo), no en
+Supabase. Las variables vacías del `.env` (`LOG_JSON=`) usan su valor por defecto.
 
 ## Calidad
 
@@ -38,7 +42,9 @@ app/
     database.py        Base (naming convention), engine, sesión por petición
   modules/<dominio>/   router → service → models (ver app/modules/README.md)
     profiles/          identidad y perfil (ver su README)
+    challenges/        catálogo de retos y su seed versionado (ver su README)
   scripts/export_openapi.py   genera openapi.json (contrato del cliente móvil)
+  scripts/seed_challenges.py  sincroniza el catálogo de retos con la BD de la API
 migrations/            Alembic (única autoridad de migraciones)
 tests/                 pytest con PostgreSQL aislado; tests/rules/ para invariantes R1…R29
 ```
@@ -59,7 +65,7 @@ y lleva la cabecera `X-Request-ID` (también en los 500). Nunca incluye trazas n
 | BD no disponible (`/health/ready`) | 503 | `database_unavailable` |
 | Error inesperado | 500 | `internal_error` |
 
-## Endpoints (Fase 1)
+## Endpoints (Fases 1 y 2)
 
 | Método | Ruta | Descripción |
 |---|---|---|
@@ -69,6 +75,9 @@ y lleva la cabecera `X-Request-ID` (también en los 500). Nunca incluye trazas n
 | PATCH | `/me` | Editar username, nombre visible y consentimiento comercial |
 | DELETE | `/me` | Eliminar mi cuenta (perfil + usuario de Supabase Auth) |
 | GET | `/usernames/{username}/availability` | Disponibilidad de username |
+| GET | `/challenges` | Catálogo publicado (filtro `league_eligible`, cursor ligado al filtro) |
+| GET | `/challenges/highlights` | Destacados y recomendados de Inicio |
+| GET | `/challenges/{challenge_id}` | Ficha completa del reto (404 `challenge_not_found`) |
 
 Todos salvo `/health*` requieren `Authorization: Bearer <access token de Supabase Auth>`.
 
