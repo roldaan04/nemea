@@ -255,8 +255,9 @@ CHALLENGES: Final[tuple[ChallengeSeed, ...]] = (
             "Una serie suave de 2 o 3 dominadas (o con ayuda), dejando descansar después.",
         ),
         safety=(
-            "Barra firme y bien anclada que aguante tu peso; evita barras de puerta sin fijación "
-            "comprobada.",
+            "Antes de empezar, comprueba que la barra aguanta tu peso: cuélgate unos segundos con "
+            "los pies cerca del suelo.",
+            "Usa una barra firme y bien anclada; evita barras de puerta sin fijación comprobada.",
             "Altura suficiente para colgar con los brazos estirados sin tocar el suelo, pero sin "
             "tener que saltar desde muy alto para bajar.",
             "Para si notas dolor en hombros, codos o muñecas.",

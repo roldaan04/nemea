@@ -85,3 +85,10 @@ class TestSync:
 
     def test_an_empty_seed_does_nothing(self, db_session: Session) -> None:
         assert sync_catalog(db_session, []) == SyncReport(inserted=0, updated=0, unchanged=0)
+
+
+def test_pull_ups_safety_asks_to_check_the_bar_holds_your_weight() -> None:
+    (pull_ups,) = (seed for seed in CHALLENGES if seed.slug == "dominadas")
+
+    assert pull_ups.safety is not None
+    assert any("comprueba que la barra aguanta tu peso" in item.lower() for item in pull_ups.safety)
