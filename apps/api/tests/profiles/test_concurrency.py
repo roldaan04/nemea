@@ -4,6 +4,7 @@ Usa `committed_sessions` (commits de verdad y limpieza al final), no la sesión 
 """
 
 import threading
+import time
 import uuid
 from datetime import UTC, date, datetime
 
@@ -11,7 +12,8 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.auth import AuthenticatedUser
 from app.modules.profiles import service
-from app.modules.profiles.errors import UsernameTakenError
+from app.modules.profiles.errors import AccountDeletedError, UsernameTakenError
+from app.modules.profiles.models import AccountDeletion, Profile
 from app.modules.profiles.policy import CURRENT_TERMS_VERSION
 from app.modules.profiles.schemas import ProfileCreate
 
@@ -73,3 +75,49 @@ def test_same_user_double_submit_creates_exactly_one_profile(
 
     created_flags = sorted(r[1] for r in results if isinstance(r, tuple))
     assert created_flags == [False, True]
+
+
+class SlowSupabaseAdmin:
+    """Avisa al entrar en Supabase y tarda: abre la ventana en la que se colaba la creación."""
+
+    def __init__(self) -> None:
+        self.entered = threading.Event()
+
+    def delete_user(self, user_id: uuid.UUID) -> None:
+        self.entered.set()
+        time.sleep(0.5)
+
+
+def test_profile_cannot_be_created_while_the_account_is_being_deleted(
+    committed_sessions: sessionmaker[Session],
+) -> None:
+    """Regresión (auditoría I1): borrar la cuenta y crear el perfil a la vez dejaba un perfil
+    (con fecha de nacimiento) de una cuenta ya borrada en Supabase."""
+    user_id = uuid.uuid4()
+    admin = SlowSupabaseAdmin()
+    outcome: dict[str, object] = {}
+
+    def delete() -> None:
+        with committed_sessions() as session:
+            service.delete_account(session, user_id, admin, CLOCK)
+
+    def create() -> None:
+        admin.entered.wait(timeout=5)
+        with committed_sessions() as session:
+            try:
+                outcome["create"] = service.create_profile(
+                    session, AuthenticatedUser(user_id, None), payload("carrera_borrado"), CLOCK
+                )
+            except Exception as exc:
+                outcome["create"] = exc
+
+    threads = [threading.Thread(target=delete), threading.Thread(target=create)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=10)
+
+    with committed_sessions() as session:
+        assert session.get(AccountDeletion, user_id) is not None
+        assert session.get(Profile, user_id) is None
+    assert isinstance(outcome["create"], AccountDeletedError)

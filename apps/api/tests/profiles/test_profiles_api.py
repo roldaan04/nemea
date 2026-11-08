@@ -8,9 +8,11 @@ from typing import Any
 import pytest
 import time_machine
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.core.supabase_admin import SupabaseAdminError
+from app.modules.profiles import service
 from app.modules.profiles.models import AccountDeletion, Profile
 from app.modules.profiles.policy import CURRENT_TERMS_VERSION
 from tests.auth_support import AuthHeaders, FakeSupabaseAdmin
@@ -374,3 +376,33 @@ class TestDeleteMe:
         assert response.json()["code"] == "auth_admin_unavailable"
         assert db_session.get(Profile, user_id) is not None
         assert db_session.get(AccountDeletion, user_id) is None
+
+    def test_commit_failure_after_supabase_delete_is_logged_for_cleanup(
+        self,
+        user_id: uuid.UUID,
+        db_session: Session,
+        fake_admin: FakeSupabaseAdmin,
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """Supabase ya borró el usuario pero la BD no confirma: no se puede deshacer en Auth, así
+        que queda registrado (`account_deletion_incomplete`) para limpiarlo (ADR 0002 §5)."""
+
+        def failing_commit() -> None:
+            raise OperationalError("COMMIT", {}, Exception("connection lost"))
+
+        monkeypatch.setattr(db_session, "commit", failing_commit)
+        clock = service.Clock(now=NOW, today=NOW.date())
+
+        with pytest.raises(OperationalError):
+            service.delete_account(db_session, user_id, fake_admin, clock)
+
+        assert fake_admin.deleted == [user_id]
+        incomplete = [
+            record.msg
+            for record in caplog.records
+            if isinstance(record.msg, dict) and record.msg["event"] == "account_deletion_incomplete"
+        ]
+        assert len(incomplete) == 1
+        assert incomplete[0]["user_id"] == str(user_id)
+        assert caplog.records[-1].levelname == "ERROR"

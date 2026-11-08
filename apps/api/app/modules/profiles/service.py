@@ -10,7 +10,7 @@ from datetime import date, datetime
 
 import structlog
 from psycopg import errors as pg_errors
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -42,6 +42,8 @@ from app.modules.profiles.schemas import (
 logger = structlog.get_logger(__name__)
 
 _USERNAME_UNIQUE_CONSTRAINT = "uq_profiles_username"
+# Espacio de nombres de los locks consultivos del ciclo de vida de la cuenta (crear / borrar).
+_ACCOUNT_LOCK_NAMESPACE = 1001
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +87,7 @@ def create_profile(
     existente con `creado=False` (doble toque, reintento de red); con otro username, 409.
     """
     username = policy.normalize_username(data.username)
+    _lock_account(session, user.id)
     if session.get(AccountDeletion, user.id) is not None:
         raise AccountDeletedError
     existing = session.get(Profile, user.id)
@@ -177,12 +180,16 @@ def delete_account(
 ) -> None:
     """Borra la cuenta: perfil + usuario de Supabase Auth. Idempotente.
 
-    1. En la transacción: lápida (impide recrear el perfil con un token aún vigente) y borrado
-       del perfil.
+    1. En la transacción, con el lock de cuenta del usuario (una creación de perfil simultánea
+       espera y después ve la lápida): lápida y borrado del perfil.
     2. Antes de confirmar, se borra el usuario en Supabase Auth. Si falla, se deshace todo y el
-       usuario puede reintentar: nunca queda la cuenta a medias.
+       usuario puede reintentar.
+    3. Si Supabase borró el usuario pero la BD no confirma, Auth no se puede deshacer: se registra
+       `account_deletion_incomplete` (con el `user_id`) para limpiarlo y se propaga el error.
+       Un reintento con el token aún vigente completa el borrado (ADR 0002 §5).
     En fases futuras, cada módulo con datos del usuario añadirá aquí su borrado o anonimización.
     """
+    _lock_account(session, user_id)
     if session.get(AccountDeletion, user_id) is None:
         session.add(AccountDeletion(user_id=user_id, deleted_at=clock.now))
     profile = session.get(Profile, user_id)
@@ -194,8 +201,24 @@ def delete_account(
     except Exception:
         session.rollback()
         raise
-    session.commit()
+    try:
+        session.commit()
+    except Exception:
+        logger.error("account_deletion_incomplete", user_id=str(user_id))
+        raise
     logger.info("account_deleted")
+
+
+def _lock_account(session: Session, user_id: uuid.UUID) -> None:
+    """Serializa la creación del perfil y el borrado de la cuenta de un mismo usuario.
+
+    Lock consultivo de transacción: se libera solo al confirmar o deshacer. Dos usuarios cuyo
+    `hashtext` coincida solo se esperan entre sí; nunca se bloquean datos de otro.
+    """
+    session.execute(
+        text("SELECT pg_advisory_xact_lock(:namespace, hashtext(:user_id))"),
+        {"namespace": _ACCOUNT_LOCK_NAMESPACE, "user_id": str(user_id)},
+    )
 
 
 def _idempotent_result(existing: Profile, requested_username: str) -> tuple[Profile, bool]:

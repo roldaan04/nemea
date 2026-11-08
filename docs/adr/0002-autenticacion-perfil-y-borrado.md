@@ -67,11 +67,34 @@ nuestra API FastAPI, contra PostgreSQL gestionado únicamente por Alembic. Hay q
   se queda en el splash).
 
 ### 5. Borrado de cuenta (`DELETE /me`)
-1. En una transacción: se inserta una **lápida** (`account_deletions`, solo el UUID) y se borra el
-   perfil.
+1. En una transacción, con un **lock consultivo por usuario** (`pg_advisory_xact_lock`, el mismo
+   que toma `POST /me/profile`): se inserta una **lápida** (`account_deletions`, solo el UUID) y
+   se borra el perfil.
 2. Antes de confirmar, se borra el usuario en Supabase Auth (un 404 cuenta como éxito, así que la
    operación es idempotente).
 3. Si Supabase falla, se deshace todo (503) y el usuario puede reintentar.
+
+**Qué se garantiza:**
+- Una creación de perfil simultánea al borrado espera al lock y después ve la lápida (410). No
+  puede quedar un perfil de una cuenta borrada por esa carrera (test de concurrencia, auditoría
+  I1).
+- Si Supabase falla, no se borra nada.
+- Repetir el borrado es seguro: lápida y perfil se comprueban antes de tocarlos y Supabase trata
+  el 404 como éxito.
+
+**Qué NO se garantiza (no hay transacción distribuida entre la BD y Supabase):**
+- Si Supabase borra el usuario y luego falla el `COMMIT` de la BD (conexión caída, por ejemplo),
+  el usuario de Auth ya no existe pero el perfil sigue en la BD.
+  - La API registra `account_deletion_incomplete` con el `user_id` y responde 500.
+  - Mientras el access token siga vigente (máx. 15 min), un reintento de la app completa el
+    borrado.
+  - Pasado ese plazo, el perfil queda huérfano hasta una limpieza manual o un job futuro que
+    busque perfiles sin usuario en Auth. Es un caso raro, pero hay que vigilar ese evento en los
+    logs.
+- Alternativa no adoptada: confirmar primero en la BD y borrar después en Supabase. Si Supabase
+  fallara, quedaría el usuario de Auth sin perfil, recuperable reintentando, y los datos
+  personales ya borrados. Contradice la decisión «si Supabase falla, no se borra nada»; si se
+  quisiera cambiar, sería una decisión de producto.
 
 - **Por qué la lápida:** borrar el usuario de Auth revoca los refresh tokens, pero **no** el
   access token ya emitido. La lápida impide que ese token recree el perfil.
