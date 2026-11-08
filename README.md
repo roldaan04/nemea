@@ -39,6 +39,7 @@ docker compose -f infra/docker-compose.yml up -d db
 cd apps/api
 cp .env.example .env
 uv sync && uv run alembic upgrade head
+uv run python -m app.scripts.seed_challenges             # catálogo de retos (idempotente)
 uv run uvicorn app.main:create_app --factory --reload   # http://localhost:8000/docs
 
 # 3. Móvil (otra terminal)
@@ -51,10 +52,14 @@ Comandos de calidad y detalles: `CLAUDE.md`, `apps/api/README.md` y `apps/mobile
 
 ## Estado
 
-Fase 0 (fundaciones) completada. Siguiente: Fase 1, identidad y perfil (`docs/roadmap.md`).
+Fases 0, 1 y 2 completas en código (fundaciones, identidad y perfil, catálogo). Las Fases 1 y 2
+están pendientes de la prueba manual con Supabase real. Siguiente: Fase 3, Liga, participaciones
+e intentos (`docs/roadmap.md`).
 
 ## Pendiente de tu lado
 
 - Cerrar la viabilidad legal del nombre y el dominio antes de crear cuentas de tienda (el bundle id
   `com.tuadministrativo.nemea` es provisional).
-- Crear el proyecto Supabase de desarrollo para la Fase 1.
+- Prueba manual guiada con Supabase real: JWKS, email con SMTP propio y borrado de un usuario
+  de prueba (`docs/roadmap.md`).
+- Subir las fotos del catálogo al bucket público `challenge-media`.

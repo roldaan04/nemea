@@ -13,7 +13,7 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [x] `infra/docker-compose.yml` con PostgreSQL 17 local. `.env.example` de ambas apps.
 - [x] CI GitHub Actions (lint + typecheck + tests de móvil y API). *Pendiente de primera ejecución tras el push.*
 
-## Fase 1 · Identidad y perfil ✅ (2026-11-05)
+## Fase 1 · Identidad y perfil · completa en código (2026-11-05), pendiente de prueba manual con Supabase real
 - [x] Supabase Auth en móvil (email con código de 6 dígitos; Apple/Google después). Validación JWT en API por JWKS (ES256/RS256, iss, aud, exp). ADR 0002.
 - [x] Tabla `profiles` (+ lápida `account_deletions`), `GET/PATCH/DELETE /me`, `POST /me/profile` idempotente y disponibilidad de username. Edad mínima 14 y consentimientos RGPD validados en la API.
 - [x] Sesión en expo-secure-store, rutas protegidas, cliente HTTP tipado desde el OpenAPI y TanStack Query.
@@ -21,13 +21,18 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [x] Seguridad: rate limiting básico, sin datos personales en logs, mensajes que no revelan si un email existe y escaneo de secretos del bundle en CI.
 - [ ] Prueba manual guiada con Supabase real (JWKS, flujo de email con SMTP propio, borrado de un usuario de prueba).
 
-## Fase 2 · Catálogo ✅ (2026-11-06)
+## Fase 2 · Catálogo · completa en código (2026-11-05), pendiente de prueba manual con Supabase real
 - [x] Modelo `challenges` (borradores incompletos, publicados completos con seguridad y calentamiento) y seed versionado por slug (Triples seguidos, Dominio de balón, 100 metros, Dominadas, Flexiones 1 min; Precisión en borrador). ADR 0003.
 - [x] `GET /challenges` (filtro `league_eligible`, cursor ligado al filtro), `GET /challenges/highlights` y `GET /challenges/{id}`. Test de R6.
 - [x] Móvil: tipos generados, `useInfiniteQuery`, catálogo con pestañas Todos / Liga / Libres / Mis retos, detalle (Descripción · Técnica, CTA desactivado hasta la Fase 3) e Inicio con destacados y recomendados reales.
 - [x] Fotos con licencia de Pexels en `docs/brand/fotos/` (fuera del bundle).
 - [ ] Subir las fotos al bucket público `challenge-media` (manual, panel de Supabase).
 - [ ] Revisión del contenido del catálogo (decisiones-pendientes #25) y definición de Precisión (#24).
+- [x] Auditoría independiente de las Fases 0–2 y correcciones (2026-11-08): lock por usuario en el
+  borrado de cuenta, caché del JWKS ante caídas, cursor con rango validado, logs sin datos
+  personales y con `user_id`, `/openapi.json` oculto en producción, pantallas que no se pierden
+  ante un refresco fallido, timeout HTTP en el móvil, escáner de JWT en el bundle y tests
+  pendientes. Lo aplazado está en decisiones-pendientes (#26–#30).
 
 ## Fase 3 · Liga, participaciones e intentos (sin vídeo)
 - [ ] Semanas de Liga, 3 huecos, irreversibilidad, intentos fijos (tests R1–R9).

@@ -39,7 +39,8 @@ def create_session_factory(engine: Engine) -> sessionmaker[Session]:
 def get_db(request: Request) -> Iterator[Session]:
     """Dependencia FastAPI: una sesión por petición, cerrada siempre al terminar.
 
-    Los servicios controlan la transacción (`with session.begin():`); aquí no se hace commit.
+    Los servicios controlan la transacción (`session.commit()` / `rollback()`); aquí no se hace
+    commit: al cerrar la sesión, lo no confirmado se deshace.
     """
     session_factory: sessionmaker[Session] = request.app.state.session_factory
     with session_factory() as session:

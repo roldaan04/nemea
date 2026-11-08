@@ -11,4 +11,4 @@ diamantes.
 `BalancePill` pasará a ser pulsable hacia ella.
 
 **Estado (Fase 2):** Inicio no muestra `BalancePill`: los saldos no se inventan y llegarán de la
-API en la Fase 6 (decisiones-pendientes, código sin uso).
+API en la Fase 6 (decisiones-pendientes #27).
