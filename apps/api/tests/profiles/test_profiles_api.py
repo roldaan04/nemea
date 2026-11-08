@@ -163,6 +163,27 @@ class TestCreateProfile:
 
         assert response.status_code == 201
 
+    @pytest.mark.parametrize(
+        ("instant_utc", "expected_status"),
+        [
+            # 23:30 en Madrid del 5 de noviembre: aún tiene 13 años.
+            pytest.param(datetime(2026, 11, 5, 22, 30, tzinfo=UTC), 422, id="madrid-still-day-5"),
+            # 00:30 en Madrid del 6 de noviembre, aunque en UTC aún sea día 5: ya tiene 14.
+            pytest.param(datetime(2026, 11, 5, 23, 30, tzinfo=UTC), 201, id="madrid-already-day-6"),
+        ],
+    )
+    def test_minimum_age_uses_the_business_timezone_date(
+        self,
+        client: TestClient,
+        auth_headers: AuthHeaders,
+        instant_utc: datetime,
+        expected_status: int,
+    ) -> None:
+        with time_machine.travel(instant_utc, tick=False):
+            response = create(client, auth_headers(uuid.uuid4()), birth_date="2012-11-06")
+
+        assert response.status_code == expected_status
+
     def test_rejects_unknown_fields(self, client: TestClient, auth_headers: AuthHeaders) -> None:
         response = create(client, auth_headers(uuid.uuid4()), is_premium=True)
 
