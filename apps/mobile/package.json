@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:ci": "jest --ci",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "doctor": "npx --yes expo-doctor",
     "api:types": "npx --yes openapi-typescript@7.13.0 ../api/openapi.json -o src/shared/api/schema.d.ts && prettier --write src/shared/api/schema.d.ts"
   },

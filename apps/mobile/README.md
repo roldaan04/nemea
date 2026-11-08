@@ -64,4 +64,5 @@ Las rutas tipadas (`experiments.typedRoutes`) se generan en `.expo/types` al eje
 - Jest corre en `Europe/Madrid` para que las fechas sean deterministas.
 - `process.env` solo se lee en `src/shared/config/env.ts` (ESLint).
 - CI: `schema.d.ts` debe coincidir con el OpenAPI de la API y el bundle exportado no puede
-  contener secretos (`scripts/check-bundle-secrets.mjs`).
+  contener secretos (`scripts/check-bundle-secrets.mjs`: claves `sb_secret_`, nombres de variables
+  del backend y cualquier literal con forma de JWT; tests con `npm run test:scripts`).

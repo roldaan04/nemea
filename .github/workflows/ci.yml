@@ -40,6 +40,8 @@ jobs:
         run: |
           npm run api:types
           git diff --exit-code -- src/shared/api/schema.d.ts
+      - name: Tests del escáner de secretos
+        run: npm run test:scripts
       - name: Ningún secreto en el bundle
         run: |
           npx expo export --platform android --no-bytecode --output-dir dist-check
