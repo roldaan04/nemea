@@ -98,7 +98,15 @@ def http_jwks_fetcher(
 
 
 class JwksCache:
-    """Caché de claves públicas por `kid`, segura entre hilos (los endpoints son síncronos)."""
+    """Caché de claves públicas por `kid`, segura entre hilos (los endpoints son síncronos).
+
+    Resistente a caídas de Supabase (auditoría I2):
+    - La descarga ocurre fuera del lock de estado y solo la hace un hilo a la vez. Quien ya
+      tiene claves en caché no espera a esa descarga: usa las que hay.
+    - Si la descarga falla, se siguen usando las claves cacheadas (los tokens siguen
+      verificándose por firma y `exp`) y no se reintenta hasta pasado el enfriamiento.
+    - Solo sin ninguna clave (arranque con Supabase caído) se responde 503 `auth_unavailable`.
+    """
 
     def __init__(
         self,
@@ -111,27 +119,69 @@ class JwksCache:
         self._ttl = ttl_seconds
         self._cooldown = refresh_cooldown_seconds
         self._clock = clock
-        self._lock = threading.Lock()
+        # Protege el estado (rápido, nunca se mantiene durante una descarga).
+        self._state_lock = threading.Lock()
+        # Garantiza una sola descarga a la vez.
+        self._download_lock = threading.Lock()
         self._keys: dict[str, jwt.PyJWK] = {}
         self._fetched_at: float | None = None
+        self._attempted_at: float | None = None
 
     def get_key(self, kid: str) -> jwt.PyJWK:
-        """Clave pública para `kid`. Lanza `InvalidTokenError` si el JWKS no la contiene."""
-        with self._lock:
-            now = self._clock()
-            if self._fetched_at is None or now - self._fetched_at >= self._ttl:
-                self._refresh(now)
-            elif kid not in self._keys and now - self._fetched_at >= self._cooldown:
-                # Posible rotación de claves: se vuelve a descargar (como mucho cada 30 s).
-                self._refresh(now)
-            key = self._keys.get(kid)
-        if key is None:
-            raise InvalidTokenError("unknown_kid")
-        return key
+        """Clave pública para `kid`.
 
-    def _refresh(self, now: float) -> None:
+        Raises:
+            InvalidTokenError: el JWKS no contiene ese `kid`.
+            AuthUnavailableError: no hay ninguna clave y el JWKS no se puede descargar.
+        """
+        if self._needs_refresh(kid):
+            self._refresh(kid)
+        with self._state_lock:
+            key = self._keys.get(kid)
+            has_keys = bool(self._keys)
+            ever_fetched = self._fetched_at is not None
+        if key is not None:
+            return key
+        if not has_keys and not ever_fetched:
+            raise AuthUnavailableError
+        raise InvalidTokenError("unknown_kid")
+
+    def _needs_refresh(self, kid: str) -> bool:
+        with self._state_lock:
+            now = self._clock()
+            if self._attempted_at is not None and now - self._attempted_at < self._cooldown:
+                return False  # descarga reciente (correcta o fallida): no insistir
+            if self._fetched_at is None or now - self._fetched_at >= self._ttl:
+                return True
+            # Posible rotación de claves.
+            return kid not in self._keys
+
+    def _refresh(self, kid: str) -> None:
+        with self._state_lock:
+            has_keys = bool(self._keys)
+        # Con claves en caché no se espera a la descarga de otro hilo: se usan las que hay.
+        if not self._download_lock.acquire(blocking=not has_keys):
+            return
+        try:
+            if not self._needs_refresh(kid):
+                return  # otro hilo acaba de descargar
+            with self._state_lock:
+                self._attempted_at = self._clock()
+            try:
+                keys = self._parse(self._fetch())
+            except AuthUnavailableError:
+                logger.warning("jwks_refresh_failed", serving_cached_keys=has_keys)
+                return
+            with self._state_lock:
+                self._keys = keys
+                self._fetched_at = self._attempted_at
+        finally:
+            self._download_lock.release()
+
+    @staticmethod
+    def _parse(jwks: dict[str, Any]) -> dict[str, jwt.PyJWK]:
         keys: dict[str, jwt.PyJWK] = {}
-        for jwk in self._fetch().get("keys", []):
+        for jwk in jwks.get("keys", []):
             kid = jwk.get("kid")
             if not kid:
                 continue
@@ -139,8 +189,7 @@ class JwksCache:
                 keys[kid] = jwt.PyJWK(jwk)
             except jwt.PyJWKError:
                 logger.warning("jwks_key_ignored", kid=kid)
-        self._keys = keys
-        self._fetched_at = now
+        return keys
 
 
 class TokenVerifier:

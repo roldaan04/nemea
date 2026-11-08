@@ -33,7 +33,13 @@ nuestra API FastAPI, contra PostgreSQL gestionado únicamente por Alembic. Hay q
   no cachearlo más para no romper la rotación de claves.
   - Un `kid` desconocido provoca una nueva descarga, como mucho cada 30 s, para que un token
     inventado no pueda forzar peticiones continuas a Supabase.
-  - Si el JWKS es inaccesible, la API responde 503 `auth_unavailable`.
+  - Si el JWKS no se puede descargar, la API sigue usando las claves en caché y no reintenta
+    hasta pasados 30 s. La descarga la hace un solo hilo, fuera del lock de estado: las
+    peticiones con claves en caché no esperan (auditoría I2).
+  - Solo si no hay ninguna clave (arranque con Supabase caído), la API responde 503
+    `auth_unavailable`.
+  - Contrapartida: durante una caída se aceptan tokens de una clave que Supabase haya retirado
+    en ese intervalo. Sigue comprobándose su firma y `exp` (como mucho 15 min).
 - La clave secreta (`sb_secret_…`) **no es un JWT**: se usa solo en la API, en la cabecera
   `apikey`, y únicamente para la API de administración (borrado de usuarios).
 

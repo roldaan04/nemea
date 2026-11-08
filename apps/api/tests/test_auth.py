@@ -2,7 +2,10 @@
 
 import base64
 import json
+import threading
+import time
 import uuid
+from dataclasses import dataclass
 from typing import Any
 
 import httpx2
@@ -28,6 +31,24 @@ from tests.auth_support import (
 )
 
 USER_ID = uuid.UUID("11111111-1111-4111-8111-111111111111")
+
+
+@dataclass
+class FlakyJwks:
+    """JWKS que puede tardar y fallar como un Supabase caído."""
+
+    inner: FakeJwks
+    failing: bool = False
+    delay_seconds: float = 0.0
+    calls: int = 0
+
+    def __call__(self) -> dict[str, Any]:
+        self.calls += 1
+        if self.calls > 1 and self.delay_seconds:
+            time.sleep(self.delay_seconds)
+        if self.failing:
+            raise AuthUnavailableError
+        return self.inner()
 
 
 def verifier_for(jwks: FakeJwks) -> TokenVerifier:
@@ -174,6 +195,63 @@ class TestJwksCache:
         now[0] = 45  # pasado el enfriamiento: rotación de claves detectada
         assert cache.get_key("ec-key-2") is not None
         assert jwks.calls == 2
+
+    def test_failed_refresh_keeps_serving_cached_keys(self, ec_key: SigningKey) -> None:
+        """Regresión (auditoría I2): caída de Supabase al renovar: se usan las claves en caché."""
+        now = [0.0]
+        jwks = FlakyJwks(FakeJwks(keys=[ec_key]))
+        cache = JwksCache(jwks, ttl_seconds=600, clock=lambda: now[0])
+        cache.get_key(ec_key.kid)
+
+        jwks.failing = True
+        now[0] = 601
+
+        assert cache.get_key(ec_key.kid) is not None
+        assert jwks.calls == 2
+
+    def test_failed_download_is_not_retried_until_the_cooldown(self) -> None:
+        """Regresión (auditoría I2): sin espera tras un fallo, cada petición volvía a descargar."""
+        now = [0.0]
+        jwks = FlakyJwks(FakeJwks(keys=[]), failing=True)
+        cache = JwksCache(jwks, ttl_seconds=600, refresh_cooldown_seconds=30, clock=lambda: now[0])
+
+        for _ in range(3):
+            with pytest.raises(AuthUnavailableError):
+                cache.get_key("any")
+        assert jwks.calls == 1
+
+        now[0] = 30
+        with pytest.raises(AuthUnavailableError):
+            cache.get_key("any")
+        assert jwks.calls == 2
+
+    def test_slow_download_does_not_block_requests_with_cached_keys(
+        self, ec_key: SigningKey
+    ) -> None:
+        """Regresión (auditoría I2): la descarga ocurría dentro del lock global y las peticiones
+        esperaban en fila el timeout de cada una."""
+        now = [0.0]
+        jwks = FlakyJwks(FakeJwks(keys=[ec_key]), delay_seconds=0.5)
+        cache = JwksCache(jwks, ttl_seconds=600, clock=lambda: now[0])
+        cache.get_key(ec_key.kid)
+        jwks.failing = True
+        now[0] = 601
+        latencies: list[float] = []
+
+        def request() -> None:
+            started = time.perf_counter()
+            cache.get_key(ec_key.kid)
+            latencies.append(time.perf_counter() - started)
+
+        threads = [threading.Thread(target=request) for _ in range(8)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=10)
+
+        assert len(latencies) == 8
+        assert jwks.calls == 2  # una descarga inicial y una sola renovación
+        assert sorted(latencies)[6] < 0.25  # solo quien descarga espera
 
     def test_http_fetcher_returns_keys(self) -> None:
         transport = httpx2.MockTransport(
