@@ -22,6 +22,7 @@ function catalogResult(overrides: Partial<CatalogResult> = {}): CatalogResult {
     isPending: false,
     isError: false,
     isFetchNextPageError: false,
+    isRefetchError: false,
     isFetchingNextPage: false,
     isRefetching: false,
     hasNextPage: false,
@@ -67,6 +68,23 @@ describe('ChallengesScreen', () => {
     await user.press(screen.getByRole('button', { name: 'Reintentar' }));
 
     expect(result.refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('si falla «tira para actualizar», se conserva la lista y se avisa sin taparla', async () => {
+    // Regresión (auditoría M5): TanStack marca `isError` en un refresco fallido con datos.
+    const result = await renderCatalog(
+      catalogResult({
+        isError: true,
+        isRefetchError: true,
+        error: toApiError(0, { code: 'network_error', message: 'x', details: null }),
+      }),
+    );
+
+    expect(screen.queryByTestId('error-state')).toBeNull();
+    expect(screen.getByTestId('catalog-list')).toBeOnTheScreen();
+    expect(screen.getByText('No hemos podido actualizar los retos.')).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(result.refetch).toHaveBeenCalled();
   });
 
   it('lista: tarjetas con su modalidad y abrir una lleva al detalle', async () => {

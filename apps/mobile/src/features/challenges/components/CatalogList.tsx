@@ -2,6 +2,7 @@ import { ListFilter, Target } from 'lucide-react-native';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { isApiError } from '@/shared/api/errors';
+import { failedWithoutData } from '@/shared/api/queryState';
 import { AppText, Button, EmptyState, ErrorState, Skeleton } from '@/shared/components';
 import { colors, radius, sizes, space } from '@/shared/theme';
 
@@ -41,8 +42,9 @@ export type CatalogListProps = {
 export function CatalogList({ filter, catalog, onOpenChallenge, onRestart }: CatalogListProps) {
   if (catalog.isPending) return <CatalogSkeleton />;
 
-  // En v5, un fallo al cargar MÁS páginas también marca `isError`, pero conserva los datos.
-  if (catalog.isError && !catalog.isFetchNextPageError) {
+  // En v5, un fallo al cargar más páginas o al refrescar también marca `isError`, pero conserva
+  // los datos: solo se sustituye la lista si no hay nada que mostrar (auditoría M5).
+  if (failedWithoutData(catalog)) {
     return (
       <ErrorState
         message="No hemos podido cargar los retos. Comprueba tu conexión y vuelve a intentarlo."
@@ -74,6 +76,19 @@ export function CatalogList({ filter, catalog, onOpenChallenge, onRestart }: Cat
         <ChallengeCard challenge={item} onPress={() => onOpenChallenge(item.id)} />
       )}
       contentContainerStyle={styles.list}
+      ListHeaderComponent={
+        catalog.isRefetchError ? (
+          <View style={styles.refreshError} accessibilityLiveRegion="polite">
+            <AppText color="textMuted">No hemos podido actualizar los retos.</AppText>
+            <Button
+              label="Reintentar"
+              variant="secondary"
+              size="md"
+              onPress={() => void catalog.refetch()}
+            />
+          </View>
+        ) : undefined
+      }
       onEndReached={loadMore}
       onEndReachedThreshold={0.5}
       refreshControl={
@@ -142,4 +157,5 @@ const styles = StyleSheet.create({
   list: { gap: space[3], paddingBottom: space[6] },
   footer: { paddingVertical: space[4] },
   footerError: { alignItems: 'center', gap: space[2], borderRadius: radius.lg },
+  refreshError: { alignItems: 'center', gap: space[2], paddingVertical: space[2] },
 });
