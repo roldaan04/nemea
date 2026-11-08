@@ -1,5 +1,10 @@
 """El contrato OpenAPI versionado (del que el móvil genera su cliente) está al día."""
 
+import pytest
+from fastapi.testclient import TestClient
+
+from app.core.config import Settings
+from app.main import create_app
 from app.scripts.export_openapi import OPENAPI_PATH, build_openapi, render_openapi
 
 
@@ -33,3 +38,20 @@ def test_catalog_endpoints_require_a_session_and_keep_growable_fields_open() -> 
     for field in ("discipline", "difficulty"):
         assert summary[field]["type"] == "string"
         assert "enum" not in summary[field]
+
+
+@pytest.mark.parametrize("path", ["/docs", "/openapi.json"])
+def test_production_publishes_neither_docs_nor_the_schema(
+    test_settings: Settings, path: str
+) -> None:
+    """Regresión (auditoría M1): `/docs` estaba desactivado, pero `/openapi.json` seguía público."""
+    production = create_app(test_settings.model_copy(update={"environment": "production"}))
+
+    with TestClient(production) as client:
+        assert client.get(path).status_code == 404
+
+
+@pytest.mark.parametrize("path", ["/docs", "/openapi.json"])
+def test_other_environments_keep_the_interactive_docs(test_settings: Settings, path: str) -> None:
+    with TestClient(create_app(test_settings)) as client:
+        assert client.get(path).status_code == 200

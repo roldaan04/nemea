@@ -46,14 +46,17 @@ def create_app(
         yield
         engine.dispose()
 
+    # Ni la documentación interactiva ni el esquema se publican en producción (auditoría M1): el
+    # contrato versionado es `openapi.json` del repo.
+    public_docs = settings.environment != "production"
     app = FastAPI(
         title="NEMEA API",
         version=settings.app_version,
         lifespan=lifespan,
         responses={500: {"model": ErrorResponse, "description": "Error inesperado"}},
         generate_unique_id_function=_operation_id,
-        # La documentación interactiva no se publica en producción.
-        docs_url=None if settings.environment == "production" else "/docs",
+        docs_url="/docs" if public_docs else None,
+        openapi_url="/openapi.json" if public_docs else None,
         redoc_url=None,
     )
     app.state.settings = settings
