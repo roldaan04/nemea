@@ -30,6 +30,12 @@ def current_request_id(request: Request | None = None) -> str | None:
     return request_id_var.get()
 
 
+def _route_template(scope: Scope) -> str | None:
+    """Plantilla de la ruta que atendió la petición (Starlette la deja en `scope["route"]`)."""
+    path = getattr(scope.get("route"), "path", None)
+    return path if isinstance(path, str) else None
+
+
 class RequestContextMiddleware:
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -62,7 +68,9 @@ class RequestContextMiddleware:
             logger.info(
                 "request_completed",
                 method=scope["method"],
-                path=scope["path"],
+                # Plantilla de la ruta (`/usernames/{username}/availability`), nunca el path real:
+                # puede llevar datos personales (auditoría I6). Sin ruta resuelta (404), `None`.
+                route=_route_template(scope),
                 status_code=status_code,
                 duration_ms=round((time.perf_counter() - started) * 1000, 1),
             )
