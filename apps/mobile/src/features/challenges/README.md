@@ -10,7 +10,7 @@ detalle, y las tarjetas que también usa Inicio.
 | `labels.ts`                         | Etiquetas tolerantes de disciplina y dificultad (genérica si el código es nuevo) y duración.  |
 | `describe.ts`                       | Frase accesible completa de un reto (título, modalidad, intentos, coste).                     |
 | `screens/ChallengesScreen.tsx`      | Catálogo: pestañas Todos / Liga / Libres / Mis retos (`(tabs)/challenges`).                   |
-| `screens/ChallengeDetailScreen.tsx` | Detalle (`challenges/[id]`): carga, 404, error y vista.                                       |
+| `screens/ChallengeDetailScreen.tsx` | Detalle (`challenges/[id]`): carga, 404 (o id no UUID), error y vista.                        |
 | `screens/ChallengeDetailView.tsx`   | Vista del detalle: foto, modalidad, cifras, Descripción · Técnica y CTA.                      |
 | `components/CatalogList.tsx`        | Lista virtualizada y paginada con todos sus estados.                                          |
 | `components/ChallengeHero.tsx`      | Tarjeta destacada con foto, degradado, chips y flecha.                                        |

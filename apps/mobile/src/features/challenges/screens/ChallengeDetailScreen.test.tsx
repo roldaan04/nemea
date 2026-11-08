@@ -6,10 +6,12 @@ import { challengeDetail } from '../__fixtures__/challenges';
 import { useChallenge } from '../api';
 import { ChallengeDetailScreen } from './ChallengeDetailScreen';
 
+const CHALLENGE_ID = '22222222-2222-4222-8222-222222222222';
+const mockParams = { id: CHALLENGE_ID };
 const mockRouter = { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
-  useLocalSearchParams: () => ({ id: 'reto-1' }),
+  useLocalSearchParams: () => mockParams,
 }));
 jest.mock('../api', () => ({
   ...jest.requireActual('../api'),
@@ -33,13 +35,16 @@ async function renderDetail(overrides: Partial<ChallengeResult>) {
   return result;
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockParams.id = CHALLENGE_ID;
+});
 
 describe('ChallengeDetailScreen', () => {
   it('pide el reto de la ruta', async () => {
     await renderDetail({ isPending: true });
 
-    expect(useChallengeMock).toHaveBeenCalledWith('reto-1');
+    expect(useChallengeMock).toHaveBeenCalledWith(CHALLENGE_ID, { enabled: true });
     expect(screen.getByLabelText('Cargando el reto')).toBeOnTheScreen();
   });
 
@@ -162,5 +167,17 @@ describe('ChallengeDetailScreen', () => {
 
     expect(screen.queryByTestId('error-state')).toBeNull();
     expect(screen.getAllByText(detail.title).length).toBeGreaterThan(0);
+  });
+
+  it('un id que no es UUID (enlace mal formado) muestra «no existe» sin pedirlo a la API', async () => {
+    // Regresión (auditoría M6): la API respondía 422 y «Reintentar» nunca podía funcionar.
+    mockParams.id = 'triples-seguidos';
+    await renderDetail({ isPending: true });
+
+    expect(useChallengeMock).toHaveBeenCalledWith('triples-seguidos', { enabled: false });
+    expect(
+      screen.getByRole('header', { name: 'Este reto no existe o ya no está disponible' }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
   });
 });

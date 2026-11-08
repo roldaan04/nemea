@@ -85,11 +85,15 @@ export const fetchChallenge = (id: string) =>
     api().GET('/challenges/{challenge_id}', { params: { path: { challenge_id: id } } }),
   );
 
-/** Ficha completa de un reto. Un 404 (`challenge_not_found`) es un estado de la pantalla. */
-export function useChallenge(id: string) {
+/**
+ * Ficha completa de un reto. Un 404 (`challenge_not_found`) es un estado de la pantalla.
+ * `enabled: false` cuando el id ni siquiera tiene forma válida (no se pide a la API).
+ */
+export function useChallenge(id: string, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: challengeKeys.detail(id),
     queryFn: () => fetchChallenge(id),
+    enabled,
     staleTime: CATALOG_STALE_TIME_MS,
   });
 }

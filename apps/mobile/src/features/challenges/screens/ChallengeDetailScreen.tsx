@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { isApiError } from '@/shared/api/errors';
 import { failedWithoutData } from '@/shared/api/queryState';
+import { isUuid } from '@/shared/util/uuid';
 import { EmptyState, ErrorState, Skeleton } from '@/shared/components';
 import { colors, screenPadding, sizes, space, typography } from '@/shared/theme';
 
@@ -15,15 +16,18 @@ import { ChallengeDetailView } from './ChallengeDetailView';
 export function ChallengeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const challenge = useChallenge(id);
+  // Un enlace con un id mal formado no existe: no se pide a la API (respondería 422 y el
+  // reintento nunca funcionaría; auditoría M6).
+  const validId = isUuid(id);
+  const challenge = useChallenge(id, { enabled: validId });
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/challenges'));
 
-  if (challenge.isPending) return <DetailSkeleton />;
+  if (validId && challenge.isPending) return <DetailSkeleton />;
 
-  if (failedWithoutData(challenge) || !challenge.data) {
+  if (!validId || failedWithoutData(challenge) || !challenge.data) {
     return (
       <SafeAreaView edges={['top']} style={styles.state}>
-        {isApiError(challenge.error, CHALLENGE_NOT_FOUND) ? (
+        {!validId || isApiError(challenge.error, CHALLENGE_NOT_FOUND) ? (
           <EmptyState
             icon={SearchX}
             title="Este reto no existe o ya no está disponible"
