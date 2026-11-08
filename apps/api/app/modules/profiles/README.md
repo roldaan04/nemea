@@ -9,7 +9,7 @@ disponibilidad de username y borrar la cuenta.
 | `router.py` | Endpoints sobre `/me` (nunca acepta el id de otro usuario) y disponibilidad de username. |
 | `service.py` | Casos de uso; traduce violaciones de constraint (carreras) a errores de dominio. |
 | `policy.py` | Reglas puras y valores de política: edad mínima, términos vigentes, formato y plazo de username. |
-| `reserved.py` | Usernames reservados (depende de la marca). |
+| `reserved.py` | Términos reservados de username y nombre visible (depende de la marca). |
 | `models.py` | `Profile` y `AccountDeletion` (lápida). |
 | `schemas.py` | Contratos de entrada/salida (`extra="forbid"`). |
 | `errors.py` | Errores de dominio (`username_taken`, `age_requirement_not_met`…). |
@@ -29,11 +29,16 @@ disponibilidad de username y borrar la cuenta.
 - Username: 3–20 caracteres `[a-z0-9_.]`, sin punto al inicio/final ni `..`; reservados por
   coincidencia exacta o como segmento inicial/final (`admin_x` sí bloqueado, `administrativo`
   no). Cambio permitido una vez cada 30 días (crear el perfil no cuenta).
+- Nombre visible: 1–30 caracteres sin invisibles ni de control; no puede usar `nemea`, `admin` ni
+  `soporte` como palabra completa, sin distinguir mayúsculas ni tildes (`display_name_reserved`).
+  Los emojis compuestos con ZWJ (👨‍👩‍👧) se rechazan por el filtro de invisibles (decidido así).
 - `POST /me/profile` es idempotente; `DELETE /me` también.
 
 ## Borrado de cuenta
-Lápida + borrado del perfil en una transacción; antes de confirmarla se borra el usuario en
-Supabase Auth. Si Supabase falla, se deshace todo (503) y el usuario puede reintentar.
+Lápida + borrado del perfil en una transacción con un lock consultivo por usuario (el mismo que
+toma la creación del perfil); antes de confirmarla se borra el usuario en Supabase Auth. Si
+Supabase falla, se deshace todo (503) y el usuario puede reintentar. Qué se garantiza y qué no
+(fallo del commit tras borrar en Supabase): ADR 0002 §5.
 Cada módulo futuro con datos del usuario debe añadir aquí su borrado o anonimización.
 
 ## Dependencias

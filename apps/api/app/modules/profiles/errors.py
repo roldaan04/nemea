@@ -78,6 +78,16 @@ class DisplayNameInvalidError(AppError):
         )
 
 
+class DisplayNameReservedError(AppError):
+    def __init__(self) -> None:
+        super().__init__(
+            "display_name_reserved",
+            "Ese nombre usa una palabra reservada (como el nombre de la app o «admin»). "
+            "Prueba con otro.",
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+        )
+
+
 class BirthDateInvalidError(AppError):
     def __init__(self) -> None:
         super().__init__(

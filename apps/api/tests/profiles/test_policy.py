@@ -6,7 +6,7 @@ import pytest
 
 from app.modules.profiles import policy
 from app.modules.profiles.policy import UsernameProblem
-from app.modules.profiles.reserved import is_reserved
+from app.modules.profiles.reserved import has_reserved_word, is_reserved
 
 
 class TestUsernameFormat:
@@ -83,6 +83,32 @@ class TestDisplayName:
     )
     def test_rejects_empty_long_and_invisible_characters(self, raw: str) -> None:
         assert policy.normalize_display_name(raw) is None
+
+
+class TestDisplayNameReservedTerms:
+    """Decisión (2026-11-08): el nombre visible no usa términos reservados como palabra."""
+
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "NEMEA Oficial",
+            "Soporte",
+            "Admin",
+            "Juan (admin)",
+            "Equipo nemea",
+            "nemea2",
+            "Sopórte técnico",  # las tildes no esquivan el bloqueo
+            "ＮＥＭＥＡ",  # NEMEA en ancho completo
+        ],
+    )
+    def test_blocked(self, name: str) -> None:
+        assert has_reserved_word(name)
+
+    @pytest.mark.parametrize(
+        "name", ["Ana García", "Administrativo Pepe", "Nemeafan", "Soportero", "Jose 🏀"]
+    )
+    def test_allowed_when_term_is_only_part_of_a_word(self, name: str) -> None:
+        assert not has_reserved_word(name)
 
 
 class TestAge:

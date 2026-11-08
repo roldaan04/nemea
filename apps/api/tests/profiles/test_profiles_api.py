@@ -138,6 +138,14 @@ class TestCreateProfile:
         assert response.status_code == status_code
         assert response.json()["code"] == code
 
+    def test_rejects_display_names_with_reserved_terms(
+        self, client: TestClient, auth_headers: AuthHeaders
+    ) -> None:
+        response = create(client, auth_headers(uuid.uuid4()), display_name="NEMEA Oficial")
+
+        assert response.status_code == 422
+        assert response.json()["code"] == "display_name_reserved"
+
     def test_rejects_users_under_minimum_age_in_the_api(
         self, client: TestClient, auth_headers: AuthHeaders
     ) -> None:
@@ -224,6 +232,17 @@ class TestUpdateMe:
         profile = db_session.get(Profile, user_id)
         assert profile is not None
         assert profile.marketing_opt_in_updated_at == datetime(2026, 11, 20, tzinfo=UTC)
+
+    def test_display_name_cannot_take_a_reserved_term(
+        self, client: TestClient, auth_headers: AuthHeaders, user_id: uuid.UUID
+    ) -> None:
+        headers = auth_headers(user_id)
+        create(client, headers)
+
+        response = client.patch("/me", json={"display_name": "Soporte"}, headers=headers)
+
+        assert response.status_code == 422
+        assert response.json()["code"] == "display_name_reserved"
 
     def test_user_cannot_modify_another_user(
         self, client: TestClient, auth_headers: AuthHeaders

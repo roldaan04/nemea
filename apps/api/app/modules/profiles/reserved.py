@@ -5,6 +5,7 @@ Depende de la marca: si cambia el nombre de la app (decisiones-pendientes #14), 
 """
 
 import re
+import unicodedata
 
 # Términos que no pueden usarse como "segmento" del username: ni solos, ni al principio o al
 # final separados por `_`, `.` o dígitos. Así se bloquea `admin`, `admin_juan`, `juan.admin`,
@@ -48,3 +49,18 @@ _RESERVED_SEGMENT = re.compile(
 def is_reserved(username: str) -> bool:
     """`True` si el username (ya normalizado a minúsculas) está reservado."""
     return username in RESERVED_EXACT or _RESERVED_SEGMENT.search(username) is not None
+
+
+_WORD = re.compile(r"[a-z]+")
+
+
+def has_reserved_word(text: str) -> bool:
+    """`True` si un texto libre (nombre visible) usa un término reservado como palabra completa.
+
+    Decisión (2026-11-08): sin distinguir mayúsculas, tildes ni formas de ancho completo; los
+    dígitos y signos separan palabras («NEMEA Oficial», «Juan (admin)», «nemea2» se bloquean;
+    «Administrativo Pepe» y «Nemeafan», no). Es más estricto que el username porque un nombre
+    visible admite espacios y cualquier posición.
+    """
+    folded = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    return any(word in RESERVED_TERMS for word in _WORD.findall(folded))

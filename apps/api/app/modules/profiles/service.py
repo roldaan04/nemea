@@ -22,6 +22,7 @@ from app.modules.profiles.errors import (
     AgeRequirementNotMetError,
     BirthDateInvalidError,
     DisplayNameInvalidError,
+    DisplayNameReservedError,
     ProfileAlreadyExistsError,
     ProfileNotFoundError,
     TermsNotAcceptedError,
@@ -32,6 +33,7 @@ from app.modules.profiles.errors import (
     UsernameTakenError,
 )
 from app.modules.profiles.models import AccountDeletion, Profile
+from app.modules.profiles.reserved import has_reserved_word
 from app.modules.profiles.schemas import (
     MeResponse,
     ProfileCreate,
@@ -239,6 +241,8 @@ def _validated_display_name(raw: str) -> str:
     name = policy.normalize_display_name(raw)
     if name is None:
         raise DisplayNameInvalidError
+    if has_reserved_word(name):
+        raise DisplayNameReservedError
     return name
 
 
