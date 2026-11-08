@@ -250,19 +250,30 @@ class TokenVerifier:
 _bearer_scheme = HTTPBearer(auto_error=False, description="Access token de Supabase Auth")
 
 
-def get_current_user(
+def _verify_bearer_token(
     request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)],
 ) -> AuthenticatedUser:
-    """Dependencia FastAPI: usuario autenticado o 401. Liga su id a los logs de la petición."""
+    """Verifica el token. Síncrona: corre en el threadpool porque puede descargar el JWKS."""
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise InvalidTokenError("missing_credentials")
     verifier: TokenVerifier = request.app.state.token_verifier
     try:
-        user = verifier.verify(credentials.credentials)
+        return verifier.verify(credentials.credentials)
     except InvalidTokenError as exc:
         logger.info("token_rejected", reason=exc.reason)
         raise
+
+
+async def get_current_user(
+    user: Annotated[AuthenticatedUser, Depends(_verify_bearer_token)],
+) -> AuthenticatedUser:
+    """Dependencia FastAPI: usuario autenticado o 401. Liga su id a los logs de la petición.
+
+    Es `async` a propósito: se ejecuta en la tarea de la petición, así que el `user_id` llega al
+    endpoint, a los servicios y al log de acceso. Ligado desde una dependencia síncrona se perdía
+    en la copia del contexto del threadpool (auditoría M3). El middleware lo desliga al terminar.
+    """
     structlog.contextvars.bind_contextvars(user_id=str(user.id))
     return user
 

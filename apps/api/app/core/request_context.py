@@ -74,5 +74,5 @@ class RequestContextMiddleware:
                 status_code=status_code,
                 duration_ms=round((time.perf_counter() - started) * 1000, 1),
             )
-            structlog.contextvars.unbind_contextvars("request_id")
+            structlog.contextvars.unbind_contextvars("request_id", "user_id")
             request_id_var.reset(token)
