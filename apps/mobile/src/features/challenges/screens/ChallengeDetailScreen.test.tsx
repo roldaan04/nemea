@@ -150,4 +150,17 @@ describe('ChallengeDetailScreen', () => {
       expect(mockRouter.replace).toHaveBeenCalledWith('/challenges');
     });
   });
+
+  it('un refresco fallido con el reto ya cargado no sustituye la ficha', async () => {
+    // Regresión (auditoría I4): TanStack marca `isError` aunque conserve los datos.
+    const detail = challengeDetail();
+    await renderDetail({
+      isError: true,
+      error: toApiError(503, { code: 'auth_unavailable', message: 'x', details: null }),
+      data: detail,
+    });
+
+    expect(screen.queryByTestId('error-state')).toBeNull();
+    expect(screen.getAllByText(detail.title).length).toBeGreaterThan(0);
+  });
 });

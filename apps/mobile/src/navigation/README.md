@@ -3,7 +3,9 @@
 Pegamento a nivel de app (puede usar varias features; las features no lo importan).
 
 - `appGate.ts`: estado de navegación (`loading` · `signedOut` · `needsProfile` · `ready` ·
-  `error`) a partir de la sesión y de `GET /me`. Función pura `resolveGate` con tests.
+  `error`) a partir de la sesión y de `GET /me`. Función pura `resolveGate` y hook `useAppGate`
+  con tests. `error` solo si el perfil nunca llegó a cargarse: un refresco fallido con perfil
+  mantiene `ready`. La pantalla de error permite reintentar y cerrar sesión.
 - `AppRoot.tsx`: proveedores (TanStack Query, sincronización de Auth) y `Stack.Protected` por
   estado, con `redirectTo` a la entrada válida (`/welcome`, `/create-profile` o `/`).
 - `LoadingSplash.tsx`, `ConfigErrorScreen.tsx`: splash mientras se restaura la sesión y

@@ -1,4 +1,10 @@
-import { apiRequest, configureApiAuth, createApiClient, type ApiAuth } from './client';
+import {
+  API_TIMEOUT_MS,
+  apiRequest,
+  configureApiAuth,
+  createApiClient,
+  type ApiAuth,
+} from './client';
 import { ApiError, NETWORK_ERROR_CODE } from './errors';
 import { shouldRetry } from './queryClient';
 
@@ -95,6 +101,35 @@ describe('createApiClient', () => {
     const request = fetchMock.mock.calls[0]?.[0] as Request;
     expect(request.url).toBe('http://api.test/health');
     expect(request.headers.get('Authorization')).toBe('Bearer abc.def.ghi');
+  });
+});
+
+describe('timeout del cliente HTTP', () => {
+  const realFetch = global.fetch;
+  afterEach(() => {
+    global.fetch = realFetch;
+  });
+
+  it('una petición que no responde se corta y se trata como fallo de red', async () => {
+    // Regresión (auditoría I4): sin timeout, el splash podía quedarse colgado indefinidamente.
+    configureApiAuth(authStub());
+    global.fetch = jest.fn(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        }),
+    ) as unknown as typeof fetch;
+    const client = createApiClient('http://api.test', { timeoutMs: 20 });
+
+    await expect(apiRequest(() => client.GET('/health'))).rejects.toMatchObject({
+      code: NETWORK_ERROR_CODE,
+      status: 0,
+    });
+  });
+
+  it('el valor por defecto es razonable para una red móvil', () => {
+    expect(API_TIMEOUT_MS).toBeGreaterThanOrEqual(10_000);
+    expect(API_TIMEOUT_MS).toBeLessThanOrEqual(30_000);
   });
 });
 

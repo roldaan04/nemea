@@ -11,6 +11,8 @@ import { isApiError } from '@/shared/api/errors';
  * - `needsProfile`: sesión válida pero sin perfil en la API → «Crea tu perfil».
  * - `ready`: la app (tabs).
  * - `error`: no se pudo comprobar el perfil (red, servidor) → pantalla de error con reintento.
+ *   Solo si aún no había perfil cargado: un refresco fallido con perfil no saca de la app
+ *   (auditoría I4).
  */
 export type AppGate = 'loading' | 'signedOut' | 'needsProfile' | 'ready' | 'error';
 
@@ -19,14 +21,23 @@ export type GateInput = {
   recovering: boolean;
   meStatus: 'pending' | 'error' | 'success';
   meError: unknown;
+  /** Ya se cargó el perfil alguna vez (TanStack conserva los datos tras un refresco fallido). */
+  hasProfile: boolean;
 };
 
-export function resolveGate({ authStatus, recovering, meStatus, meError }: GateInput): AppGate {
+export function resolveGate({
+  authStatus,
+  recovering,
+  meStatus,
+  meError,
+  hasProfile,
+}: GateInput): AppGate {
   if (authStatus === 'loading') return 'loading';
   if (authStatus === 'signedOut' || recovering) return 'signedOut';
   if (meStatus === 'pending') return 'loading';
   if (meStatus === 'error') {
-    return isApiError(meError, PROFILE_NOT_FOUND) ? 'needsProfile' : 'error';
+    if (isApiError(meError, PROFILE_NOT_FOUND)) return 'needsProfile';
+    return hasProfile ? 'ready' : 'error';
   }
   return 'ready';
 }
@@ -35,6 +46,12 @@ export function useAppGate(): { gate: AppGate; retry: () => void } {
   const authStatus = useSessionStore((state) => state.status);
   const recovering = useSessionStore((state) => state.recovering);
   const me = useMe({ enabled: authStatus === 'signedIn' && !recovering });
-  const gate = resolveGate({ authStatus, recovering, meStatus: me.status, meError: me.error });
+  const gate = resolveGate({
+    authStatus,
+    recovering,
+    meStatus: me.status,
+    meError: me.error,
+    hasProfile: me.data !== undefined,
+  });
   return { gate, retry: () => void me.refetch() };
 }

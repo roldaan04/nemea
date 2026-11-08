@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { signOut } from '@/features/auth/authService';
 import { startAuthSync } from '@/features/auth/authSync';
 import { connectQueryManagers, createQueryClient } from '@/shared/api/queryClient';
 import { ErrorState, OfflineBanner, Screen } from '@/shared/components';
@@ -53,6 +54,11 @@ export function RootNavigator() {
         <ErrorState
           message="No hemos podido cargar tu perfil. Comprueba tu conexión y vuelve a intentarlo."
           onRetry={retry}
+          // Sin perfil no hay forma de llegar a «Perfil»: aquí también se puede salir (auditoría I4).
+          secondaryAction={{
+            label: 'Cerrar sesión',
+            onPress: () => void signOut().catch(() => undefined),
+          }}
         />
       </Screen>
     );

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { isApiError } from '@/shared/api/errors';
+import { failedWithoutData } from '@/shared/api/queryState';
 import { EmptyState, ErrorState, Skeleton } from '@/shared/components';
 import { colors, screenPadding, sizes, space, typography } from '@/shared/theme';
 
@@ -19,7 +20,7 @@ export function ChallengeDetailScreen() {
 
   if (challenge.isPending) return <DetailSkeleton />;
 
-  if (challenge.isError) {
+  if (failedWithoutData(challenge) || !challenge.data) {
     return (
       <SafeAreaView edges={['top']} style={styles.state}>
         {isApiError(challenge.error, CHALLENGE_NOT_FOUND) ? (

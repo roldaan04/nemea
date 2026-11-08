@@ -22,6 +22,12 @@ export type ApiAuth = {
   onSessionExpired: () => Promise<void>;
 };
 
+/**
+ * Tiempo máximo de una petición a la API. Sin él, una red que no responde dejaba la app colgada
+ * (por ejemplo, en el splash) hasta el timeout TCP del sistema (auditoría I4).
+ */
+export const API_TIMEOUT_MS = 15_000;
+
 let auth: ApiAuth | null = null;
 let client: ApiClient | null = null;
 
@@ -29,8 +35,25 @@ export function configureApiAuth(apiAuth: ApiAuth): void {
   auth = apiAuth;
 }
 
-export function createApiClient(baseUrl: string): ApiClient {
-  const instance = createClient<paths>({ baseUrl });
+/** `fetch` que aborta la petición si no responde en `timeoutMs` (se trata como fallo de red). */
+function fetchWithTimeout(timeoutMs: number) {
+  return async (request: Request): Promise<Response> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      // `globalThis.fetch` en cada llamada: los tests lo sustituyen.
+      return await globalThis.fetch(request, { signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+}
+
+export function createApiClient(
+  baseUrl: string,
+  { timeoutMs = API_TIMEOUT_MS }: { timeoutMs?: number } = {},
+): ApiClient {
+  const instance = createClient<paths>({ baseUrl, fetch: fetchWithTimeout(timeoutMs) });
   instance.use({
     async onRequest({ request }) {
       const token = await auth?.getAccessToken();

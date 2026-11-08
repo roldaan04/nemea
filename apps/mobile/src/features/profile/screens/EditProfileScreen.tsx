@@ -5,6 +5,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { FormTextField } from '@/features/auth/components/FormTextField';
 import { USERNAME_CHANGE_COOLDOWN_DAYS } from '@/features/auth/policy';
 import { isApiError } from '@/shared/api/errors';
+import { failedWithoutData } from '@/shared/api/queryState';
 import { APP_NAME } from '@/shared/brand';
 import { AppText, Button, Checkbox, ErrorState, Screen } from '@/shared/components';
 import { formatDayMonth } from '@/shared/util/date';
@@ -16,10 +17,10 @@ import { DISPLAY_NAME_MAX_LENGTH, editProfileSchema, type EditProfileValues } fr
 /** Edición del perfil propio. Solo se envían los campos cambiados (PATCH parcial). */
 export function EditProfileScreen() {
   const me = useMe();
-  if (me.isError) {
+  if (failedWithoutData(me)) {
     return (
       <Screen title="Editar perfil">
-        <ErrorState message={me.error.message} onRetry={() => void me.refetch()} />
+        <ErrorState message={me.error?.message} onRetry={() => void me.refetch()} />
       </Screen>
     );
   }

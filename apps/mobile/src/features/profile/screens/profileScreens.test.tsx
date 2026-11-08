@@ -154,6 +154,35 @@ describe('ProfileScreen', () => {
   });
 });
 
+describe('perfil ya cargado y refresco fallido', () => {
+  // Regresión (auditoría I4): TanStack marca `isError` aunque conserve los datos.
+  beforeEach(() => {
+    api.useMe.mockReturnValue({
+      data: ME,
+      isPending: false,
+      isError: true,
+      error: new ApiError(0, { code: 'network_error', message: 'No hay conexión.' }),
+      refetch: jest.fn(),
+    } as never);
+    api.useUpdateProfile.mockReturnValue(mutation() as never);
+    api.useDeleteAccount.mockReturnValue(mutation() as never);
+  });
+
+  it('Perfil sigue mostrando los datos', async () => {
+    await render(<ProfileScreen />);
+
+    expect(screen.getByText('Ana García')).toBeOnTheScreen();
+    expect(screen.queryByTestId('error-state')).toBeNull();
+  });
+
+  it('Editar perfil sigue mostrando el formulario', async () => {
+    await render(<EditProfileScreen />);
+
+    expect(screen.getByDisplayValue('Ana García')).toBeOnTheScreen();
+    expect(screen.queryByTestId('error-state')).toBeNull();
+  });
+});
+
 describe('EditProfileScreen', () => {
   it('solo envía los campos que han cambiado', async () => {
     const update = mutation();

@@ -10,6 +10,8 @@ export type ErrorStateProps = {
   title?: string;
   message?: string;
   onRetry: () => void;
+  /** Salida alternativa al reintento (p. ej. «Cerrar sesión» si el error impide entrar). */
+  secondaryAction?: { label: string; onPress: () => void };
 };
 
 /**
@@ -20,6 +22,7 @@ export function ErrorState({
   title = 'Algo ha fallado',
   message = 'No hemos podido cargar esto. Comprueba tu conexión y vuelve a intentarlo.',
   onRetry,
+  secondaryAction,
 }: ErrorStateProps) {
   return (
     <View
@@ -36,6 +39,9 @@ export function ErrorState({
         {message}
       </AppText>
       <Button label="Reintentar" variant="secondary" onPress={onRetry} />
+      {secondaryAction ? (
+        <Button label={secondaryAction.label} variant="ghost" onPress={secondaryAction.onPress} />
+      ) : null}
     </View>
   );
 }

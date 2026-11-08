@@ -3,6 +3,7 @@ import { FileText, LogOut, Pencil, ShieldCheck } from 'lucide-react-native';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { signOut } from '@/features/auth/authService';
+import { failedWithoutData } from '@/shared/api/queryState';
 import { AppText, Avatar, Button, ErrorState, Screen, Skeleton } from '@/shared/components';
 import { sizes, space, typography } from '@/shared/theme';
 
@@ -55,10 +56,10 @@ export function ProfileScreen() {
     );
   }
 
-  if (me.isError) {
+  if (failedWithoutData(me) || !me.data) {
     return (
       <Screen title="Perfil">
-        <ErrorState message={me.error.message} onRetry={() => void me.refetch()} />
+        <ErrorState message={me.error?.message} onRetry={() => void me.refetch()} />
       </Screen>
     );
   }

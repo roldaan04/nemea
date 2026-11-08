@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 
 import { useChallengeHighlights } from '@/features/challenges/api';
 import { useMe } from '@/features/profile/api';
+import { failedWithoutData } from '@/shared/api/queryState';
 
 import { HomeView } from './HomeView';
 import type { HomeState } from './types';
@@ -18,7 +19,7 @@ export function HomeScreen() {
 
   let state: HomeState;
   if (highlights.isPending) state = { status: 'loading' };
-  else if (highlights.isError) state = { status: 'error' };
+  else if (failedWithoutData(highlights) || !highlights.data) state = { status: 'error' };
   else {
     state = {
       status: 'success',
