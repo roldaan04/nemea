@@ -1,5 +1,7 @@
 """Endpoints del catálogo: autenticación, orden, filtros, paginación, destacados y detalle."""
 
+import base64
+import json
 import uuid
 from typing import Any
 
@@ -159,6 +161,18 @@ class TestList:
 
     def test_malformed_cursor_is_invalid(self, client: TestClient, headers: dict[str, str]) -> None:
         response = client.get("/challenges", headers=headers, params={"cursor": "basura"})
+
+        assert response.status_code == 422
+        assert response.json()["code"] == "invalid_cursor"
+
+    def test_overflowing_cursor_is_invalid_not_a_server_error(
+        self, client: TestClient, headers: dict[str, str]
+    ) -> None:
+        """Regresión (auditoría I3): un `sort_order` fuera de int32 daba 500."""
+        payload = {"v": 1, "s": 2**31, "i": str(uuid.uuid4()), "l": None}
+        cursor = base64.urlsafe_b64encode(json.dumps(payload).encode()).rstrip(b"=").decode()
+
+        response = client.get("/challenges", headers=headers, params={"cursor": cursor})
 
         assert response.status_code == 422
         assert response.json()["code"] == "invalid_cursor"

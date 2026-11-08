@@ -65,3 +65,19 @@ def test_integers_are_not_accepted_as_filter_booleans(fake_bool: int) -> None:
 
     with pytest.raises(InvalidCursorError):
         decode_cursor(token, league_eligible=bool(fake_bool))
+
+
+@pytest.mark.parametrize("sort_order", [2**31, -(2**31) - 1, 10**30])
+def test_sort_order_outside_the_column_range_is_rejected(sort_order: int) -> None:
+    """Regresión (auditoría I3): llegaba a PostgreSQL y respondía 500 (integer out of range)."""
+    token = _raw({"v": 1, "s": sort_order, "i": VALID_ID, "l": None})
+
+    with pytest.raises(InvalidCursorError):
+        decode_cursor(token, league_eligible=None)
+
+
+@pytest.mark.parametrize("sort_order", [2**31 - 1, -(2**31)])
+def test_sort_order_at_the_column_limits_is_accepted(sort_order: int) -> None:
+    token = _raw({"v": 1, "s": sort_order, "i": VALID_ID, "l": None})
+
+    assert decode_cursor(token, league_eligible=None).sort_order == sort_order

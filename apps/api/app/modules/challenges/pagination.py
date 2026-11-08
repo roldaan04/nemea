@@ -16,6 +16,10 @@ from app.modules.challenges.errors import InvalidCursorError
 
 _VERSION = 1
 _MAX_LENGTH = 200
+# Rango de `challenges.sort_order` (INTEGER de PostgreSQL). Fuera de él, la consulta fallaría en
+# la BD con un 500 en lugar de un 422 (auditoría I3).
+_SORT_ORDER_MIN = -(2**31)
+_SORT_ORDER_MAX = 2**31 - 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,6 +65,8 @@ def _parse(payload: object, *, league_eligible: bool | None) -> CatalogCursor:
     sort_order, raw_id, cursor_filter = payload.get("s"), payload.get("i"), payload.get("l")
     # `type(...) is int` excluye bool (subclase de int en Python).
     if type(sort_order) is not int or not isinstance(raw_id, str):
+        raise InvalidCursorError
+    if not _SORT_ORDER_MIN <= sort_order <= _SORT_ORDER_MAX:
         raise InvalidCursorError
     if cursor_filter not in (True, False, None) or cursor_filter is not league_eligible:
         raise InvalidCursorError

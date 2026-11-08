@@ -43,7 +43,7 @@ La Fase 2 pasa el catálogo de datos de demostración a la API. Hay que decidir:
 - Reutilizarlo con otro filtro responde 422 `invalid_cursor`. El móvil, ante ese error, reinicia el
   listado.
 - No se firma: manipularlo solo permitiría paginar el catálogo público desde otro punto. Aun así se
-  valida estrictamente (tipos, versión, longitud).
+  valida estrictamente (tipos, rango de `sort_order`, versión y longitud).
 - Al ser opaco, se puede cambiar el formato sin romper clientes.
 
 ### 4. Destacados y recomendados decididos por el servidor
