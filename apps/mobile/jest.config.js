@@ -15,5 +15,6 @@ module.exports = {
       '<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js',
   },
   setupFiles: ['<rootDir>/jest.setup.ts'],
-  testPathIgnorePatterns: ['/node_modules/', '/.expo/'],
+  // `scripts/` son scripts de Node con su propio runner (`npm run test:scripts`, node --test).
+  testPathIgnorePatterns: ['/node_modules/', '/.expo/', '<rootDir>/scripts/'],
 };

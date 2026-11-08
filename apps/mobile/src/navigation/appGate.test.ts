@@ -59,7 +59,10 @@ describe('useAppGate', () => {
   const fetchMeMock = jest.mocked(apiRequest);
 
   function renderGate() {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // gcTime infinito: sin temporizadores de recolección que sobrevivan al test.
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    });
     const wrapper = ({ children }: { children: ReactNode }) =>
       createElement(QueryClientProvider, { client: queryClient }, children);
     return renderHook(() => useAppGate(), { wrapper });
