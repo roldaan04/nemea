@@ -69,6 +69,8 @@ node scripts/check-bundle-secrets.mjs dist-check   # ningún secreto en el bundl
 uv sync
 uv run alembic upgrade head
 uv run python -m app.scripts.seed_challenges                     # catálogo de retos (BD de la API, idempotente)
+uv run python -m app.scripts.review grant <user_id> validator     # dar rol de revisor (Fase 4)
+uv run python -m app.scripts.review pending                      # cola de intentos por validar
 uv run uvicorn app.main:create_app --factory --reload            # http://localhost:8000/docs
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
 uv run python -m app.scripts.export_openapi                     # tras cambiar un endpoint

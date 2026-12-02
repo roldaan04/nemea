@@ -36,7 +36,10 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 - CTA fijo abajo: «Comenzar reto» → si quedan huecos de Liga, abre ConfirmLeagueSheet (Liga o Libre).
 - Bloqueos visibles y explicados: sin monedas, sin huecos de Liga esta semana, reto ya usado como Liga.
 
-## 4. Ejecución (`attempts/[id]/run`)
+## 4. Ejecución (`participations/[id]/record`)
+- Implementado en la Fase 4: pantalla completa con «Intento N/M» y X (abandonar, con confirmación: «Contará como intento gastado»). Permiso de cámara explicado («No se graba audio»). Cámara con «Grabar» / «Parar», cambio de cámara y cronómetro (máximo = tiempo fijo del reto + 10 s, o 10 min). Una grabación por intento; después, «¿Cuál ha sido tu resultado?» (repeticiones o segundos con coma), «Enviar a validar» con progreso de subida y «Reintentar envío» si falla.
+- La pantalla de participación (`participations/[id]`) muestra cada intento con «Pendiente de validar», «Validado · valor» o «Rechazado: motivo», el «Mejor validado» y «Empezar intento N/M» o «Continuar intento».
+- Diseño original de referencia:
 - Interfaz mínima, fondo cámara/foto oscurecida. Cerrar (X) con confirmación. "Intento 1/2".
 - Objetivo en `h2` centrado, ProgressRing con contador, StatTiles inferiores: Tiempo · Racha actual · Mejor racha.
 - Flujo de vídeo: grabación desde cámara → revisión → subir (barra de progreso, reanudable) → "Pendiente de validación".

@@ -15,9 +15,9 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 25. Revisión del contenido del catálogo antes de producción: reglas, qué cuenta, fin del intento, validación, técnica, calentamiento y seguridad de cada reto (`apps/api/app/modules/challenges/seed_data.py`, provisionales y aceptados para desarrollo el 2026-11-06).
 
 ## Validación
-11. Fase 1: validación manual por admin (según arquitectura). El moodboard menciona "detección automática": ¿objetivo futuro? ¿Qué retos son validables solo con vídeo?
-12. Plazo máximo de validación y qué ve el usuario mientras tanto.
-13. Retención de vídeos, quién los ve (¿solo admin?, ¿amigos?), y borrado.
+11. **Provisional (2026-12-02, ADR 0005):** validación manual por personal revisor; la detección automática queda como aspiración futura. Pendiente: ¿qué retos no son validables solo con vídeo (p. ej. 100 metros, #11 original)?
+12. **Provisional (2026-12-02, ADR 0005):** sin plazo máximo de validación; el usuario ve «Pendiente de validar», «Validado» o «Rechazado: motivo». Pendiente: qué pasa con los puntos si se valida tras cerrar una temporada (Fase 5).
+13. **Provisional (2026-12-02, ADR 0005):** los vídeos se conservan mientras exista la cuenta (también los rechazados) y solo los ven los revisores con enlaces de 10 min; se borran todos al borrar la cuenta. Pendiente: plazo de retención definitivo (asesoría legal) y si se podrán compartir con amigos.
 
 ## Legal y tiendas
 14. Viabilidad de la marca NEMEA (clases 9/41/42) y dominio definitivo antes de assets públicos.

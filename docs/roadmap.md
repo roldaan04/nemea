@@ -34,32 +34,20 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
   ante un refresco fallido, timeout HTTP en el móvil, escáner de JWT en el bundle y tests
   pendientes. Lo aplazado está en decisiones-pendientes (#26–#30).
 
-## Fase 3 · Liga, participaciones e intentos (sin vídeo)
+## Fase 3 · Liga, participaciones e intentos ✅ (2026-12-02)
+- [x] Decisiones #1 (lunes 00:00 Madrid), #2 (hueco gastado al confirmar), #3 (mejor intento) y #10 (Libres sin límite, uno abierto por reto).
+- [x] Semanas de Liga calculadas, 3 huecos, irreversibilidad, intentos fijos copiados del reto, idempotencia y orden de bloqueo único (tests R1–R7 y R9). ADR 0004.
+- [x] Móvil: ConfirmParticipationSheet (con calentamiento y seguridad), Inicio «Tus retos de Liga x/3», «Mis retos», pantalla de participación y ejecución de intentos (completada con vídeo en la Fase 4).
+- [x] Prueba manual con Supabase real de las Fases 1–3 superada (2026-12-02). Corregido: fotos que no cargaban en Inicio.
+- [ ] R8 (anuncio entre intentos para Free): punto de enganche listo; llega en la Fase 8.
 
-**Antes de empezar (preparado el 2026-12-02):**
-- Decisiones de producto que la bloquean (decisiones-pendientes):
-  - #1: zona horaria y corte semanal (R4).
-  - #2: ¿se libera un hueco marcado sin intentos? (R3).
-  - #3: mejor intento o último (R9).
-  - #10: ¿Libres repetibles sin límite? (R5).
-- Se puede aplazar a la Fase 6 (economía): #7, el coste de Liga y la bonificación. La Fase 3 no
-  cobra monedas.
-- Los anuncios entre intentos (R8) llegan en la Fase 8. La Fase 3 deja el punto de enganche,
-  sin anuncio.
-- Compromisos ya decididos que se implementan aquí (ADR 0003 §7):
-  - la participación copia los parámetros competitivos del reto;
-  - el seed del catálogo se niega a cambiarlos en retos con participaciones.
-- Recomendado antes de abrir la Liga, pero no bloquea el desarrollo: la prueba manual con Supabase
-  real (Fases 1–2) y el aviso de salud de los Términos (#23).
-- La base está verificada: auditoría de las Fases 0–2 corregida y CI de la API reparado
-  (`setup-uv@v7`), con el job reproducido en Linux en verde.
-
-- [ ] Semanas de Liga, 3 huecos, irreversibilidad, intentos fijos (tests R1–R9).
-- [ ] ConfirmLeagueSheet, Inicio "Tus retos de Liga x/3", pantalla de Ejecución con registro manual del resultado (temporal).
-
-## Fase 4 · Vídeo y validación
-- [ ] Grabación con expo-camera, subida directa firmada a Storage privado, confirmación en API.
-- [ ] Estados pending/validated/rejected. Validación admin mínima (endpoint protegido por rol + pantalla simple o script).
+## Fase 4 · Vídeo y validación ✅ (2026-12-02)
+- [x] Grabación con expo-camera (sin audio, una por intento), subida directa firmada al bucket privado `attempt-videos` y confirmación verificada en la API (existencia, tamaño, tipo). ADR 0005.
+- [x] Estados pending/validated/rejected con decisión definitiva; revisión por personal (`staff_members`) vía `/admin/attempts` y `app.scripts.review`. R9 pasa a «mejor intento validado».
+- [x] Borrado de cuenta también borra los vídeos del usuario en Storage.
+- [ ] Crear el bucket privado `attempt-videos` (límite 50 MB, tipos mp4/mov) y conceder el primer revisor (manual).
+- [ ] Prueba manual con Supabase real de la Fase 4 (grabar, subir, validar y rechazar).
+- [ ] Decisiones provisionales por confirmar: #11, #12, #13 (ver ADR 0005 §6). #16 y #23 antes de abrir la Liga.
 
 ## Fase 5 · Puntuación, ranking y temporadas
 - [ ] `score_for()` con tabla versionada e interpolación (tests de límites).

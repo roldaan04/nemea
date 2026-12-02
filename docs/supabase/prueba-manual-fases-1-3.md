@@ -69,3 +69,33 @@ y apunta cualquier fallo con la hora (los logs de la API llevan `X-Request-ID`).
 ## Resultado
 Apunta aquí lo que falle o te chirríe (texto, contraste, flujo). Lo corrijo antes de cerrar el
 Bloque 3 y de empezar el 4.
+
+## 4. Fase 4 · Vídeo y validación (añadido el 2026-12-02)
+
+### Preparación (la haces tú)
+- [ ] **Storage → New bucket `attempt-videos`:** **privado** (sin acceso público), límite por archivo
+      de 50 MB y tipos permitidos `video/mp4` y `video/quicktime`.
+- [ ] **Revisor:** busca tu `user_id` (Supabase → Authentication → Users) y concédete el rol:
+      `cd apps/api && uv run python -m app.scripts.review grant <tu_user_id> validator`.
+- [ ] **Segunda cuenta de prueba:** hace los intentos, porque nadie valida sus propios intentos.
+
+### Recorrido
+- [ ] **Con la cuenta de prueba**, en un reto de Liga → «Empezar intento 1/2».
+  - [ ] Se pide **solo** el permiso de cámara, sin micrófono.
+  - [ ] Graba unos segundos y pulsa «Parar». Ya no aparece «Grabar» otra vez.
+  - [ ] Escribe el resultado → «Enviar a validar». Se ve el progreso de subida y vuelve a la
+        participación con «Pendiente de validar».
+- [ ] **En Supabase → Storage → `attempt-videos`:** existe `{user_id}/{attempt_id}.mov` (iOS) o
+      `.mp4` (Android).
+- [ ] **Cola de revisión:** `uv run python -m app.scripts.review pending` lista el intento con un
+      enlace que **abre el vídeo** en el navegador (caduca en 10 min).
+- [ ] **Validar:** `... review validate <attempt_id> --reviewer <tu_user_id>`. En la app (tirar
+      para actualizar) se ve «Validado» y el «Mejor validado».
+- [ ] **Rechazar:** un segundo intento con
+      `... review reject <attempt_id> --reviewer <tu_user_id> --reason "No se ve el aro"`. La app
+      muestra «Rechazado: No se ve el aro».
+- [ ] **Abandonar:** empezar un intento y pulsar la X → confirmar. Queda «Abandonado» y cuenta
+      como gastado.
+- [ ] **Subida interrumpida:** activar el modo avión tras grabar y pulsar «Enviar a validar». Sale
+      el error; quitar el modo avión → «Reintentar envío» funciona sin volver a grabar.
+- [ ] **Borrar la cuenta de prueba:** su carpeta desaparece del bucket.
