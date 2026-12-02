@@ -12,7 +12,7 @@ y la pantalla de cada participación. El backend decide huecos, disponibilidad y
 | `components/ConfirmParticipationSheet.tsx`                     | Liga o Libre, con la regla irreversible explicada, motivos de bloqueo, calentamiento y seguridad.                                                           |
 | `components/StartChallengeFooter.tsx`                          | Acción del detalle: «Continuar intento», «Continuar reto», «Comenzar reto» o bloqueo explicado.                                                             |
 | `components/ParticipationCard.tsx`, `MyParticipationsList.tsx` | «Mis retos», con «Continuar intento» si hay uno en curso.                                                                                                   |
-| `screens/ParticipationScreen.tsx`                              | `/participations/[id]`: estado, intentos y mejor resultado (provisional).                                                                                   |
+| `screens/ParticipationScreen.tsx`                              | `/participations/[id]`: estado, intentos con su validación, mejor validado y «Empezar/Continuar intento».                                                   |
 | `__fixtures__/participations.ts`                               | Datos de ejemplo con la forma del contrato. Solo para tests.                                                                                                |
 
 **Reglas que refleja (las aplica la API):**
@@ -30,5 +30,21 @@ nueva.
 **Compatibilidad:** `state`, `status` y `reason` son `string`; los valores nuevos se muestran con una
 etiqueta genérica.
 
-**Pendiente (Bloque 4):** la pantalla de participación pasa a ser la de ejecución (empezar,
-registrar y abandonar intentos, con cuenta atrás si el reto tiene tiempo fijo).
+**Ejecución con vídeo (Fase 4):**
+
+- `ParticipationScreen` muestra cada intento con su validación (pendiente, validado o rechazado
+  con motivo) y el **mejor resultado validado**. Ofrece «Empezar intento N/M» o «Continuar intento».
+- `RecordAttemptScreen` (`/participations/[id]/record`, pantalla completa) sigue estos pasos:
+  1. Pide el permiso de cámara, nunca el de micrófono.
+  2. Graba sin audio, una sola vez por intento, con el tiempo fijo del reto más 10 s (o 10 min
+     como máximo) y 48 MB de tope.
+  3. Pide el resultado.
+  4. Sube el vídeo directamente a Storage (`videoUpload.ts`: URL firmada por la API y `PUT`
+     nativo con progreso).
+  5. Envía el resultado a validar.
+
+  La X abandona el intento (cuenta como gastado), previa confirmación.
+
+- `recordings.ts` (Zustand, solo en memoria) guarda la grabación pendiente de enviar por intento,
+  para reintentar la subida sin repetir la grabación.
+- `policy.ts` es un espejo de las cotas técnicas de la API, solo para avisar antes.

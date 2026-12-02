@@ -11,8 +11,9 @@ import { formatWeekday } from '@/shared/util/date';
 import { isUuid } from '@/shared/util/uuid';
 
 import { useParticipation } from '../api';
+import { AttemptActions } from '../components/AttemptActions';
 import {
-  attemptStatusLabel,
+  attemptOutcomeLabel,
   attemptsUsedLabel,
   formatResult,
   participationStateLabel,
@@ -21,7 +22,10 @@ import type { Participation } from '../types';
 
 export const PARTICIPATION_NOT_FOUND = 'participation_not_found';
 
-/** Participación propia (`/participations/[id]`): estado, intentos y mejor resultado. */
+/**
+ * Participación propia (`/participations/[id]`): estado, intentos con su validación, mejor
+ * resultado validado y la acción para empezar o continuar un intento.
+ */
 export function ParticipationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -98,22 +102,26 @@ function ParticipationView({
             icon={Trophy}
             iconColor="ranking"
             value={best}
-            label="Mejor resultado"
-            accessibilityLabel={`Mejor resultado: ${best === '—' ? 'sin resultado' : best}`}
+            label="Mejor validado"
+            accessibilityLabel={`Mejor resultado validado: ${best === '—' ? 'ninguno aún' : best}`}
           />
         </View>
         {participation.attempts.map((attempt) => (
           <AppText key={attempt.id} color="textMuted">
-            {`Intento ${attempt.number} · ${attemptStatusLabel(attempt.status)}`}
-            {attempt.result_value === null
-              ? ''
-              : ` · ${formatResult(attempt.result_value, participation.metric_kind, challenge.unit_label)}`}
+            {`Intento ${attempt.number} · ${attemptOutcomeLabel(
+              attempt,
+              participation.metric_kind,
+              challenge.unit_label,
+            )}`}
           </AppText>
         ))}
         <AppText variant="caption" color="textMuted">
-          Resultado provisional: la validación por vídeo llega pronto.
+          Cada intento se graba en vídeo y lo revisa una persona. Solo cuentan los validados.
         </AppText>
       </ScrollView>
+      <View style={styles.footer}>
+        <AttemptActions participation={participation} />
+      </View>
     </SafeAreaView>
   );
 }
@@ -144,4 +152,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tiles: { flexDirection: 'row', gap: space[2] },
+  footer: { paddingHorizontal: screenPadding, paddingVertical: space[3] },
 });

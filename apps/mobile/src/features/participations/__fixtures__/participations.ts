@@ -10,6 +10,12 @@ export function attempt(overrides: Partial<Attempt> = {}): Attempt {
     started_at: '2026-12-02T11:00:00Z',
     submitted_at: '2026-12-02T11:03:00Z',
     abandoned_at: null,
+    has_video: true,
+    video_duration_ms: 30_000,
+    validation_status: 'pending',
+    validated_value: null,
+    rejection_reason: null,
+    reviewed_at: null,
     ...overrides,
   };
 }
@@ -49,6 +55,9 @@ export function participationInProgress(overrides: Partial<Participation> = {}):
     status: 'in_progress',
     result_value: null,
     submitted_at: null,
+    has_video: false,
+    video_duration_ms: null,
+    validation_status: null,
   });
   return participation({
     attempts: [current],

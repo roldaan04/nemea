@@ -15,6 +15,8 @@ import type {
   ParticipationMode,
   ParticipationPage,
   ParticipationStateFilter,
+  VideoContentType,
+  VideoUploadTicket,
 } from './types';
 
 /*
@@ -122,6 +124,68 @@ export function useCreateParticipation() {
         api().POST('/participations', {
           params: { header: { 'Idempotency-Key': idempotencyKey } },
           body: { challenge_id: challengeId, mode },
+        }),
+      ),
+    onSuccess: (participation) => applyParticipation(queryClient, participation),
+  });
+}
+
+/** Empezar el siguiente intento. La clave es la de la intención (un toque en «Empezar»). */
+export function useStartAttempt() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ participationId, idempotencyKey }: StartAttemptInput) =>
+      apiRequest<Participation>(() =>
+        api().POST('/participations/{participation_id}/attempts', {
+          params: {
+            path: { participation_id: participationId },
+            header: { 'Idempotency-Key': idempotencyKey },
+          },
+        }),
+      ),
+    onSuccess: (participation) => applyParticipation(queryClient, participation),
+  });
+}
+
+export type StartAttemptInput = { participationId: string; idempotencyKey: string };
+
+export const requestVideoUpload = (attemptId: string, contentType: VideoContentType) =>
+  apiRequest<VideoUploadTicket>(() =>
+    api().POST('/attempts/{attempt_id}/video-upload', {
+      params: { path: { attempt_id: attemptId } },
+      body: { content_type: contentType },
+    }),
+  );
+
+export type SubmitResultInput = {
+  attemptId: string;
+  value: number;
+  video: { content_type: VideoContentType; duration_ms: number };
+};
+
+/** Registrar el resultado declarado con el vídeo ya subido: queda pendiente de validar. */
+export function useSubmitResult() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ attemptId, value, video }: SubmitResultInput) =>
+      apiRequest<Participation>(() =>
+        api().POST('/attempts/{attempt_id}/result', {
+          params: { path: { attempt_id: attemptId } },
+          body: { value, video },
+        }),
+      ),
+    onSuccess: (participation) => applyParticipation(queryClient, participation),
+  });
+}
+
+/** Abandonar el intento en curso: cuenta como gastado (antitrampas). */
+export function useAbandonAttempt() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (attemptId: string) =>
+      apiRequest<Participation>(() =>
+        api().POST('/attempts/{attempt_id}/abandon', {
+          params: { path: { attempt_id: attemptId } },
         }),
       ),
     onSuccess: (participation) => applyParticipation(queryClient, participation),

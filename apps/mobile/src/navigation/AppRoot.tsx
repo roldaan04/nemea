@@ -78,7 +78,12 @@ export function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         {/* Detalle de reto: pantalla de pila sobre las tabs (foto a sangre y CTA fijo, sin tab bar). */}
         <Stack.Screen name="challenges/[id]" />
-        <Stack.Screen name="participations/[id]" />
+        <Stack.Screen name="participations/[id]/index" />
+        {/* Grabación del intento: pantalla completa, sin gesto atrás (la X pide confirmación). */}
+        <Stack.Screen
+          name="participations/[id]/record"
+          options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+        />
       </Stack.Protected>
       <Stack.Screen name="legal/terms" options={{ presentation: 'modal' }} />
       <Stack.Screen name="legal/privacy" options={{ presentation: 'modal' }} />

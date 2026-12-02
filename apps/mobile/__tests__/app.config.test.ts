@@ -52,3 +52,15 @@ describe('app.config', () => {
     }
   });
 });
+
+describe('permisos de cámara (Fase 4)', () => {
+  it('pide cámara con un texto claro y nunca el micrófono', () => {
+    const entry = config.plugins?.find(
+      (plugin) => Array.isArray(plugin) && plugin[0] === 'expo-camera',
+    ) as [string, Record<string, unknown>] | undefined;
+
+    expect(entry?.[1].cameraPermission).toMatch(/grabar tus intentos/);
+    expect(entry?.[1].microphonePermission).toBe(false);
+    expect(entry?.[1].recordAudioAndroid).toBe(false);
+  });
+});

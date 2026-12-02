@@ -21,7 +21,7 @@ import EditProfileScreen from '../app/(tabs)/profile/edit';
 import ProfileScreen from '../app/(tabs)/profile/index';
 import RankingScreen from '../app/(tabs)/ranking';
 import ChallengeDetailScreen from '../app/challenges/[id]';
-import ParticipationScreen from '../app/participations/[id]';
+import ParticipationScreen from '../app/participations/[id]/index';
 import AuthCallbackScreen from '../app/auth/callback';
 import PrivacyScreen from '../app/legal/privacy';
 import TermsScreen from '../app/legal/terms';
@@ -104,7 +104,7 @@ const routes = {
   '(tabs)/profile/index': ProfileScreen,
   '(tabs)/profile/edit': EditProfileScreen,
   'challenges/[id]': ChallengeDetailScreen,
-  'participations/[id]': ParticipationScreen,
+  'participations/[id]/index': ParticipationScreen,
   'legal/terms': TermsScreen,
   'legal/privacy': PrivacyScreen,
   'auth/callback': AuthCallbackScreen,

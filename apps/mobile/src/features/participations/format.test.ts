@@ -1,7 +1,8 @@
 import { NBSP } from '@/shared/util/format';
 
-import { participation } from './__fixtures__/participations';
+import { attempt, participation } from './__fixtures__/participations';
 import {
+  attemptOutcomeLabel,
   attemptStatusLabel,
   attemptsUsedLabel,
   formatResult,
@@ -43,5 +44,23 @@ describe('etiquetas de estado', () => {
 
   it('intentos usados sobre el total', () => {
     expect(attemptsUsedLabel(participation({ attempts_used: 1, max_attempts: 2 }))).toBe('1/2');
+  });
+});
+
+describe('attemptOutcomeLabel', () => {
+  it.each([
+    [attempt({ validation_status: 'pending' }), `Pendiente de validar · 30${NBSP}triples`],
+    [
+      attempt({ validation_status: 'validated', validated_value: 28, reviewed_at: 'x' }),
+      `Validado · 28${NBSP}triples`,
+    ],
+    [
+      attempt({ validation_status: 'rejected', rejection_reason: 'No se ven tus pies.' }),
+      'Rechazado: No se ven tus pies.',
+    ],
+    [attempt({ status: 'abandoned', result_value: null, validation_status: null }), 'Abandonado'],
+    [attempt({ status: 'in_progress', result_value: null, validation_status: null }), 'En curso'],
+  ])('%#', (value, label) => {
+    expect(attemptOutcomeLabel(value, 'count', 'triples')).toBe(label);
   });
 });

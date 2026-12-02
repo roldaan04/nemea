@@ -4,6 +4,66 @@
  */
 
 export interface paths {
+  '/admin/attempts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Cola de intentos por validar
+     * @description Intentos pendientes, los más antiguos primero, con un enlace firmado de 10 min para ver el vídeo. Solo personal revisor.
+     */
+    get: operations['list_pending_attempts'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/attempts/{attempt_id}/reject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Rechazar un intento
+     * @description Rechaza el intento con un motivo que verá el usuario. Definitivo.
+     */
+    post: operations['reject_attempt'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/attempts/{attempt_id}/validate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Validar un intento
+     * @description Acepta el resultado declarado o uno corregido (`value`) y recalcula el mejor resultado de la participación. Definitivo; repetir la misma decisión es idempotente.
+     */
+    post: operations['validate_attempt'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/attempts/{attempt_id}/abandon': {
     parameters: {
       query?: never;
@@ -34,10 +94,30 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Registrar el resultado de un intento
-     * @description Registro manual y provisional (la validación por vídeo llega en la Fase 4): repeticiones o milisegundos. Repetir el mismo valor es idempotente; otro valor, 409. Si la semana de Liga terminó, el intento queda abandonado y no admite resultado.
+     * Registrar el resultado de un intento con su vídeo
+     * @description Resultado declarado (repeticiones o milisegundos) y vídeo ya subido. La API comprueba el vídeo en Storage y el intento queda pendiente de validar; cuenta el valor que acepte el revisor. Repetir el mismo valor es idempotente; otro valor, 409. Si la semana de Liga terminó, el intento queda abandonado y no admite resultado.
      */
     post: operations['submit_attempt_result'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/attempts/{attempt_id}/video-upload': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * URL para subir el vídeo del intento
+     * @description Firma una subida directa (PUT del archivo en bruto) al bucket privado de vídeos, para el intento en curso. Se puede pedir de nuevo para reintentar la subida.
+     */
+    post: operations['request_attempt_video_upload'];
     delete?: never;
     options?: never;
     head?: never;
@@ -200,7 +280,7 @@ export interface paths {
     post?: never;
     /**
      * Eliminar mi cuenta
-     * @description Borra el perfil y el usuario de Supabase Auth. Irreversible e idempotente.
+     * @description Borra el perfil, sus participaciones, intentos y vídeos, y el usuario de Supabase Auth. Irreversible e idempotente.
      */
     delete: operations['delete_me'];
     options?: never;
@@ -321,6 +401,8 @@ export interface components {
     AttemptResponse: {
       /** Abandoned At */
       abandoned_at: string | null;
+      /** Has Video */
+      has_video: boolean;
       /**
        * Id
        * Format: uuid
@@ -328,11 +410,15 @@ export interface components {
       id: string;
       /** Number */
       number: number;
+      /** Rejection Reason */
+      rejection_reason: string | null;
       /**
        * Result Value
        * @description Repeticiones o milisegundos. Provisional hasta la validación (Fase 4).
        */
       result_value: number | null;
+      /** Reviewed At */
+      reviewed_at: string | null;
       /**
        * Started At
        * Format: date-time
@@ -349,14 +435,28 @@ export interface components {
        * @description Hora del servidor al registrar el resultado
        */
       submitted_at: string | null;
+      /**
+       * Validated Value
+       * @description Resultado aceptado por el revisor (R9)
+       */
+      validated_value: number | null;
+      /**
+       * Validation Status
+       * @description `pending`, `validated` o `rejected` (solo intentos registrados). Puede crecer.
+       */
+      validation_status: string | null;
+      /** Video Duration Ms */
+      video_duration_ms: number | null;
     };
     /** AttemptResultCreate */
     AttemptResultCreate: {
       /**
        * Value
-       * @description Repeticiones (`count`) o milisegundos (`time`). Registro manual provisional.
+       * @description Resultado declarado: repeticiones (`count`) o milisegundos (`time`). Cuenta el valor que acepte el revisor.
        */
       value: number;
+      /** @description Vídeo ya subido con la URL firmada (Fase 4) */
+      video: components['schemas']['VideoConfirmation'];
     };
     /**
      * ChallengeAvailability
@@ -736,7 +836,7 @@ export interface components {
       attempts_used: number;
       /**
        * Best Result
-       * @description Mejor resultado registrado (R9): repeticiones o milisegundos. Provisional hasta la validación por vídeo (Fase 4).
+       * @description Mejor resultado VALIDADO (R9): repeticiones o milisegundos. Nulo hasta que se valide algún intento.
        */
       best_result: number | null;
       /**
@@ -790,6 +890,54 @@ export interface components {
        */
       state: string;
     };
+    /** PendingAttempt */
+    PendingAttempt: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /** Challenge Title */
+      challenge_title: string;
+      /**
+       * Declared Value
+       * @description Resultado que declara el usuario
+       */
+      declared_value: number;
+      /** Metric Kind */
+      metric_kind: string;
+      /** Mode */
+      mode: string;
+      /** Number */
+      number: number;
+      /**
+       * Participation Id
+       * Format: uuid
+       */
+      participation_id: string;
+      /**
+       * Submitted At
+       * Format: date-time
+       */
+      submitted_at: string;
+      /** Unit Label */
+      unit_label: string | null;
+      /**
+       * Username
+       * @description Del autor; nada más de su perfil
+       */
+      username: string;
+      /**
+       * Video Duration Ms
+       * @description Duración declarada por la app
+       */
+      video_duration_ms: number | null;
+      /**
+       * Video Url
+       * @description Descarga firmada de corta duración (10 min)
+       */
+      video_url: string | null;
+    };
     /** ProfileCreate */
     ProfileCreate: {
       /**
@@ -820,6 +968,37 @@ export interface components {
       /** Username */
       username?: string | null;
     };
+    /** RejectAttempt */
+    RejectAttempt: {
+      /**
+       * Reason
+       * @description Motivo que verá el usuario (claro y respetuoso)
+       */
+      reason: string;
+    };
+    /** ReviewQueue */
+    ReviewQueue: {
+      /** Items */
+      items: components['schemas']['PendingAttempt'][];
+    };
+    /** ReviewResult */
+    ReviewResult: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /** Participation Best Result */
+      participation_best_result: number | null;
+      /** Rejection Reason */
+      rejection_reason: string | null;
+      /** Reviewed At */
+      reviewed_at: string | null;
+      /** Validated Value */
+      validated_value: number | null;
+      /** Validation Status */
+      validation_status: string;
+    };
     /** UsernameAvailability */
     UsernameAvailability: {
       /** Available */
@@ -837,6 +1016,14 @@ export interface components {
      * @enum {string}
      */
     UsernameProblem: 'invalid' | 'reserved';
+    /** ValidateAttempt */
+    ValidateAttempt: {
+      /**
+       * Value
+       * @description Resultado correcto si difiere del declarado (por defecto, el declarado)
+       */
+      value?: number | null;
+    };
     /** ValidationError */
     ValidationError: {
       /** Context */
@@ -850,6 +1037,49 @@ export interface components {
       /** Error Type */
       type: string;
     };
+    /** VideoConfirmation */
+    VideoConfirmation: {
+      /**
+       * Content Type
+       * @enum {string}
+       */
+      content_type: 'video/mp4' | 'video/quicktime';
+      /**
+       * Duration Ms
+       * @description Duración medida por la app; la confirma el revisor
+       */
+      duration_ms: number;
+    };
+    /** VideoUploadCreate */
+    VideoUploadCreate: {
+      /**
+       * Content Type
+       * @enum {string}
+       */
+      content_type: 'video/mp4' | 'video/quicktime';
+    };
+    /**
+     * VideoUploadResponse
+     * @description Subida directa a Storage: `PUT upload_url` con el archivo en bruto y estas cabeceras.
+     */
+    VideoUploadResponse: {
+      /** Expires In Seconds */
+      expires_in_seconds: number;
+      /** Headers */
+      headers: {
+        [key: string]: string;
+      };
+      /** Max Bytes */
+      max_bytes: number;
+      /**
+       * Method
+       * @default PUT
+       * @constant
+       */
+      method: 'PUT';
+      /** Upload Url */
+      upload_url: string;
+    };
   };
   responses: never;
   parameters: never;
@@ -859,6 +1089,224 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  list_pending_attempts: {
+    parameters: {
+      query?: {
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReviewQueue'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin permiso */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  reject_attempt: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RejectAttempt'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReviewResult'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin permiso */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflicto con el estado actual */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  validate_attempt: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ValidateAttempt'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReviewResult'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin permiso */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflicto con el estado actual */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   abandon_attempt: {
     parameters: {
       query?: never;
@@ -1006,6 +1454,104 @@ export interface operations {
       };
       /** @description Error inesperado */
       500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Servicio no disponible temporalmente */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  request_attempt_video_upload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VideoUploadCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VideoUploadResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflicto con el estado actual */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Demasiadas peticiones */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Servicio no disponible temporalmente */
+      503: {
         headers: {
           [name: string]: unknown;
         };

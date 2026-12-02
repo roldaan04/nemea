@@ -45,8 +45,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-font',
     'expo-secure-store',
     [
+      // Fase 4: los intentos se graban SIN audio (no se pide micrófono; mejor para la privacidad).
+      'expo-camera',
+      {
+        cameraPermission: `${APP_NAME} usa la cámara para grabar tus intentos y poder validarlos.`,
+        microphonePermission: false,
+        recordAudioAndroid: false,
+      },
+    ],
+    [
       // Splash nativo: solo isotipo sobre `bg` (Android 12+ solo admite un icono centrado).
-      // El splash animado con wordmark y slogan llega en la Fase 1.
       'expo-splash-screen',
       {
         image: `${BRAND_ASSETS}/splash/splash-icon-1024.png`,

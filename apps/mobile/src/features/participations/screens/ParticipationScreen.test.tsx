@@ -2,18 +2,27 @@ import { render, screen, userEvent } from '@testing-library/react-native';
 
 import { toApiError } from '@/shared/api/errors';
 
-import { attempt, participation } from '../__fixtures__/participations';
+import { attempt, participation, participationInProgress } from '../__fixtures__/participations';
 import { useParticipation } from '../api';
 import { ParticipationScreen } from './ParticipationScreen';
 
 const VALID_ID = '20000000-0000-4000-8000-000000000001';
 const mockParams = { id: VALID_ID };
-const mockRouter = { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) };
+const mockRouter = {
+  back: jest.fn(),
+  replace: jest.fn(),
+  push: jest.fn(),
+  canGoBack: jest.fn(() => true),
+};
+const mockStart = { mutate: jest.fn(), isPending: false, isError: false, error: null };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
 }));
-jest.mock('../api', () => ({ useParticipation: jest.fn() }));
+jest.mock('../api', () => ({
+  useParticipation: jest.fn(),
+  useStartAttempt: () => mockStart,
+}));
 
 function given(overrides: Record<string, unknown>) {
   jest.mocked(useParticipation).mockReturnValue({
@@ -80,7 +89,7 @@ describe('ParticipationScreen', () => {
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
-  it('muestra modalidad, estado, intentos y mejor resultado provisional', async () => {
+  it('muestra modalidad, estado, intentos con su validación y el mejor validado', async () => {
     given({
       data: participation({
         best_result: 30,
@@ -95,8 +104,52 @@ describe('ParticipationScreen', () => {
     expect(screen.getByText('Liga')).toBeOnTheScreen();
     expect(screen.getByText(/^En marcha · La semana de Liga se cierra el/)).toBeOnTheScreen();
     expect(screen.getByLabelText('Intentos usados: 1 de 2')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Mejor resultado: 30 triples')).toBeOnTheScreen();
-    expect(screen.getByText('Intento 1 · Registrado · 30 triples')).toBeOnTheScreen();
-    expect(screen.getByText(/Resultado provisional/)).toBeOnTheScreen();
+    expect(screen.getByLabelText('Mejor resultado validado: 30 triples')).toBeOnTheScreen();
+    expect(screen.getByText('Intento 1 · Pendiente de validar · 30 triples')).toBeOnTheScreen();
+    expect(screen.getByText(/Solo cuentan los validados/)).toBeOnTheScreen();
+  });
+
+  describe('acciones', () => {
+    it('con un intento en curso, «Continuar intento» abre la grabación', async () => {
+      const user = userEvent.setup();
+      given({ data: participationInProgress() });
+
+      await render(<ParticipationScreen />);
+      await user.press(screen.getByRole('button', { name: 'Continuar intento' }));
+
+      expect(mockRouter.push).toHaveBeenCalledWith({
+        pathname: '/participations/[id]/record',
+        params: { id: VALID_ID },
+      });
+    });
+
+    it('«Empezar intento N/M» usa la clave de la intención y abre la grabación al empezar', async () => {
+      const user = userEvent.setup();
+      mockStart.mutate.mockImplementation((_input, options) => options.onSuccess());
+      given({ data: participation({ attempts_used: 1, attempts: [attempt()] }) });
+
+      await render(<ParticipationScreen />);
+      await user.press(screen.getByRole('button', { name: 'Empezar intento 2/2' }));
+
+      const [input] = mockStart.mutate.mock.calls[0];
+      expect(input).toMatchObject({ participationId: VALID_ID });
+      expect(input.idempotencyKey).toMatch(/^[A-Za-z0-9_-]{8,100}$/);
+      expect(mockRouter.push).toHaveBeenCalledWith({
+        pathname: '/participations/[id]/record',
+        params: { id: VALID_ID },
+      });
+      expect(
+        screen.getByText(/Un intento empezado cuenta aunque no lo termines/),
+      ).toBeOnTheScreen();
+    });
+
+    it('sin intentos o con la semana cerrada no ofrece empezar y explica por qué', async () => {
+      given({ data: participation({ state: 'expired' }) });
+
+      await render(<ParticipationScreen />);
+
+      expect(screen.queryByRole('button', { name: /Empezar intento/ })).not.toBeOnTheScreen();
+      expect(screen.getByText(/La semana de Liga terminó/)).toBeOnTheScreen();
+    });
   });
 });

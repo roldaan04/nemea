@@ -12,3 +12,5 @@ export type ChallengeAvailability = components['schemas']['ChallengeAvailability
 export type ParticipationMode = Participation['mode'];
 /** Filtro de «Mis retos». */
 export type ParticipationStateFilter = 'active' | 'finished';
+export type VideoUploadTicket = components['schemas']['VideoUploadResponse'];
+export type VideoContentType = components['schemas']['VideoUploadCreate']['content_type'];

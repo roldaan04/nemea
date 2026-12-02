@@ -1,6 +1,6 @@
 import { formatNumber, NBSP } from '@/shared/util/format';
 
-import type { Participation } from './types';
+import type { Attempt, Participation } from './types';
 
 /**
  * Resultado legible: «30 triples» (repeticiones) o «11,95 s» (tiempo en milisegundos).
@@ -41,3 +41,29 @@ export const attemptStatusLabel = (status: string): string =>
 /** «Intentos 1/2». */
 export const attemptsUsedLabel = (participation: Participation): string =>
   `${participation.attempts_used}/${participation.max_attempts}`;
+
+/**
+ * Situación de un intento para el usuario, incluida la validación (Fase 4):
+ * «Pendiente de validar · 30 triples», «Validado · 28 triples», «Rechazado: motivo».
+ */
+export function attemptOutcomeLabel(
+  attempt: Attempt,
+  metricKind: string,
+  unitLabel: string | null | undefined,
+): string {
+  if (attempt.status !== 'submitted') return attemptStatusLabel(attempt.status);
+  const declared =
+    attempt.result_value === null ? '' : formatResult(attempt.result_value, metricKind, unitLabel);
+  switch (attempt.validation_status) {
+    case 'validated': {
+      const value = attempt.validated_value ?? attempt.result_value;
+      return `Validado · ${value === null ? '' : formatResult(value, metricKind, unitLabel)}`;
+    }
+    case 'rejected':
+      return `Rechazado: ${attempt.rejection_reason ?? 'sin motivo'}`;
+    case 'pending':
+      return `Pendiente de validar · ${declared}`;
+    default:
+      return `Registrado · ${declared}`;
+  }
+}
