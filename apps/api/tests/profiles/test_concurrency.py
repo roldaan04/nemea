@@ -16,6 +16,7 @@ from app.modules.profiles.errors import AccountDeletedError, UsernameTakenError
 from app.modules.profiles.models import AccountDeletion, Profile
 from app.modules.profiles.policy import CURRENT_TERMS_VERSION
 from app.modules.profiles.schemas import ProfileCreate
+from tests.storage_support import FakeSupabaseStorage
 
 CLOCK = service.Clock(now=datetime(2026, 11, 5, 10, tzinfo=UTC), today=date(2026, 11, 5))
 
@@ -99,7 +100,7 @@ def test_profile_cannot_be_created_while_the_account_is_being_deleted(
 
     def delete() -> None:
         with committed_sessions() as session:
-            service.delete_account(session, user_id, admin, CLOCK)
+            service.delete_account(session, user_id, admin, CLOCK, storage=FakeSupabaseStorage())
 
     def create() -> None:
         admin.entered.wait(timeout=5)

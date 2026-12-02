@@ -140,3 +140,42 @@ class ResultOutOfRangeError(AppError):
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             details={"min": minimum, "max": maximum},
         )
+
+
+class VideoTypeNotAllowedError(AppError):
+    def __init__(self, allowed: list[str]) -> None:
+        super().__init__(
+            "video_type_not_allowed",
+            "Ese formato de vídeo no es válido. Graba el intento desde la app.",
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            details={"allowed": allowed},
+        )
+
+
+class VideoMissingError(AppError):
+    def __init__(self) -> None:
+        super().__init__(
+            "video_missing",
+            "No encontramos el vídeo del intento. Vuelve a subirlo.",
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+        )
+
+
+class VideoTooLargeError(AppError):
+    def __init__(self, max_bytes: int) -> None:
+        super().__init__(
+            "video_too_large",
+            "El vídeo es demasiado grande.",
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            details={"max_bytes": max_bytes},
+        )
+
+
+class VideoDurationOutOfRangeError(AppError):
+    def __init__(self, minimum_ms: int, maximum_ms: int) -> None:
+        super().__init__(
+            "video_duration_out_of_range",
+            "La duración del vídeo no es válida.",
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            details={"min_ms": minimum_ms, "max_ms": maximum_ms},
+        )

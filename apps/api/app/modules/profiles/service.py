@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.auth import AuthenticatedUser
 from app.core.locks import lock_user
 from app.core.supabase_admin import SupabaseAdmin
+from app.core.supabase_storage import SupabaseStorage
 from app.modules.profiles import policy
 from app.modules.profiles.errors import (
     AccountDeletedError,
@@ -177,14 +178,20 @@ def check_username(session: Session, raw_username: str) -> UsernameAvailability:
 
 
 def delete_account(
-    session: Session, user_id: uuid.UUID, admin: SupabaseAdmin, clock: Clock
+    session: Session,
+    user_id: uuid.UUID,
+    admin: SupabaseAdmin,
+    clock: Clock,
+    *,
+    storage: SupabaseStorage,
 ) -> None:
     """Borra la cuenta: perfil + usuario de Supabase Auth. Idempotente.
 
     1. En la transacción, con el lock de cuenta del usuario (una creación de perfil simultánea
        espera y después ve la lápida): lápida y borrado del perfil.
-    2. Antes de confirmar, se borra el usuario en Supabase Auth. Si falla, se deshace todo y el
-       usuario puede reintentar.
+    2. Antes de confirmar, se borran sus vídeos de Storage (todo `{user_id}/`, también subidas
+       nunca confirmadas) y el usuario en Supabase Auth. Si algo falla, se deshace la transacción y
+       el usuario puede reintentar (ambas operaciones son idempotentes).
     3. Si Supabase borró el usuario pero la BD no confirma, Auth no se puede deshacer: se registra
        `account_deletion_incomplete` (con el `user_id`) para limpiarlo y se propaga el error.
        Un reintento con el token aún vigente completa el borrado (ADR 0002 §5).
@@ -196,8 +203,10 @@ def delete_account(
     profile = session.get(Profile, user_id)
     if profile is not None:
         session.delete(profile)
+    # Participaciones, intentos y rol de revisor se borran en cascada con el perfil.
     session.flush()
     try:
+        storage.delete_prefix(str(user_id))
         admin.delete_user(user_id)
     except Exception:
         session.rollback()

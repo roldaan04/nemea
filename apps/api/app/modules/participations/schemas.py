@@ -41,14 +41,47 @@ class AttemptResponse(BaseModel):
     started_at: datetime = Field(description="Hora del servidor al empezar el intento")
     submitted_at: datetime | None = Field(description="Hora del servidor al registrar el resultado")
     abandoned_at: datetime | None
+    has_video: bool
+    video_duration_ms: int | None
+    validation_status: str | None = Field(
+        description="`pending`, `validated` o `rejected` (solo intentos registrados). Puede crecer."
+    )
+    validated_value: int | None = Field(description="Resultado aceptado por el revisor (R9)")
+    rejection_reason: str | None
+    reviewed_at: datetime | None
+
+
+class VideoUploadCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    content_type: Literal["video/mp4", "video/quicktime"]
+
+
+class VideoUploadResponse(BaseModel):
+    """Subida directa a Storage: `PUT upload_url` con el archivo en bruto y estas cabeceras."""
+
+    upload_url: str
+    method: Literal["PUT"] = "PUT"
+    headers: dict[str, str]
+    max_bytes: int
+    expires_in_seconds: int
+
+
+class VideoConfirmation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    content_type: Literal["video/mp4", "video/quicktime"]
+    duration_ms: int = Field(description="Duración medida por la app; la confirma el revisor")
 
 
 class AttemptResultCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     value: int = Field(
-        description="Repeticiones (`count`) o milisegundos (`time`). Registro manual provisional."
+        description="Resultado declarado: repeticiones (`count`) o milisegundos (`time`). Cuenta "
+        "el valor que acepte el revisor."
     )
+    video: VideoConfirmation = Field(description="Vídeo ya subido con la URL firmada (Fase 4)")
 
 
 class ParticipationResponse(BaseModel):
@@ -63,8 +96,8 @@ class ParticipationResponse(BaseModel):
     metric_kind: str
     better: Literal["higher", "lower"]
     best_result: int | None = Field(
-        description="Mejor resultado registrado (R9): repeticiones o milisegundos. Provisional "
-        "hasta la validación por vídeo (Fase 4)."
+        description="Mejor resultado VALIDADO (R9): repeticiones o milisegundos. Nulo hasta que "
+        "se valide algún intento."
     )
     created_at: datetime
     completed_at: datetime | None

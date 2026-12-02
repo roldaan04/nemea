@@ -3,7 +3,10 @@
 Ciclo de vida (ADR 0004):
 - `start_attempt` crea el intento N (`in_progress`) con la hora del servidor. Empezado cuenta
   como gastado (antitrampas).
-- `submit_result` lo cierra con resultado (`submitted`); `abandon_attempt`, sin él (`abandoned`).
+- `request_video_upload` firma la subida directa del vídeo a Storage (bucket privado, Fase 4).
+- `submit_result` lo cierra con resultado y vídeo (`submitted`, validación `pending`);
+  `abandon_attempt`, sin él (`abandoned`).
+- La validación (`app.modules.review`) acepta o rechaza; solo lo validado cuenta (R9).
 - Al cerrarse el último intento posible, la misma transacción fija `completed_at`.
 - Si la semana de Liga terminó, un intento en curso queda `abandoned` (fecha: fin de semana) y no
   admite resultado. La lectura ya lo muestra así; la primera escritura lo persiste.
@@ -18,6 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.locks import lock_user
+from app.core.supabase_storage import SupabaseStorage
 from app.modules.participations.errors import (
     AttemptInProgressError,
     AttemptLimitReachedError,
@@ -26,13 +30,23 @@ from app.modules.participations.errors import (
     IdempotencyKeyReusedError,
     ParticipationClosedError,
     ResultOutOfRangeError,
+    VideoDurationOutOfRangeError,
+    VideoMissingError,
+    VideoTooLargeError,
+    VideoTypeNotAllowedError,
 )
 from app.modules.participations.models import Attempt, Participation, state_of
 from app.modules.participations.policy import (
     MAX_COUNT_RESULT,
     MAX_TIME_RESULT_MS,
+    MAX_VIDEO_DURATION_MS,
     MIN_TIME_RESULT_MS,
+    MIN_VIDEO_DURATION_MS,
+    SIGNED_UPLOAD_TTL_SECONDS,
+    VIDEO_EXTENSIONS,
+    video_path,
 )
+from app.modules.participations.schemas import VideoConfirmation, VideoUploadResponse
 from app.modules.participations.service import get_participation
 
 
@@ -82,18 +96,63 @@ def start_attempt(
     return get_participation(session, user_id, participation_id)
 
 
-def submit_result(
-    session: Session, user_id: uuid.UUID, attempt_id: uuid.UUID, value: int, *, now: datetime
-) -> Participation:
-    """Registra el resultado (manual, provisional) del intento en curso.
+def request_video_upload(
+    session: Session,
+    user_id: uuid.UUID,
+    attempt_id: uuid.UUID,
+    content_type: str,
+    *,
+    now: datetime,
+    storage: SupabaseStorage,
+    max_bytes: int,
+) -> VideoUploadResponse:
+    """URL firmada para subir el vídeo del intento en curso directamente a Storage (Fase 4).
 
-    Repetir la misma llamada (mismo valor) devuelve el mismo estado; con otro valor, 409.
+    Se puede pedir varias veces (reintentos de subida): la ruta es siempre la misma y se sobrescribe
+    mientras el intento siga en curso.
+
+    Raises:
+        AttemptNotFoundError, ParticipationClosedError, AttemptNotInProgressError.
+        StorageUnavailableError: Storage no responde.
+    """
+    lock_user(session, user_id)
+    participation, attempt = _load_attempt(session, user_id, attempt_id)
+    _ensure_open(session, participation, now)
+    if attempt.status != "in_progress":
+        raise AttemptNotInProgressError(attempt.status)
+    signed = storage.create_signed_upload(video_path(user_id, attempt.id, content_type))
+    return VideoUploadResponse(
+        upload_url=signed.url,
+        headers={"content-type": content_type, "x-upsert": "true"},
+        max_bytes=max_bytes,
+        expires_in_seconds=SIGNED_UPLOAD_TTL_SECONDS,
+    )
+
+
+def submit_result(
+    session: Session,
+    user_id: uuid.UUID,
+    attempt_id: uuid.UUID,
+    value: int,
+    video: VideoConfirmation,
+    *,
+    now: datetime,
+    storage: SupabaseStorage,
+    max_bytes: int,
+) -> Participation:
+    """Registra el resultado declarado con su vídeo ya subido; el intento queda por validar.
+
+    La API comprueba en Storage que el vídeo existe en la ruta del intento, su tamaño y su tipo. La
+    duración la declara la app y la confirma el revisor. Repetir la misma llamada (mismo valor)
+    devuelve el mismo estado; con otro valor, 409.
 
     Raises:
         AttemptNotFoundError: no existe o es de otro usuario.
         ParticipationClosedError: la semana de Liga terminó (el intento queda abandonado).
         AttemptNotInProgressError: el intento ya estaba cerrado.
-        ResultOutOfRangeError: fuera de las cotas técnicas provisionales.
+        ResultOutOfRangeError, VideoDurationOutOfRangeError: valores fuera de las cotas técnicas.
+        VideoMissingError, VideoTooLargeError, VideoTypeNotAllowedError: el vídeo no es válido.
+        StorageUnavailableError: Storage no responde.
     """
     lock_user(session, user_id)
     participation, attempt = _load_attempt(session, user_id, attempt_id)
@@ -103,12 +162,26 @@ def submit_result(
     if attempt.status != "in_progress":
         raise AttemptNotInProgressError(attempt.status)
     _validate_result(participation, value)
+    if not MIN_VIDEO_DURATION_MS <= video.duration_ms <= MAX_VIDEO_DURATION_MS:
+        raise VideoDurationOutOfRangeError(MIN_VIDEO_DURATION_MS, MAX_VIDEO_DURATION_MS)
+    path = video_path(user_id, attempt.id, video.content_type)
+    stored = storage.get_object(path)
+    if stored is None:
+        raise VideoMissingError
+    if stored.size_bytes > max_bytes:
+        raise VideoTooLargeError(max_bytes)
+    if stored.content_type is not None and stored.content_type != video.content_type:
+        raise VideoTypeNotAllowedError(sorted(VIDEO_EXTENSIONS))
 
     attempt.status = "submitted"
     attempt.result_value = value
     attempt.submitted_at = now
-    # Regla R9 (decisión #3): cuenta el mejor intento.
-    participation.best_result = _better_of(participation, participation.best_result, value)
+    attempt.video_path = path
+    attempt.video_content_type = video.content_type
+    attempt.video_size_bytes = stored.size_bytes
+    attempt.video_duration_ms = video.duration_ms
+    # Fase 4: queda pendiente de validar. El mejor resultado (R9) solo cambia al validarse.
+    attempt.validation_status = "pending"
     _complete_if_exhausted(participation, now)
     session.commit()
     return get_participation(session, user_id, participation.id)
@@ -208,7 +281,6 @@ def _validate_result(participation: Participation, value: int) -> None:
         raise ResultOutOfRangeError(0, MAX_COUNT_RESULT)
 
 
-def _better_of(participation: Participation, current: int | None, new: int) -> int:
-    if current is None:
-        return new
-    return max(current, new) if participation.better == "higher" else min(current, new)
+def validate_result_bounds(participation: Participation, value: int) -> None:
+    """Cotas técnicas del resultado (también las usa el revisor al corregir un valor)."""
+    _validate_result(participation, value)

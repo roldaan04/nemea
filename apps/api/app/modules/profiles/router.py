@@ -106,7 +106,8 @@ def update_me(
 @router.delete(
     "/me",
     summary="Eliminar mi cuenta",
-    description="Borra el perfil y el usuario de Supabase Auth. Irreversible e idempotente.",
+    description="Borra el perfil, sus participaciones, intentos y vídeos, y el usuario de "
+    "Supabase Auth. Irreversible e idempotente.",
     status_code=status.HTTP_204_NO_CONTENT,
     responses=error_responses(401, 429, 503),
     dependencies=[Depends(_delete_limit)],
@@ -114,7 +115,13 @@ def update_me(
 def delete_me(
     request: Request, user: CurrentUser, session: DbSession, clock: RequestClock
 ) -> Response:
-    service.delete_account(session, user.id, request.app.state.supabase_admin, clock)
+    service.delete_account(
+        session,
+        user.id,
+        request.app.state.supabase_admin,
+        clock,
+        storage=request.app.state.supabase_storage,
+    )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

@@ -55,6 +55,12 @@ class Settings(DatabaseSettings):
     supabase_jwt_audience: str = "authenticated"
     # Supabase cachea el JWKS 10 min en su edge y pide no cachearlo más (rotación de claves).
     jwks_cache_ttl_seconds: int = Field(default=600, ge=60, le=600)
+    # Vídeos de los intentos (Fase 4): bucket PRIVADO y tamaño máximo por vídeo. El máximo depende
+    # del plan de Supabase (el gratuito limita cada archivo a 50 MB).
+    attempt_videos_bucket: str = Field(
+        default="attempt-videos", pattern=r"^[a-z0-9][a-z0-9_-]{2,62}$"
+    )
+    attempt_video_max_bytes: int = Field(default=50 * 1024 * 1024, ge=1024 * 1024)
 
     @field_validator("cors_origins", mode="before")
     @classmethod

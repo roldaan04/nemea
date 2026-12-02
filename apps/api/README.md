@@ -36,6 +36,8 @@ app/
     auth.py            Validación de JWT de Supabase (JWKS) + dependencia CurrentUser
     rate_limit.py      Límite de peticiones en memoria (instancia única, ver ADR 0002)
     supabase_admin.py  API de administración de Supabase Auth (borrado de usuario)
+    supabase_storage.py Storage: subidas y descargas firmadas, metadatos y borrado de vídeos
+    locks.py           cerrojo único por usuario (orden de bloqueo, ADR 0004)
     logging.py         structlog: JSON fuera de local, redacción de secretos, sin locals
     request_context.py X-Request-ID + log de acceso
     errors.py          AppError y handlers → {code, message, details}
@@ -43,9 +45,11 @@ app/
   modules/<dominio>/   router → service → models (ver app/modules/README.md)
     profiles/          identidad y perfil (ver su README)
     challenges/        catálogo de retos y su seed versionado (ver su README)
-    participations/    Liga semanal y participaciones (ver su README)
+    participations/    Liga semanal, participaciones, intentos y vídeo (ver su README)
+    review/            validación de intentos por vídeo y personal revisor (ver su README)
   scripts/export_openapi.py   genera openapi.json (contrato del cliente móvil)
   scripts/seed_challenges.py  sincroniza el catálogo de retos con la BD de la API
+  scripts/review.py           revisión de intentos por terminal (grant, pending, validate, reject)
 migrations/            Alembic (única autoridad de migraciones)
 tests/                 pytest con PostgreSQL aislado; tests/rules/ para invariantes R1…R29
 ```
@@ -66,7 +70,7 @@ y lleva la cabecera `X-Request-ID` (también en los 500). Nunca incluye trazas n
 | BD no disponible (`/health/ready`) | 503 | `database_unavailable` |
 | Error inesperado | 500 | `internal_error` |
 
-## Endpoints (Fases 1–3)
+## Endpoints (Fases 1–4)
 
 | Método | Ruta | Descripción |
 |---|---|---|
@@ -84,7 +88,10 @@ y lleva la cabecera `X-Request-ID` (también en los 500). Nunca incluye trazas n
 | POST | `/participations` | Empezar un reto como Liga o Libre (`Idempotency-Key` obligatoria) |
 | GET | `/participations`, `/participations/{id}` | Mis retos (solo los propios; cursor ligado al filtro `state`) |
 | POST | `/participations/{id}/attempts` | Empezar el siguiente intento (`Idempotency-Key`, hora del servidor) |
-| POST | `/attempts/{id}/result`, `/attempts/{id}/abandon` | Registrar el resultado (manual, provisional) o abandonar el intento |
+| POST | `/attempts/{id}/video-upload` | URL firmada para subir el vídeo del intento al bucket privado |
+| POST | `/attempts/{id}/result`, `/attempts/{id}/abandon` | Registrar el resultado con su vídeo (queda pendiente de validar) o abandonar |
+| GET | `/admin/attempts` | Cola de intentos por validar (solo personal revisor) |
+| POST | `/admin/attempts/{id}/validate`, `/admin/attempts/{id}/reject` | Validar (con valor corregido opcional) o rechazar con motivo |
 
 Todos salvo `/health*` requieren `Authorization: Bearer <access token de Supabase Auth>`.
 

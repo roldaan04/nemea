@@ -223,8 +223,17 @@ def list_participations(
 def get_participation(
     session: Session, user_id: uuid.UUID, participation_id: uuid.UUID
 ) -> Participation:
-    """Participación propia. La de otro usuario responde igual que una inexistente (404)."""
-    participation = session.scalar(_owned(user_id).where(Participation.id == participation_id))
+    """Participación propia. La de otro usuario responde igual que una inexistente (404).
+
+    `populate_existing`: siempre refleja la BD aunque la participación ya esté en la sesión.
+    Regresión (Fase 4): tras añadir un intento y confirmar (la sesión no caduca objetos al
+    confirmar), la relectura devolvía la lista de intentos antigua, sin el nuevo.
+    """
+    participation = session.scalar(
+        _owned(user_id)
+        .where(Participation.id == participation_id)
+        .execution_options(populate_existing=True)
+    )
     if participation is None:
         raise ParticipationNotFoundError
     return participation
@@ -263,6 +272,12 @@ def to_response(
                 started_at=attempt.started_at,
                 submitted_at=attempt.submitted_at,
                 abandoned_at=attempt.abandoned_at,
+                has_video=attempt.video_path is not None,
+                video_duration_ms=attempt.video_duration_ms,
+                validation_status=attempt.validation_status,
+                validated_value=attempt.validated_value,
+                rejection_reason=attempt.rejection_reason,
+                reviewed_at=attempt.reviewed_at,
             )
             for attempt in participation.attempts
         ],

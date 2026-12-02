@@ -21,10 +21,12 @@ from app.core.logging import configure_logging
 from app.core.rate_limit import RateLimiter
 from app.core.request_context import REQUEST_ID_HEADER, RequestContextMiddleware
 from app.core.supabase_admin import HttpSupabaseAdmin, SupabaseAdmin
+from app.core.supabase_storage import HttpSupabaseStorage, SupabaseStorage
 from app.modules.challenges.router import router as challenges_router
 from app.modules.health.router import router as health_router
 from app.modules.participations.router import router as participations_router
 from app.modules.profiles.router import router as profiles_router
+from app.modules.review.router import router as review_router
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -37,6 +39,7 @@ def create_app(
     *,
     token_verifier: TokenVerifier | None = None,
     supabase_admin: SupabaseAdmin | None = None,
+    supabase_storage: SupabaseStorage | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings)
@@ -74,6 +77,9 @@ def create_app(
     app.state.supabase_admin = supabase_admin or HttpSupabaseAdmin(
         settings.supabase_url, settings.supabase_secret_key
     )
+    app.state.supabase_storage = supabase_storage or HttpSupabaseStorage(
+        settings.supabase_url, settings.supabase_secret_key, settings.attempt_videos_bucket
+    )
     app.state.rate_limiter = RateLimiter()
 
     register_exception_handlers(app)
@@ -92,4 +98,5 @@ def create_app(
     app.include_router(profiles_router)
     app.include_router(challenges_router)
     app.include_router(participations_router)
+    app.include_router(review_router)
     return app

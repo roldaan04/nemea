@@ -63,8 +63,35 @@ def begin_attempt(
     )
 
 
-def record(client: TestClient, headers: dict[str, str], attempt_id: str, value: int) -> Any:
-    return client.post(f"/attempts/{attempt_id}/result", json={"value": value}, headers=headers)
+VIDEO = {"content_type": "video/mp4", "duration_ms": 30_000}
+
+
+def request_upload(
+    client: TestClient, headers: dict[str, str], attempt_id: str, content_type: str = "video/mp4"
+) -> Any:
+    """`POST /attempts/{id}/video-upload` (con el Storage falso, el vídeo queda «subido»)."""
+    return client.post(
+        f"/attempts/{attempt_id}/video-upload", json={"content_type": content_type}, headers=headers
+    )
+
+
+def record(
+    client: TestClient,
+    headers: dict[str, str],
+    attempt_id: str,
+    value: int,
+    *,
+    upload: bool = True,
+    video: dict[str, Any] | None = None,
+) -> Any:
+    """Sube el vídeo (por defecto) y registra el resultado con él."""
+    if upload:
+        request_upload(client, headers, attempt_id)
+    return client.post(
+        f"/attempts/{attempt_id}/result",
+        json={"value": value, "video": video or VIDEO},
+        headers=headers,
+    )
 
 
 def play_attempt(
@@ -76,3 +103,21 @@ def play_attempt(
     if value is None:
         return client.post(f"/attempts/{attempt_id}/abandon", headers=headers).json()
     return record(client, headers, attempt_id, value).json()
+
+
+def validate(
+    client: TestClient, headers: dict[str, str], attempt_id: str, value: int | None = None
+) -> Any:
+    """`POST /admin/attempts/{id}/validate` (con cabeceras de un revisor)."""
+    body = {} if value is None else {"value": value}
+    return client.post(f"/admin/attempts/{attempt_id}/validate", json=body, headers=headers)
+
+
+def reject(client: TestClient, headers: dict[str, str], attempt_id: str, reason: str) -> Any:
+    return client.post(
+        f"/admin/attempts/{attempt_id}/reject", json={"reason": reason}, headers=headers
+    )
+
+
+def last_attempt_id(participation: dict[str, Any]) -> str:
+    return str(participation["attempts"][-1]["id"])

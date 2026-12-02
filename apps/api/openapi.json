@@ -15,6 +15,10 @@
             ],
             "title": "Abandoned At"
           },
+          "has_video": {
+            "title": "Has Video",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -23,6 +27,17 @@
           "number": {
             "title": "Number",
             "type": "integer"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
           },
           "result_value": {
             "anyOf": [
@@ -35,6 +50,18 @@
             ],
             "description": "Repeticiones o milisegundos. Provisional hasta la validación (Fase 4).",
             "title": "Result Value"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
           },
           "started_at": {
             "description": "Hora del servidor al empezar el intento",
@@ -59,6 +86,41 @@
             ],
             "description": "Hora del servidor al registrar el resultado",
             "title": "Submitted At"
+          },
+          "validated_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Resultado aceptado por el revisor (R9)",
+            "title": "Validated Value"
+          },
+          "validation_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`pending`, `validated` o `rejected` (solo intentos registrados). Puede crecer.",
+            "title": "Validation Status"
+          },
+          "video_duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Duration Ms"
           }
         },
         "required": [
@@ -68,7 +130,13 @@
           "result_value",
           "started_at",
           "submitted_at",
-          "abandoned_at"
+          "abandoned_at",
+          "has_video",
+          "video_duration_ms",
+          "validation_status",
+          "validated_value",
+          "rejection_reason",
+          "reviewed_at"
         ],
         "title": "AttemptResponse",
         "type": "object"
@@ -77,13 +145,18 @@
         "additionalProperties": false,
         "properties": {
           "value": {
-            "description": "Repeticiones (`count`) o milisegundos (`time`). Registro manual provisional.",
+            "description": "Resultado declarado: repeticiones (`count`) o milisegundos (`time`). Cuenta el valor que acepte el revisor.",
             "title": "Value",
             "type": "integer"
+          },
+          "video": {
+            "$ref": "#/components/schemas/VideoConfirmation",
+            "description": "Vídeo ya subido con la URL firmada (Fase 4)"
           }
         },
         "required": [
-          "value"
+          "value",
+          "video"
         ],
         "title": "AttemptResultCreate",
         "type": "object"
@@ -835,7 +908,7 @@
                 "type": "null"
               }
             ],
-            "description": "Mejor resultado registrado (R9): repeticiones o milisegundos. Provisional hasta la validación por vídeo (Fase 4).",
+            "description": "Mejor resultado VALIDADO (R9): repeticiones o milisegundos. Nulo hasta que se valide algún intento.",
             "title": "Best Result"
           },
           "better": {
@@ -953,6 +1026,102 @@
         "title": "ParticipationResponse",
         "type": "object"
       },
+      "PendingAttempt": {
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "challenge_title": {
+            "title": "Challenge Title",
+            "type": "string"
+          },
+          "declared_value": {
+            "description": "Resultado que declara el usuario",
+            "title": "Declared Value",
+            "type": "integer"
+          },
+          "metric_kind": {
+            "title": "Metric Kind",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "participation_id": {
+            "format": "uuid",
+            "title": "Participation Id",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "unit_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Label"
+          },
+          "username": {
+            "description": "Del autor; nada más de su perfil",
+            "title": "Username",
+            "type": "string"
+          },
+          "video_duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Duración declarada por la app",
+            "title": "Video Duration Ms"
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Descarga firmada de corta duración (10 min)",
+            "title": "Video Url"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "participation_id",
+          "username",
+          "challenge_title",
+          "metric_kind",
+          "unit_label",
+          "mode",
+          "number",
+          "declared_value",
+          "video_duration_ms",
+          "submitted_at",
+          "video_url"
+        ],
+        "title": "PendingAttempt",
+        "type": "object"
+      },
       "ProfileCreate": {
         "additionalProperties": false,
         "properties": {
@@ -1038,6 +1207,107 @@
         "title": "ProfileUpdate",
         "type": "object"
       },
+      "RejectAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "description": "Motivo que verá el usuario (claro y respetuoso)",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RejectAttempt",
+        "type": "object"
+      },
+      "ReviewQueue": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PendingAttempt"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ReviewQueue",
+        "type": "object"
+      },
+      "ReviewResult": {
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "participation_best_result": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Participation Best Result"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "validated_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validated Value"
+          },
+          "validation_status": {
+            "title": "Validation Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "validation_status",
+          "validated_value",
+          "rejection_reason",
+          "reviewed_at",
+          "participation_best_result"
+        ],
+        "title": "ReviewResult",
+        "type": "object"
+      },
       "UsernameAvailability": {
         "properties": {
           "available": {
@@ -1080,6 +1350,25 @@
         "title": "UsernameProblem",
         "type": "string"
       },
+      "ValidateAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Resultado correcto si difiere del declarado (por defecto, el declarado)",
+            "title": "Value"
+          }
+        },
+        "title": "ValidateAttempt",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1119,6 +1408,86 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "VideoConfirmation": {
+        "additionalProperties": false,
+        "properties": {
+          "content_type": {
+            "enum": [
+              "video/mp4",
+              "video/quicktime"
+            ],
+            "title": "Content Type",
+            "type": "string"
+          },
+          "duration_ms": {
+            "description": "Duración medida por la app; la confirma el revisor",
+            "title": "Duration Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "content_type",
+          "duration_ms"
+        ],
+        "title": "VideoConfirmation",
+        "type": "object"
+      },
+      "VideoUploadCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "content_type": {
+            "enum": [
+              "video/mp4",
+              "video/quicktime"
+            ],
+            "title": "Content Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content_type"
+        ],
+        "title": "VideoUploadCreate",
+        "type": "object"
+      },
+      "VideoUploadResponse": {
+        "description": "Subida directa a Storage: `PUT upload_url` con el archivo en bruto y estas cabeceras.",
+        "properties": {
+          "expires_in_seconds": {
+            "title": "Expires In Seconds",
+            "type": "integer"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Headers",
+            "type": "object"
+          },
+          "max_bytes": {
+            "title": "Max Bytes",
+            "type": "integer"
+          },
+          "method": {
+            "const": "PUT",
+            "default": "PUT",
+            "title": "Method",
+            "type": "string"
+          },
+          "upload_url": {
+            "title": "Upload Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upload_url",
+          "headers",
+          "max_bytes",
+          "expires_in_seconds"
+        ],
+        "title": "VideoUploadResponse",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -1135,6 +1504,305 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/attempts": {
+      "get": {
+        "description": "Intentos pendientes, los más antiguos primero, con un enlace firmado de 10 min para ver el vídeo. Solo personal revisor.",
+        "operationId": "list_pending_attempts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin permiso"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cola de intentos por validar",
+        "tags": [
+          "review"
+        ]
+      }
+    },
+    "/admin/attempts/{attempt_id}/reject": {
+      "post": {
+        "description": "Rechaza el intento con un motivo que verá el usuario. Definitivo.",
+        "operationId": "reject_attempt",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectAttempt"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin permiso"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicto con el estado actual"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rechazar un intento",
+        "tags": [
+          "review"
+        ]
+      }
+    },
+    "/admin/attempts/{attempt_id}/validate": {
+      "post": {
+        "description": "Acepta el resultado declarado o uno corregido (`value`) y recalcula el mejor resultado de la participación. Definitivo; repetir la misma decisión es idempotente.",
+        "operationId": "validate_attempt",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateAttempt"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin permiso"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicto con el estado actual"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Validar un intento",
+        "tags": [
+          "review"
+        ]
+      }
+    },
     "/attempts/{attempt_id}/abandon": {
       "post": {
         "description": "Cierra el intento en curso sin resultado; cuenta como gastado. Idempotente.",
@@ -1236,7 +1904,7 @@
     },
     "/attempts/{attempt_id}/result": {
       "post": {
-        "description": "Registro manual y provisional (la validación por vídeo llega en la Fase 4): repeticiones o milisegundos. Repetir el mismo valor es idempotente; otro valor, 409. Si la semana de Liga terminó, el intento queda abandonado y no admite resultado.",
+        "description": "Resultado declarado (repeticiones o milisegundos) y vídeo ya subido. La API comprueba el vídeo en Storage y el intento queda pendiente de validar; cuenta el valor que acepte el revisor. Repetir el mismo valor es idempotente; otro valor, 409. Si la semana de Liga terminó, el intento queda abandonado y no admite resultado.",
         "operationId": "submit_attempt_result",
         "parameters": [
           {
@@ -1330,6 +1998,16 @@
               }
             },
             "description": "Error inesperado"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Servicio no disponible temporalmente"
           }
         },
         "security": [
@@ -1337,7 +2015,126 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Registrar el resultado de un intento",
+        "summary": "Registrar el resultado de un intento con su vídeo",
+        "tags": [
+          "participations"
+        ]
+      }
+    },
+    "/attempts/{attempt_id}/video-upload": {
+      "post": {
+        "description": "Firma una subida directa (PUT del archivo en bruto) al bucket privado de vídeos, para el intento en curso. Se puede pedir de nuevo para reintentar la subida.",
+        "operationId": "request_attempt_video_upload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoUploadCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoUploadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicto con el estado actual"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demasiadas peticiones"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Servicio no disponible temporalmente"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "URL para subir el vídeo del intento",
         "tags": [
           "participations"
         ]
@@ -1775,7 +2572,7 @@
     },
     "/me": {
       "delete": {
-        "description": "Borra el perfil y el usuario de Supabase Auth. Irreversible e idempotente.",
+        "description": "Borra el perfil, sus participaciones, intentos y vídeos, y el usuario de Supabase Auth. Irreversible e idempotente.",
         "operationId": "delete_me",
         "responses": {
           "204": {

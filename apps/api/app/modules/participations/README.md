@@ -23,7 +23,10 @@ provisional hasta la Fase 4). Decisiones de diseño: ADR 0004 y ADR 0003 §7.
 - `GET /participations?state=active|finished` y `GET /participations/{id}`: solo las propias,
   con sus intentos, `attempts_used` y `attempt_in_progress_id` (para «Continuar intento»).
 - `POST /participations/{id}/attempts` (`Idempotency-Key`): empieza el intento N (hora del servidor).
-- `POST /attempts/{id}/result` `{value}`: resultado manual (repeticiones o milisegundos), idempotente.
+- `POST /attempts/{id}/video-upload` `{content_type}`: URL firmada (PUT) al bucket privado,
+  ruta `{user_id}/{attempt_id}.mp4|mov`; se puede pedir de nuevo para reintentar.
+- `POST /attempts/{id}/result` `{value, video}`: la API comprueba el vídeo en Storage (existe,
+  tamaño ≤ `ATTEMPT_VIDEO_MAX_BYTES`, tipo) y el intento queda pendiente de validar (`review`).
 - `POST /attempts/{id}/abandon`: cierra sin resultado; el intento cuenta como gastado.
 
 ## Reglas que aplica (tests en `tests/rules/`)
@@ -34,7 +37,8 @@ provisional hasta la Fase 4). Decisiones de diseño: ADR 0004 y ADR 0003 §7.
 - **R5 + #10**: Libres ilimitados y sin huecos, pero solo uno abierto por reto (índice único parcial).
 - **ADR 0003 §7**: la participación copia `max_attempts`, `metric_kind` y `better` del reto (R6).
 - **R7**: tope de intentos, sin vía para ampliarlo; un intento empezado cuenta como gastado.
-- **R9 + #3**: `best_result` es el mejor resultado (máximo o mínimo según `better`).
+- **R9 + #3**: `best_result` es el mejor resultado **validado** (máximo o mínimo según
+  `better`). Lo recalcula `review` al validar.
 - **R8**: punto de enganche comentado en `start_attempt` (anuncios en la Fase 8).
 
 ## Estado (sin columna)
@@ -48,7 +52,8 @@ una Liga cerrada se lee como `abandoned` y la siguiente escritura lo persiste (A
 - **Orden de bloqueo:** `lock_user` (el mismo que crear perfil y borrar la cuenta) y después el reto
   con `FOR SHARE`. La sincronización del catálogo bloquea los retos con `FOR UPDATE` y no toma
   cerrojos de usuario, así que no hay ciclos.
-- **Borrar la cuenta** borra las participaciones en cascada (FK a `profiles`).
+- **Borrar la cuenta** borra las participaciones e intentos en cascada (FK a `profiles`) y
+  todos los vídeos de `{user_id}/` en Storage, antes de confirmar.
 - **Retos archivados o en borrador:** no admiten participaciones nuevas (404 al crear;
   `challenge_unavailable` en disponibilidad), pero las abiertas se pueden terminar.
 

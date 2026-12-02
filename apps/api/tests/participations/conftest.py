@@ -10,6 +10,7 @@ from fastapi import FastAPI
 from sqlalchemy.orm import Session
 
 from app.modules.participations.router import get_now
+from app.modules.review.models import StaffMember
 from tests.auth_support import AuthHeaders
 from tests.participations.support import WEDNESDAY, add_profile
 
@@ -46,3 +47,12 @@ def make_player(db_session: Session, auth_headers: AuthHeaders) -> Callable[[], 
 @pytest.fixture
 def player(make_player: Callable[[], Player], clock: Clock) -> Player:
     return make_player()
+
+
+@pytest.fixture
+def reviewer(make_player: Callable[[], Player], db_session: Session, clock: Clock) -> Player:
+    """Usuario con rol de revisor (`staff_members`)."""
+    staff = make_player()
+    db_session.add(StaffMember(user_id=staff.id, role="validator"))
+    db_session.flush()
+    return staff

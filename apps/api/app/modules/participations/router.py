@@ -12,6 +12,7 @@ from app.core.auth import CurrentUser
 from app.core.database import get_db
 from app.core.errors import error_responses
 from app.core.rate_limit import RateLimit
+from app.core.supabase_storage import SupabaseStorage
 from app.modules.challenges.service import media_base_url
 from app.modules.participations import attempts, service
 from app.modules.participations.policy import IDEMPOTENCY_KEY_PATTERN
@@ -22,6 +23,8 @@ from app.modules.participations.schemas import (
     ParticipationCreate,
     ParticipationPage,
     ParticipationResponse,
+    VideoUploadCreate,
+    VideoUploadResponse,
 )
 
 router = APIRouter(tags=["participations"])
@@ -43,7 +46,18 @@ def get_media_url(request: Request) -> str:
     return media_base_url(request.app.state.settings.supabase_storage_public_url)
 
 
+def get_storage(request: Request) -> SupabaseStorage:
+    storage: SupabaseStorage = request.app.state.supabase_storage
+    return storage
+
+
+def get_video_max_bytes(request: Request) -> int:
+    return int(request.app.state.settings.attempt_video_max_bytes)
+
+
 Now = Annotated[datetime, Depends(get_now)]
+Storage = Annotated[SupabaseStorage, Depends(get_storage)]
+VideoMaxBytes = Annotated[int, Depends(get_video_max_bytes)]
 BusinessTimezone = Annotated[ZoneInfo, Depends(get_business_timezone)]
 MediaUrl = Annotated[str, Depends(get_media_url)]
 IdempotencyKey = Annotated[
@@ -197,13 +211,44 @@ def start_attempt(
 
 
 @router.post(
+    "/attempts/{attempt_id}/video-upload",
+    summary="URL para subir el vídeo del intento",
+    description="Firma una subida directa (PUT del archivo en bruto) al bucket privado de vídeos, "
+    "para el intento en curso. Se puede pedir de nuevo para reintentar la subida.",
+    response_model=VideoUploadResponse,
+    responses=error_responses(401, 404, 409, 422, 429, 503),
+    dependencies=[Depends(_attempt_limit)],
+)
+def request_attempt_video_upload(
+    *,
+    attempt_id: uuid.UUID,
+    data: VideoUploadCreate,
+    user: CurrentUser,
+    session: DbSession,
+    now: Now,
+    storage: Storage,
+    max_bytes: VideoMaxBytes,
+) -> VideoUploadResponse:
+    return attempts.request_video_upload(
+        session,
+        user.id,
+        attempt_id,
+        data.content_type,
+        now=now,
+        storage=storage,
+        max_bytes=max_bytes,
+    )
+
+
+@router.post(
     "/attempts/{attempt_id}/result",
-    summary="Registrar el resultado de un intento",
-    description="Registro manual y provisional (la validación por vídeo llega en la Fase 4): "
-    "repeticiones o milisegundos. Repetir el mismo valor es idempotente; otro valor, 409. Si la "
-    "semana de Liga terminó, el intento queda abandonado y no admite resultado.",
+    summary="Registrar el resultado de un intento con su vídeo",
+    description="Resultado declarado (repeticiones o milisegundos) y vídeo ya subido. La API "
+    "comprueba el vídeo en Storage y el intento queda pendiente de validar; cuenta el valor que "
+    "acepte el revisor. Repetir el mismo valor es idempotente; otro valor, 409. Si la semana de "
+    "Liga terminó, el intento queda abandonado y no admite resultado.",
     response_model=ParticipationResponse,
-    responses=error_responses(401, 404, 409, 422, 429),
+    responses=error_responses(401, 404, 409, 422, 429, 503),
     dependencies=[Depends(_attempt_limit)],
 )
 def submit_attempt_result(
@@ -214,8 +259,19 @@ def submit_attempt_result(
     session: DbSession,
     now: Now,
     media_url: MediaUrl,
+    storage: Storage,
+    max_bytes: VideoMaxBytes,
 ) -> ParticipationResponse:
-    participation = attempts.submit_result(session, user.id, attempt_id, data.value, now=now)
+    participation = attempts.submit_result(
+        session,
+        user.id,
+        attempt_id,
+        data.value,
+        data.video,
+        now=now,
+        storage=storage,
+        max_bytes=max_bytes,
+    )
     return service.to_response(participation, now, media_url)
 
 

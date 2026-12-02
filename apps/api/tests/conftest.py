@@ -36,6 +36,7 @@ from tests.auth_support import (
     new_rsa_key,
 )
 from tests.db_support import alembic_config
+from tests.storage_support import FakeSupabaseStorage
 
 DEFAULT_TEST_DATABASE_URL = "postgresql+psycopg://nemea:nemea@localhost:5433/nemea_test"
 
@@ -80,7 +81,10 @@ def db_session(engine: Engine) -> Iterator[Session]:
     """
     connection = engine.connect()
     transaction = connection.begin()
-    session = Session(bind=connection, join_transaction_mode="create_savepoint")
+    # Como en producción (`create_session_factory`): los objetos no caducan al confirmar.
+    session = Session(
+        bind=connection, join_transaction_mode="create_savepoint", expire_on_commit=False
+    )
     try:
         yield session
     finally:
@@ -95,7 +99,10 @@ def committed_sessions(engine: Engine) -> Iterator[sessionmaker[Session]]:
     yield create_session_factory(engine)
     with engine.begin() as connection:
         connection.execute(
-            text("TRUNCATE participations, profiles, account_deletions, challenges CASCADE")
+            text(
+                "TRUNCATE participations, staff_members, profiles, account_deletions, "
+                "challenges CASCADE"
+            )
         )
 
 
@@ -120,16 +127,27 @@ def fake_admin() -> FakeSupabaseAdmin:
 
 
 @pytest.fixture
+def fake_storage() -> FakeSupabaseStorage:
+    return FakeSupabaseStorage()
+
+
+@pytest.fixture
 def app(
     test_settings: Settings,
     db_session: Session,
     fake_jwks: FakeJwks,
     fake_admin: FakeSupabaseAdmin,
+    fake_storage: FakeSupabaseStorage,
 ) -> FastAPI:
     verifier = TokenVerifier(
         JwksCache(fake_jwks, ttl_seconds=600), issuer=TEST_ISSUER, audience=TEST_AUDIENCE
     )
-    application = create_app(test_settings, token_verifier=verifier, supabase_admin=fake_admin)
+    application = create_app(
+        test_settings,
+        token_verifier=verifier,
+        supabase_admin=fake_admin,
+        supabase_storage=fake_storage,
+    )
     application.dependency_overrides[get_db] = lambda: db_session
     return application
 

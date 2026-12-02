@@ -21,6 +21,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     SmallInteger,
     String,
     UniqueConstraint,
@@ -84,7 +85,8 @@ class Participation(Base):
     max_attempts: Mapped[int] = mapped_column(SmallInteger)
     metric_kind: Mapped[str] = mapped_column(String(10))
     better: Mapped[str] = mapped_column(String(10))
-    # Regla R9: mejor resultado registrado (repeticiones o milisegundos), proyección de intentos.
+    # Regla R9 (Fase 4): mejor resultado VALIDADO (repeticiones o milisegundos), proyección que
+    # actualiza la misma transacción que valida un intento.
     best_result: Mapped[int | None] = mapped_column(BigInteger)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     idempotency_key: Mapped[str] = mapped_column(String(100))
@@ -115,6 +117,40 @@ class Attempt(Base):
             "AND result_value IS NULL AND submitted_at IS NULL AND abandoned_at IS NOT NULL)",
             name="fields_match_status",
         ),
+        # Fase 4: un intento registrado queda en validación; solo él tiene estado de validación.
+        CheckConstraint(
+            "(status = 'submitted') = (validation_status IS NOT NULL)",
+            name="validation_only_when_submitted",
+        ),
+        CheckConstraint(
+            "validation_status IN ('pending', 'validated', 'rejected')",
+            name="validation_status_valid",
+        ),
+        CheckConstraint(
+            "(validation_status IS NULL OR validation_status = 'pending') AND reviewed_at IS NULL "
+            "AND validated_value IS NULL AND rejection_reason IS NULL "
+            "OR validation_status = 'validated' AND reviewed_at IS NOT NULL "
+            "AND validated_value IS NOT NULL AND rejection_reason IS NULL "
+            "OR validation_status = 'rejected' AND reviewed_at IS NOT NULL "
+            "AND validated_value IS NULL AND rejection_reason IS NOT NULL",
+            name="review_fields_match_validation",
+        ),
+        CheckConstraint("validated_value >= 0", name="validated_value_non_negative"),
+        CheckConstraint(
+            "(video_path IS NULL) = (video_size_bytes IS NULL) "
+            "AND (video_path IS NULL) = (video_content_type IS NULL) "
+            "AND (video_path IS NULL) = (video_duration_ms IS NULL)",
+            name="video_fields_together",
+        ),
+        CheckConstraint("video_size_bytes > 0", name="video_size_positive"),
+        CheckConstraint("video_duration_ms > 0", name="video_duration_positive"),
+        # Cola de revisión: intentos pendientes, los más antiguos primero.
+        Index(
+            "ix_attempts_review_queue",
+            "submitted_at",
+            "id",
+            postgresql_where=text("validation_status = 'pending'"),
+        ),
         UniqueConstraint("participation_id", "number", name="uq_attempts_number"),
         UniqueConstraint("participation_id", "idempotency_key", name="uq_attempts_idempotency"),
         # Como mucho un intento en curso por participación.
@@ -138,6 +174,21 @@ class Attempt(Base):
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     abandoned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     idempotency_key: Mapped[str] = mapped_column(String(100))
+    # Vídeo en el bucket privado (Fase 4): `{user_id}/{attempt_id}.{ext}`.
+    video_path: Mapped[str | None] = mapped_column(String(200))
+    video_content_type: Mapped[str | None] = mapped_column(String(40))
+    video_size_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    # Duración que declara la app (Storage no la mide): la confirma el revisor al ver el vídeo.
+    video_duration_ms: Mapped[int | None] = mapped_column(Integer)
+    # Validación: pending → validated | rejected (definitiva).
+    validation_status: Mapped[str | None] = mapped_column(String(10))
+    # Resultado que acepta el revisor (puede corregir el declarado). Es el que cuenta (R9).
+    validated_value: Mapped[int | None] = mapped_column(BigInteger)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("profiles.id", ondelete="SET NULL")
+    )
+    rejection_reason: Mapped[str | None] = mapped_column(String(300))
 
     participation: Mapped[Participation] = relationship(lazy="raise", back_populates="attempts")
 

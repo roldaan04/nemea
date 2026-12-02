@@ -16,6 +16,7 @@ from app.modules.profiles import service
 from app.modules.profiles.models import AccountDeletion, Profile
 from app.modules.profiles.policy import CURRENT_TERMS_VERSION
 from tests.auth_support import AuthHeaders, FakeSupabaseAdmin
+from tests.storage_support import FakeSupabaseStorage
 
 # Hoy en Madrid es 2026-11-05 a esta hora UTC.
 NOW = datetime(2026, 11, 5, 10, 0, tzinfo=UTC)
@@ -435,7 +436,9 @@ class TestDeleteMe:
         clock = service.Clock(now=NOW, today=NOW.date())
 
         with pytest.raises(OperationalError):
-            service.delete_account(db_session, user_id, fake_admin, clock)
+            service.delete_account(
+                db_session, user_id, fake_admin, clock, storage=FakeSupabaseStorage()
+            )
 
         assert fake_admin.deleted == [user_id]
         incomplete = [

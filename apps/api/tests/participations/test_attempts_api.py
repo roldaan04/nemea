@@ -284,7 +284,7 @@ class TestIsolationAndRetiredChallenges:
         final = play_attempt(client, player.headers, pid, 11)
 
         assert final["state"] == "completed"
-        assert final["best_result"] == 11
+        assert final["attempts"][0]["validation_status"] == "pending"
 
 
 def test_no_endpoint_exposes_another_users_results(

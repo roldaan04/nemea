@@ -77,3 +77,22 @@ def test_participation_endpoints_require_a_session_and_an_idempotency_key() -> N
     state = spec["components"]["schemas"]["ParticipationResponse"]["properties"]["state"]
     assert state["type"] == "string"
     assert "enum" not in state
+
+
+def test_video_and_review_endpoints_are_protected() -> None:
+    spec = build_openapi()
+    paths = spec["paths"]
+
+    for path, method in [
+        ("/attempts/{attempt_id}/video-upload", "post"),
+        ("/admin/attempts", "get"),
+        ("/admin/attempts/{attempt_id}/validate", "post"),
+        ("/admin/attempts/{attempt_id}/reject", "post"),
+    ]:
+        assert paths[path][method]["security"] == [{"HTTPBearer": []}], path
+    assert "403" in paths["/admin/attempts"]["get"]["responses"]
+    # El resultado exige el vídeo ya subido.
+    result = spec["components"]["schemas"]["AttemptResultCreate"]
+    assert set(result["required"]) == {"value", "video"}
+    # Nada de rutas de Storage ni claves en el contrato.
+    assert "sb_secret" not in str(spec)

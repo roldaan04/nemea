@@ -23,12 +23,13 @@ from app.modules.participations.errors import (
     ParticipationNotFoundError,
 )
 from app.modules.participations.models import Attempt, Participation
-from app.modules.participations.schemas import ParticipationCreate
+from app.modules.participations.schemas import ParticipationCreate, VideoConfirmation
 from app.modules.profiles import service as profiles_service
 from app.modules.profiles.errors import ProfileNotFoundError
 from app.modules.profiles.models import Profile
 from tests.challenges.factories import build_challenge
 from tests.participations.support import WEDNESDAY, add_profile, new_key
+from tests.storage_support import FakeSupabaseStorage
 
 MADRID = ZoneInfo("Europe/Madrid")
 CLOCK = profiles_service.Clock(now=WEDNESDAY, today=date(2026, 12, 2))
@@ -136,7 +137,9 @@ def test_starting_a_challenge_while_the_account_is_being_deleted_waits_and_fails
 
     def delete() -> object:
         with committed_sessions() as session:
-            profiles_service.delete_account(session, user_id, admin, CLOCK)
+            profiles_service.delete_account(
+                session, user_id, admin, CLOCK, storage=FakeSupabaseStorage()
+            )
         return "deleted"
 
     def create_during_deletion() -> object:
@@ -162,7 +165,9 @@ def test_deletion_and_creation_racing_never_deadlock_and_leave_nothing_behind(
 
         def delete(user_id: uuid.UUID = user_id) -> object:
             with committed_sessions() as session:
-                profiles_service.delete_account(session, user_id, _SlowAdmin(), CLOCK)
+                profiles_service.delete_account(
+                    session, user_id, _SlowAdmin(), CLOCK, storage=FakeSupabaseStorage()
+                )
             return "deleted"
 
         results = _run_together(
@@ -228,11 +233,22 @@ def test_submit_and_abandon_racing_on_one_attempt_leave_one_consistent_outcome(
         attempt_id = session.scalars(
             select(Attempt.id).where(Attempt.participation_id == pid)
         ).one()
+    storage = FakeSupabaseStorage()
+    storage.put(f"{user_id}/{attempt_id}.mp4", 1024 * 1024)
 
     def submit() -> object:
         with committed_sessions() as session:
             try:
-                return attempts.submit_result(session, user_id, attempt_id, 30, now=WEDNESDAY)
+                return attempts.submit_result(
+                    session,
+                    user_id,
+                    attempt_id,
+                    30,
+                    VideoConfirmation(content_type="video/mp4", duration_ms=30_000),
+                    now=WEDNESDAY,
+                    storage=storage,
+                    max_bytes=50 * 1024 * 1024,
+                )
             except Exception as exc:
                 return exc
 
@@ -250,12 +266,13 @@ def test_submit_and_abandon_racing_on_one_attempt_leave_one_consistent_outcome(
         participation = session.get(Participation, pid)
         assert attempt is not None
         assert participation is not None
+        # Registrado o abandonado, nunca ambas cosas; el mejor resultado espera a la validación.
+        assert participation.best_result is None
         if attempt.status == "submitted":
-            assert participation.best_result == 30
+            assert attempt.validation_status == "pending"
             assert isinstance(results[1], AttemptNotInProgressError)
         else:
             assert attempt.status == "abandoned"
-            assert participation.best_result is None
             assert isinstance(results[0], AttemptNotInProgressError)
 
 
@@ -266,7 +283,9 @@ def test_deleting_the_account_while_starting_an_attempt_removes_everything(
 
     def delete() -> object:
         with committed_sessions() as session:
-            profiles_service.delete_account(session, user_id, _SlowAdmin(), CLOCK)
+            profiles_service.delete_account(
+                session, user_id, _SlowAdmin(), CLOCK, storage=FakeSupabaseStorage()
+            )
         return "deleted"
 
     results = _run_together([delete, partial(_start, committed_sessions, user_id, pid)])
