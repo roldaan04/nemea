@@ -94,7 +94,9 @@ def committed_sessions(engine: Engine) -> Iterator[sessionmaker[Session]]:
     """Sesiones con commits REALES (tests de concurrencia). Limpia las tablas al terminar."""
     yield create_session_factory(engine)
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE profiles, account_deletions"))
+        connection.execute(
+            text("TRUNCATE participations, profiles, account_deletions, challenges CASCADE")
+        )
 
 
 @pytest.fixture(scope="session")

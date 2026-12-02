@@ -55,3 +55,25 @@ def test_production_publishes_neither_docs_nor_the_schema(
 def test_other_environments_keep_the_interactive_docs(test_settings: Settings, path: str) -> None:
     with TestClient(create_app(test_settings)) as client:
         assert client.get(path).status_code == 200
+
+
+def test_participation_endpoints_require_a_session_and_an_idempotency_key() -> None:
+    spec = build_openapi()
+    paths = spec["paths"]
+
+    for path, method in [
+        ("/league/week", "get"),
+        ("/participations", "get"),
+        ("/participations", "post"),
+        ("/participations/{participation_id}", "get"),
+        ("/challenges/{challenge_id}/availability", "get"),
+    ]:
+        assert paths[path][method]["security"] == [{"HTTPBearer": []}], path
+    create = paths["/participations"]["post"]
+    key = next(p for p in create["parameters"] if p["name"] == "Idempotency-Key")
+    assert key["in"] == "header"
+    assert key["required"] is True
+    # `state` puede crecer (validación en la Fase 4): string, no enum cerrado.
+    state = spec["components"]["schemas"]["ParticipationResponse"]["properties"]["state"]
+    assert state["type"] == "string"
+    assert "enum" not in state

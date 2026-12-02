@@ -1,0 +1,93 @@
+"""Contratos de Liga y participaciones.
+
+Solo se exponen datos del usuario del token: ningún esquema contiene resultados de otros.
+`state` y los `reason` se publican como `string` (pueden crecer, p. ej. con la validación de la
+Fase 4) para no romper apps instaladas.
+"""
+
+import uuid
+from datetime import date, datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+ParticipationMode = Literal["league", "free"]
+
+
+class ParticipationCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    challenge_id: uuid.UUID
+    mode: ParticipationMode = Field(description="R1: se elige antes del primer intento y no cambia")
+
+
+class ParticipationChallenge(BaseModel):
+    """Datos del reto para pintar la participación (los competitivos van en la participación)."""
+
+    id: uuid.UUID
+    slug: str
+    title: str
+    unit_label: str | None
+    image_url: str | None
+
+
+class ParticipationResponse(BaseModel):
+    id: uuid.UUID
+    challenge: ParticipationChallenge
+    mode: ParticipationMode
+    state: str = Field(description="`active`, `completed` o `expired` (ADR 0004). Puede crecer.")
+    league_week_start: date | None = Field(description="Lunes de la semana de Liga (Madrid)")
+    slot: int | None = Field(description="Hueco de Liga (1–3); nulo en Libres")
+    closes_at: datetime | None = Field(description="Fin de la semana de Liga; nulo en Libres")
+    max_attempts: int = Field(description="Copia del reto al crear la participación (R6)")
+    metric_kind: str
+    better: Literal["higher", "lower"]
+    best_result: int | None = Field(
+        description="Mejor resultado registrado (R9): repeticiones o milisegundos. Provisional "
+        "hasta la validación por vídeo (Fase 4)."
+    )
+    created_at: datetime
+    completed_at: datetime | None
+
+
+class ParticipationPage(BaseModel):
+    items: list[ParticipationResponse]
+    next_cursor: str | None = Field(description="Cursor opaco ligado al filtro `state` usado")
+
+
+class LeagueSlot(BaseModel):
+    slot: int
+    participation: ParticipationResponse | None
+
+
+class LeagueWeekResponse(BaseModel):
+    """Semana de Liga del usuario. El número de huecos lo decide el backend (R2)."""
+
+    week_start: date
+    starts_at: datetime
+    resets_at: datetime = Field(description="Instante (UTC) en que se reinician los huecos (R4)")
+    slots_total: int
+    slots_used: int
+    slots: list[LeagueSlot]
+
+
+class ModeAvailability(BaseModel):
+    available: bool
+    reason: str | None = Field(
+        description="Liga: `challenge_unavailable`, `not_eligible`, `already_used_this_week` o "
+        "`slots_exhausted`. Libre: `challenge_unavailable` o `participation_active`."
+    )
+
+
+class ChallengeAvailability(BaseModel):
+    """Qué puede hacer el usuario con un reto. Lo decide la API; el móvil solo lo muestra."""
+
+    challenge_id: uuid.UUID
+    league: ModeAvailability
+    free: ModeAvailability
+    league_slots_used: int
+    league_slots_total: int
+    league_resets_at: datetime
+    open_participations: list[ParticipationResponse] = Field(
+        description="Participaciones abiertas del usuario en este reto, para «Continuar»"
+    )

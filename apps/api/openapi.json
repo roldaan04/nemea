@@ -1,6 +1,54 @@
 {
   "components": {
     "schemas": {
+      "ChallengeAvailability": {
+        "description": "Qué puede hacer el usuario con un reto. Lo decide la API; el móvil solo lo muestra.",
+        "properties": {
+          "challenge_id": {
+            "format": "uuid",
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "free": {
+            "$ref": "#/components/schemas/ModeAvailability"
+          },
+          "league": {
+            "$ref": "#/components/schemas/ModeAvailability"
+          },
+          "league_resets_at": {
+            "format": "date-time",
+            "title": "League Resets At",
+            "type": "string"
+          },
+          "league_slots_total": {
+            "title": "League Slots Total",
+            "type": "integer"
+          },
+          "league_slots_used": {
+            "title": "League Slots Used",
+            "type": "integer"
+          },
+          "open_participations": {
+            "description": "Participaciones abiertas del usuario en este reto, para «Continuar»",
+            "items": {
+              "$ref": "#/components/schemas/ParticipationResponse"
+            },
+            "title": "Open Participations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "league",
+          "free",
+          "league_slots_used",
+          "league_slots_total",
+          "league_resets_at",
+          "open_participations"
+        ],
+        "title": "ChallengeAvailability",
+        "type": "object"
+      },
       "ChallengeDetail": {
         "description": "Ficha completa del reto: reglas, validación, técnica, calentamiento y seguridad.",
         "properties": {
@@ -384,6 +432,76 @@
         "title": "HealthResponse",
         "type": "object"
       },
+      "LeagueSlot": {
+        "properties": {
+          "participation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParticipationResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slot",
+          "participation"
+        ],
+        "title": "LeagueSlot",
+        "type": "object"
+      },
+      "LeagueWeekResponse": {
+        "description": "Semana de Liga del usuario. El número de huecos lo decide el backend (R2).",
+        "properties": {
+          "resets_at": {
+            "description": "Instante (UTC) en que se reinician los huecos (R4)",
+            "format": "date-time",
+            "title": "Resets At",
+            "type": "string"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/LeagueSlot"
+            },
+            "title": "Slots",
+            "type": "array"
+          },
+          "slots_total": {
+            "title": "Slots Total",
+            "type": "integer"
+          },
+          "slots_used": {
+            "title": "Slots Used",
+            "type": "integer"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "starts_at",
+          "resets_at",
+          "slots_total",
+          "slots_used",
+          "slots"
+        ],
+        "title": "LeagueWeekResponse",
+        "type": "object"
+      },
       "MeResponse": {
         "description": "Perfil propio. Nunca incluye `birth_date`.",
         "properties": {
@@ -462,6 +580,261 @@
           "username_change_available_at"
         ],
         "title": "MeResponse",
+        "type": "object"
+      },
+      "ModeAvailability": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Liga: `challenge_unavailable`, `not_eligible`, `already_used_this_week` o `slots_exhausted`. Libre: `challenge_unavailable` o `participation_active`.",
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "available",
+          "reason"
+        ],
+        "title": "ModeAvailability",
+        "type": "object"
+      },
+      "ParticipationChallenge": {
+        "description": "Datos del reto para pintar la participación (los competitivos van en la participación).",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Label"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "unit_label",
+          "image_url"
+        ],
+        "title": "ParticipationChallenge",
+        "type": "object"
+      },
+      "ParticipationCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "challenge_id": {
+            "format": "uuid",
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "mode": {
+            "description": "R1: se elige antes del primer intento y no cambia",
+            "enum": [
+              "league",
+              "free"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "mode"
+        ],
+        "title": "ParticipationCreate",
+        "type": "object"
+      },
+      "ParticipationPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ParticipationResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cursor opaco ligado al filtro `state` usado",
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ParticipationPage",
+        "type": "object"
+      },
+      "ParticipationResponse": {
+        "properties": {
+          "best_result": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mejor resultado registrado (R9): repeticiones o milisegundos. Provisional hasta la validación por vídeo (Fase 4).",
+            "title": "Best Result"
+          },
+          "better": {
+            "enum": [
+              "higher",
+              "lower"
+            ],
+            "title": "Better",
+            "type": "string"
+          },
+          "challenge": {
+            "$ref": "#/components/schemas/ParticipationChallenge"
+          },
+          "closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fin de la semana de Liga; nulo en Libres",
+            "title": "Closes At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "league_week_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lunes de la semana de Liga (Madrid)",
+            "title": "League Week Start"
+          },
+          "max_attempts": {
+            "description": "Copia del reto al crear la participación (R6)",
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "metric_kind": {
+            "title": "Metric Kind",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "league",
+              "free"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hueco de Liga (1–3); nulo en Libres",
+            "title": "Slot"
+          },
+          "state": {
+            "description": "`active`, `completed` o `expired` (ADR 0004). Puede crecer.",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "challenge",
+          "mode",
+          "state",
+          "league_week_start",
+          "slot",
+          "closes_at",
+          "max_attempts",
+          "metric_kind",
+          "better",
+          "best_result",
+          "created_at",
+          "completed_at"
+        ],
+        "title": "ParticipationResponse",
         "type": "object"
       },
       "ProfileCreate": {
@@ -876,6 +1249,85 @@
         ]
       }
     },
+    "/challenges/{challenge_id}/availability": {
+      "get": {
+        "description": "Disponibilidad de Liga y Libre para el usuario, con el motivo si no lo está, y sus participaciones abiertas en el reto (para «Continuar»).",
+        "operationId": "get_challenge_availability",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "challenge_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Challenge Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeAvailability"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Qué puedo hacer con este reto",
+        "tags": [
+          "participations"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "description": "Indica que el proceso está vivo. No consulta dependencias externas.",
@@ -947,6 +1399,53 @@
         "summary": "Readiness",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/league/week": {
+      "get": {
+        "description": "Huecos de Liga de la semana actual (lunes 00:00 a lunes 00:00, hora de Madrid).",
+        "operationId": "get_league_week",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeagueWeekResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mi semana de Liga",
+        "tags": [
+          "participations"
         ]
       }
     },
@@ -1257,6 +1756,301 @@
         "summary": "Crear mi perfil",
         "tags": [
           "profiles"
+        ]
+      }
+    },
+    "/participations": {
+      "get": {
+        "description": "Participaciones propias, las más recientes primero. `state=active` o `state=finished` filtran; el cursor va ligado al filtro con el que se obtuvo.",
+        "operationId": "list_participations",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "finished"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipationPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mis retos",
+        "tags": [
+          "participations"
+        ]
+      },
+      "post": {
+        "description": "En Liga gasta un hueco de la semana al confirmar y no se puede deshacer. Idempotente con `Idempotency-Key`: un reintento devuelve la misma participación con el mismo código (201).",
+        "operationId": "create_participation",
+        "parameters": [
+          {
+            "description": "Única por intención del usuario. Repetirla con el mismo contenido devuelve la misma participación; con otro contenido, 409 `idempotency_key_reused`.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Única por intención del usuario. Repetirla con el mismo contenido devuelve la misma participación; con otro contenido, 409 `idempotency_key_reused`.",
+              "pattern": "^[A-Za-z0-9_-]{8,100}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParticipationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicto con el estado actual"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demasiadas peticiones"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Empezar un reto (Liga o Libre)",
+        "tags": [
+          "participations"
+        ]
+      }
+    },
+    "/participations/{participation_id}": {
+      "get": {
+        "operationId": "get_participation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "participation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Participation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Una de mis participaciones",
+        "tags": [
+          "participations"
         ]
       }
     },

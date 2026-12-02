@@ -20,7 +20,7 @@ def seeded_database(
     monkeypatch.setenv("DATABASE_URL", test_settings.database_url)
     yield engine
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE challenges"))
+        connection.execute(text("TRUNCATE challenges CASCADE"))
 
 
 def test_seed_command_is_idempotent_and_reports_what_it_did(

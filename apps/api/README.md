@@ -43,6 +43,7 @@ app/
   modules/<dominio>/   router → service → models (ver app/modules/README.md)
     profiles/          identidad y perfil (ver su README)
     challenges/        catálogo de retos y su seed versionado (ver su README)
+    participations/    Liga semanal y participaciones (ver su README)
   scripts/export_openapi.py   genera openapi.json (contrato del cliente móvil)
   scripts/seed_challenges.py  sincroniza el catálogo de retos con la BD de la API
 migrations/            Alembic (única autoridad de migraciones)
@@ -65,7 +66,7 @@ y lleva la cabecera `X-Request-ID` (también en los 500). Nunca incluye trazas n
 | BD no disponible (`/health/ready`) | 503 | `database_unavailable` |
 | Error inesperado | 500 | `internal_error` |
 
-## Endpoints (Fases 1 y 2)
+## Endpoints (Fases 1–3)
 
 | Método | Ruta | Descripción |
 |---|---|---|
@@ -78,6 +79,10 @@ y lleva la cabecera `X-Request-ID` (también en los 500). Nunca incluye trazas n
 | GET | `/challenges` | Catálogo publicado (filtro `league_eligible`, cursor ligado al filtro) |
 | GET | `/challenges/highlights` | Destacados y recomendados de Inicio |
 | GET | `/challenges/{challenge_id}` | Ficha completa del reto (404 `challenge_not_found`) |
+| GET | `/league/week` | Mis huecos de Liga de la semana (lunes 00:00 Madrid) y cuándo se reinician |
+| GET | `/challenges/{challenge_id}/availability` | Qué puedo hacer con un reto (Liga/Libre, motivo) y mis participaciones abiertas |
+| POST | `/participations` | Empezar un reto como Liga o Libre (`Idempotency-Key` obligatoria) |
+| GET | `/participations`, `/participations/{id}` | Mis retos (solo los propios; cursor ligado al filtro `state`) |
 
 Todos salvo `/health*` requieren `Authorization: Bearer <access token de Supabase Auth>`.
 

@@ -1,15 +1,22 @@
 """Seed del catálogo: datos válidos y sincronización idempotente por slug."""
 
 import dataclasses
+from typing import Any
 
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.modules.challenges.catalog_sync import SyncReport, sync_catalog
+from app.modules.challenges.catalog_sync import (
+    CompetitiveFieldChangeError,
+    SyncReport,
+    sync_catalog,
+)
 from app.modules.challenges.models import Challenge
 from app.modules.challenges.seed_data import CHALLENGES, KNOWN_DISCIPLINES, ChallengeSeed
+from app.modules.participations.models import Participation
 from tests.challenges.factories import add_challenge
+from tests.participations.support import add_profile, new_key
 
 PUBLISHED = [seed for seed in CHALLENGES if seed.status == "published"]
 
@@ -92,3 +99,64 @@ def test_pull_ups_safety_asks_to_check_the_bar_holds_your_weight() -> None:
 
     assert pull_ups.safety is not None
     assert any("comprueba que la barra aguanta tu peso" in item.lower() for item in pull_ups.safety)
+
+
+class TestCompetitiveFieldsOfPlayedChallenges:
+    """ADR 0003 §7: un reto ya jugado no cambia sus campos competitivos."""
+
+    def _play(self, db_session: Session, slug: str) -> None:
+        challenge = db_session.scalars(select(Challenge).where(Challenge.slug == slug)).one()
+        db_session.add(
+            Participation(
+                user_id=add_profile(db_session),
+                challenge_id=challenge.id,
+                mode="free",
+                max_attempts=challenge.max_attempts or 1,
+                metric_kind=challenge.metric_kind or "count",
+                better=challenge.better or "higher",
+                idempotency_key=new_key(),
+            )
+        )
+        db_session.flush()
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("max_attempts", 5),
+            ("metric_kind", "time"),
+            ("better", "lower"),
+            ("league_eligible", False),
+            ("time_limit_seconds", 30),
+        ],
+    )
+    def test_changing_a_competitive_field_of_a_played_challenge_is_refused(
+        self, db_session: Session, field: str, value: Any
+    ) -> None:
+        sync_catalog(db_session, CHALLENGES)
+        played = next(seed for seed in CHALLENGES if seed.slug == "triples-seguidos")
+        self._play(db_session, played.slug)
+
+        changed = dataclasses.replace(played, **{field: value})
+        with pytest.raises(CompetitiveFieldChangeError) as error:
+            sync_catalog(db_session, [changed])
+
+        assert error.value.changes == {"triples-seguidos": [field]}
+
+    def test_content_of_a_played_challenge_can_still_change(self, db_session: Session) -> None:
+        sync_catalog(db_session, CHALLENGES)
+        played = next(seed for seed in CHALLENGES if seed.slug == "triples-seguidos")
+        self._play(db_session, played.slug)
+
+        report = sync_catalog(db_session, [dataclasses.replace(played, title="Triples")])
+
+        assert report.updated == 1
+
+    def test_competitive_fields_of_unplayed_challenges_can_change(
+        self, db_session: Session
+    ) -> None:
+        sync_catalog(db_session, CHALLENGES)
+        unplayed = next(seed for seed in CHALLENGES if seed.slug == "dominadas")
+
+        report = sync_catalog(db_session, [dataclasses.replace(unplayed, max_attempts=3)])
+
+        assert report.updated == 1
