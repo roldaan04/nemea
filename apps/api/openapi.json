@@ -1,6 +1,93 @@
 {
   "components": {
     "schemas": {
+      "AttemptResponse": {
+        "properties": {
+          "abandoned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abandoned At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "result_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Repeticiones o milisegundos. Provisional hasta la validación (Fase 4).",
+            "title": "Result Value"
+          },
+          "started_at": {
+            "description": "Hora del servidor al empezar el intento",
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "description": "`in_progress`, `submitted` o `abandoned`. Puede crecer.",
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hora del servidor al registrar el resultado",
+            "title": "Submitted At"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "result_value",
+          "started_at",
+          "submitted_at",
+          "abandoned_at"
+        ],
+        "title": "AttemptResponse",
+        "type": "object"
+      },
+      "AttemptResultCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "description": "Repeticiones (`count`) o milisegundos (`time`). Registro manual provisional.",
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "title": "AttemptResultCreate",
+        "type": "object"
+      },
       "ChallengeAvailability": {
         "description": "Qué puede hacer el usuario con un reto. Lo decide la API; el móvil solo lo muestra.",
         "properties": {
@@ -713,6 +800,32 @@
       },
       "ParticipationResponse": {
         "properties": {
+          "attempt_in_progress_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Intento en curso, para «Continuar intento»",
+            "title": "Attempt In Progress Id"
+          },
+          "attempts": {
+            "description": "Intentos en orden",
+            "items": {
+              "$ref": "#/components/schemas/AttemptResponse"
+            },
+            "title": "Attempts",
+            "type": "array"
+          },
+          "attempts_used": {
+            "description": "Intentos empezados (en curso o cerrados)",
+            "title": "Attempts Used",
+            "type": "integer"
+          },
           "best_result": {
             "anyOf": [
               {
@@ -832,7 +945,10 @@
           "better",
           "best_result",
           "created_at",
-          "completed_at"
+          "completed_at",
+          "attempts",
+          "attempts_used",
+          "attempt_in_progress_id"
         ],
         "title": "ParticipationResponse",
         "type": "object"
@@ -1019,6 +1135,214 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/attempts/{attempt_id}/abandon": {
+      "post": {
+        "description": "Cierra el intento en curso sin resultado; cuenta como gastado. Idempotente.",
+        "operationId": "abandon_attempt",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicto con el estado actual"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demasiadas peticiones"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abandonar un intento",
+        "tags": [
+          "participations"
+        ]
+      }
+    },
+    "/attempts/{attempt_id}/result": {
+      "post": {
+        "description": "Registro manual y provisional (la validación por vídeo llega en la Fase 4): repeticiones o milisegundos. Repetir el mismo valor es idempotente; otro valor, 409. Si la semana de Liga terminó, el intento queda abandonado y no admite resultado.",
+        "operationId": "submit_attempt_result",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptResultCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicto con el estado actual"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demasiadas peticiones"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Registrar el resultado de un intento",
+        "tags": [
+          "participations"
+        ]
+      }
+    },
     "/challenges": {
       "get": {
         "description": "Retos publicados, ordenados por el catálogo y paginados con cursor. `league_eligible=true` filtra los retos de Liga; `false`, los «Solo libre». El cursor va ligado al filtro con el que se obtuvo.",
@@ -2049,6 +2373,117 @@
           }
         ],
         "summary": "Una de mis participaciones",
+        "tags": [
+          "participations"
+        ]
+      }
+    },
+    "/participations/{participation_id}/attempts": {
+      "post": {
+        "description": "Crea el intento N con la hora del servidor. Empezado cuenta como gastado aunque no se registre. Idempotente con `Idempotency-Key`. Devuelve la participación actualizada.",
+        "operationId": "start_attempt",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "participation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Participation Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Única por intención del usuario. Repetirla con el mismo contenido devuelve la misma participación; con otro contenido, 409 `idempotency_key_reused`.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "description": "Única por intención del usuario. Repetirla con el mismo contenido devuelve la misma participación; con otro contenido, 409 `idempotency_key_reused`.",
+              "pattern": "^[A-Za-z0-9_-]{8,100}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicto con el estado actual"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demasiadas peticiones"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Empezar el siguiente intento",
         "tags": [
           "participations"
         ]

@@ -31,6 +31,26 @@ class ParticipationChallenge(BaseModel):
     image_url: str | None
 
 
+class AttemptResponse(BaseModel):
+    id: uuid.UUID
+    number: int
+    status: str = Field(description="`in_progress`, `submitted` o `abandoned`. Puede crecer.")
+    result_value: int | None = Field(
+        description="Repeticiones o milisegundos. Provisional hasta la validación (Fase 4)."
+    )
+    started_at: datetime = Field(description="Hora del servidor al empezar el intento")
+    submitted_at: datetime | None = Field(description="Hora del servidor al registrar el resultado")
+    abandoned_at: datetime | None
+
+
+class AttemptResultCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    value: int = Field(
+        description="Repeticiones (`count`) o milisegundos (`time`). Registro manual provisional."
+    )
+
+
 class ParticipationResponse(BaseModel):
     id: uuid.UUID
     challenge: ParticipationChallenge
@@ -48,6 +68,11 @@ class ParticipationResponse(BaseModel):
     )
     created_at: datetime
     completed_at: datetime | None
+    attempts: list[AttemptResponse] = Field(description="Intentos en orden")
+    attempts_used: int = Field(description="Intentos empezados (en curso o cerrados)")
+    attempt_in_progress_id: uuid.UUID | None = Field(
+        description="Intento en curso, para «Continuar intento»"
+    )
 
 
 class ParticipationPage(BaseModel):

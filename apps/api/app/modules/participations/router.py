@@ -13,9 +13,10 @@ from app.core.database import get_db
 from app.core.errors import error_responses
 from app.core.rate_limit import RateLimit
 from app.modules.challenges.service import media_base_url
-from app.modules.participations import service
+from app.modules.participations import attempts, service
 from app.modules.participations.policy import IDEMPOTENCY_KEY_PATTERN
 from app.modules.participations.schemas import (
+    AttemptResultCreate,
     ChallengeAvailability,
     LeagueWeekResponse,
     ParticipationCreate,
@@ -164,4 +165,75 @@ def get_participation(
     media_url: MediaUrl,
 ) -> ParticipationResponse:
     participation = service.get_participation(session, user.id, participation_id)
+    return service.to_response(participation, now, media_url)
+
+
+_attempt_limit = RateLimit("attempt_write", limit=60, window_seconds=60)
+
+
+@router.post(
+    "/participations/{participation_id}/attempts",
+    summary="Empezar el siguiente intento",
+    description="Crea el intento N con la hora del servidor. Empezado cuenta como gastado aunque "
+    "no se registre. Idempotente con `Idempotency-Key`. Devuelve la participación actualizada.",
+    response_model=ParticipationResponse,
+    status_code=status.HTTP_201_CREATED,
+    responses=error_responses(401, 404, 409, 422, 429),
+    dependencies=[Depends(_attempt_limit)],
+)
+def start_attempt(
+    *,
+    participation_id: uuid.UUID,
+    idempotency_key: IdempotencyKey,
+    user: CurrentUser,
+    session: DbSession,
+    now: Now,
+    media_url: MediaUrl,
+) -> ParticipationResponse:
+    participation = attempts.start_attempt(
+        session, user.id, participation_id, idempotency_key, now=now
+    )
+    return service.to_response(participation, now, media_url)
+
+
+@router.post(
+    "/attempts/{attempt_id}/result",
+    summary="Registrar el resultado de un intento",
+    description="Registro manual y provisional (la validación por vídeo llega en la Fase 4): "
+    "repeticiones o milisegundos. Repetir el mismo valor es idempotente; otro valor, 409. Si la "
+    "semana de Liga terminó, el intento queda abandonado y no admite resultado.",
+    response_model=ParticipationResponse,
+    responses=error_responses(401, 404, 409, 422, 429),
+    dependencies=[Depends(_attempt_limit)],
+)
+def submit_attempt_result(
+    *,
+    attempt_id: uuid.UUID,
+    data: AttemptResultCreate,
+    user: CurrentUser,
+    session: DbSession,
+    now: Now,
+    media_url: MediaUrl,
+) -> ParticipationResponse:
+    participation = attempts.submit_result(session, user.id, attempt_id, data.value, now=now)
+    return service.to_response(participation, now, media_url)
+
+
+@router.post(
+    "/attempts/{attempt_id}/abandon",
+    summary="Abandonar un intento",
+    description="Cierra el intento en curso sin resultado; cuenta como gastado. Idempotente.",
+    response_model=ParticipationResponse,
+    responses=error_responses(401, 404, 409, 422, 429),
+    dependencies=[Depends(_attempt_limit)],
+)
+def abandon_attempt(
+    *,
+    attempt_id: uuid.UUID,
+    user: CurrentUser,
+    session: DbSession,
+    now: Now,
+    media_url: MediaUrl,
+) -> ParticipationResponse:
+    participation = attempts.abandon_attempt(session, user.id, attempt_id, now=now)
     return service.to_response(participation, now, media_url)

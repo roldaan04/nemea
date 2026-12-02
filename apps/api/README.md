@@ -83,6 +83,8 @@ y lleva la cabecera `X-Request-ID` (también en los 500). Nunca incluye trazas n
 | GET | `/challenges/{challenge_id}/availability` | Qué puedo hacer con un reto (Liga/Libre, motivo) y mis participaciones abiertas |
 | POST | `/participations` | Empezar un reto como Liga o Libre (`Idempotency-Key` obligatoria) |
 | GET | `/participations`, `/participations/{id}` | Mis retos (solo los propios; cursor ligado al filtro `state`) |
+| POST | `/participations/{id}/attempts` | Empezar el siguiente intento (`Idempotency-Key`, hora del servidor) |
+| POST | `/attempts/{id}/result`, `/attempts/{id}/abandon` | Registrar el resultado (manual, provisional) o abandonar el intento |
 
 Todos salvo `/health*` requieren `Authorization: Bearer <access token de Supabase Auth>`.
 

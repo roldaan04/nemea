@@ -15,9 +15,14 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.modules.participations import service
-from app.modules.participations.errors import LeagueSlotsExhaustedError
-from app.modules.participations.models import Participation
+from app.modules.participations import attempts, service
+from app.modules.participations.errors import (
+    AttemptInProgressError,
+    AttemptNotInProgressError,
+    LeagueSlotsExhaustedError,
+    ParticipationNotFoundError,
+)
+from app.modules.participations.models import Attempt, Participation
 from app.modules.participations.schemas import ParticipationCreate
 from app.modules.profiles import service as profiles_service
 from app.modules.profiles.errors import ProfileNotFoundError
@@ -171,3 +176,102 @@ def test_deletion_and_creation_racing_never_deadlock_and_leave_nothing_behind(
         assert _count(committed_sessions, user_id) == 0
         with committed_sessions() as session:
             assert session.get(Profile, user_id) is None
+
+
+def _free_participation(
+    sessions: sessionmaker[Session], max_attempts: int = 2
+) -> tuple[uuid.UUID, uuid.UUID]:
+    with sessions() as session:
+        user_id = add_profile(session)
+        challenge = build_challenge(max_attempts=max_attempts)
+        session.add(challenge)
+        session.commit()
+        participation = service.create_participation(
+            session,
+            user_id,
+            ParticipationCreate(challenge_id=challenge.id, mode="free"),
+            new_key(),
+            now=WEDNESDAY,
+            business_timezone=MADRID,
+        )
+        return user_id, participation.id
+
+
+def _start(sessions: sessionmaker[Session], user_id: uuid.UUID, pid: uuid.UUID) -> object:
+    with sessions() as session:
+        try:
+            return attempts.start_attempt(session, user_id, pid, new_key(), now=WEDNESDAY)
+        except Exception as exc:
+            return exc
+
+
+def test_two_simultaneous_starts_open_a_single_attempt(
+    committed_sessions: sessionmaker[Session],
+) -> None:
+    user_id, pid = _free_participation(committed_sessions)
+
+    results = _run_together([partial(_start, committed_sessions, user_id, pid) for _ in range(2)])
+
+    assert sum(isinstance(r, AttemptInProgressError) for r in results) == 1
+    with committed_sessions() as session:
+        rows = session.scalars(select(Attempt).where(Attempt.participation_id == pid)).all()
+        assert [(a.number, a.status) for a in rows] == [(1, "in_progress")]
+
+
+def test_submit_and_abandon_racing_on_one_attempt_leave_one_consistent_outcome(
+    committed_sessions: sessionmaker[Session],
+) -> None:
+    user_id, pid = _free_participation(committed_sessions)
+    started = _start(committed_sessions, user_id, pid)
+    assert not isinstance(started, Exception)
+    with committed_sessions() as session:
+        attempt_id = session.scalars(
+            select(Attempt.id).where(Attempt.participation_id == pid)
+        ).one()
+
+    def submit() -> object:
+        with committed_sessions() as session:
+            try:
+                return attempts.submit_result(session, user_id, attempt_id, 30, now=WEDNESDAY)
+            except Exception as exc:
+                return exc
+
+    def abandon() -> object:
+        with committed_sessions() as session:
+            try:
+                return attempts.abandon_attempt(session, user_id, attempt_id, now=WEDNESDAY)
+            except Exception as exc:
+                return exc
+
+    results = _run_together([submit, abandon])
+
+    with committed_sessions() as session:
+        attempt = session.get(Attempt, attempt_id)
+        participation = session.get(Participation, pid)
+        assert attempt is not None
+        assert participation is not None
+        if attempt.status == "submitted":
+            assert participation.best_result == 30
+            assert isinstance(results[1], AttemptNotInProgressError)
+        else:
+            assert attempt.status == "abandoned"
+            assert participation.best_result is None
+            assert isinstance(results[0], AttemptNotInProgressError)
+
+
+def test_deleting_the_account_while_starting_an_attempt_removes_everything(
+    committed_sessions: sessionmaker[Session],
+) -> None:
+    user_id, pid = _free_participation(committed_sessions)
+
+    def delete() -> object:
+        with committed_sessions() as session:
+            profiles_service.delete_account(session, user_id, _SlowAdmin(), CLOCK)
+        return "deleted"
+
+    results = _run_together([delete, partial(_start, committed_sessions, user_id, pid)])
+
+    assert isinstance(results[1], Participation | ParticipationNotFoundError)
+    with committed_sessions() as session:
+        assert session.get(Participation, pid) is None
+        assert session.scalars(select(Attempt).where(Attempt.participation_id == pid)).all() == []

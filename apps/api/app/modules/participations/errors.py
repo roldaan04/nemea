@@ -75,3 +75,68 @@ class InvalidParticipationCursorError(AppError):
             "No hemos podido cargar más retos. Vuelve a abrir el listado.",
             status.HTTP_422_UNPROCESSABLE_CONTENT,
         )
+
+
+class AttemptNotFoundError(AppError):
+    """También para intentos de otro usuario: no se revela que existen."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "attempt_not_found", "No encontramos ese intento.", status.HTTP_404_NOT_FOUND
+        )
+
+
+class ParticipationClosedError(AppError):
+    """La participación ya no admite intentos: terminada o semana de Liga cerrada."""
+
+    def __init__(self, state: str) -> None:
+        super().__init__(
+            "participation_closed",
+            "Este reto ya está cerrado: no admite más intentos ni resultados.",
+            status.HTTP_409_CONFLICT,
+            details={"state": state},
+        )
+
+
+class AttemptLimitReachedError(AppError):
+    """Regla R7: los intentos no se compran ni se amplían."""
+
+    def __init__(self, max_attempts: int) -> None:
+        super().__init__(
+            "attempt_limit_reached",
+            "Ya has usado todos los intentos de este reto.",
+            status.HTTP_409_CONFLICT,
+            details={"max_attempts": max_attempts},
+        )
+
+
+class AttemptInProgressError(AppError):
+    def __init__(self, attempt_id: uuid.UUID) -> None:
+        super().__init__(
+            "attempt_in_progress",
+            "Tienes un intento en curso. Termínalo o abandónalo antes de empezar otro.",
+            status.HTTP_409_CONFLICT,
+            details={"attempt_id": str(attempt_id)},
+        )
+
+
+class AttemptNotInProgressError(AppError):
+    def __init__(self, status_value: str) -> None:
+        super().__init__(
+            "attempt_not_in_progress",
+            "Este intento ya está cerrado.",
+            status.HTTP_409_CONFLICT,
+            details={"status": status_value},
+        )
+
+
+class ResultOutOfRangeError(AppError):
+    """Cotas técnicas provisionales (no regla de producto) del resultado manual."""
+
+    def __init__(self, minimum: int, maximum: int) -> None:
+        super().__init__(
+            "result_out_of_range",
+            "Revisa el resultado: el valor no es válido.",
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            details={"min": minimum, "max": maximum},
+        )

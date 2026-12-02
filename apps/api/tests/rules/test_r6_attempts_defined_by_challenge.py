@@ -12,11 +12,14 @@ import uuid
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.modules.challenges.models import Challenge
 from tests.auth_support import AuthHeaders
 from tests.challenges.factories import add_challenge
+from tests.participations.support import add_profile, start
 
 
 @pytest.mark.parametrize("max_attempts", [0, -1, None])
@@ -56,3 +59,18 @@ def test_every_user_sees_the_same_catalog(
         second = client.get(path, headers=second_user)
         assert first.status_code == second.status_code == 200
         assert first.json() == second.json(), path
+
+
+def test_a_participation_keeps_the_attempts_it_started_with(
+    client: TestClient, db_session: Session, auth_headers: AuthHeaders
+) -> None:
+    """ADR 0003 §7: la participación copia `max_attempts`; cambiar el reto no la afecta."""
+    user_id = add_profile(db_session)
+    headers = auth_headers(user_id)
+    challenge = add_challenge(db_session, max_attempts=2)
+    created = start(client, headers, challenge.id, "free").json()
+
+    db_session.execute(update(Challenge).where(Challenge.id == challenge.id).values(max_attempts=5))
+    fetched = client.get(f"/participations/{created['id']}", headers=headers).json()
+
+    assert created["max_attempts"] == fetched["max_attempts"] == 2

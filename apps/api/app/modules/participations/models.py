@@ -91,6 +91,65 @@ class Participation(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     challenge: Mapped[Challenge] = relationship(lazy="raise")
+    attempts: Mapped[list["Attempt"]] = relationship(
+        lazy="raise", order_by="Attempt.number", back_populates="participation"
+    )
+
+
+class Attempt(Base):
+    """Intento de una participación (Fase 3: resultado manual y provisional).
+
+    Un intento empezado cuenta como gastado aunque no se registre (antitrampas): solo puede
+    acabar `submitted` (con resultado) o `abandoned` (sin él). Las fechas las pone el servidor.
+    """
+
+    __tablename__ = "attempts"
+    __table_args__ = (
+        CheckConstraint("status IN ('in_progress', 'submitted', 'abandoned')", name="status_valid"),
+        CheckConstraint("number >= 1", name="number_positive"),
+        CheckConstraint("result_value >= 0", name="result_non_negative"),
+        CheckConstraint(
+            "(status = 'in_progress' AND result_value IS NULL AND submitted_at IS NULL "
+            "AND abandoned_at IS NULL) OR (status = 'submitted' AND result_value IS NOT NULL "
+            "AND submitted_at IS NOT NULL AND abandoned_at IS NULL) OR (status = 'abandoned' "
+            "AND result_value IS NULL AND submitted_at IS NULL AND abandoned_at IS NOT NULL)",
+            name="fields_match_status",
+        ),
+        UniqueConstraint("participation_id", "number", name="uq_attempts_number"),
+        UniqueConstraint("participation_id", "idempotency_key", name="uq_attempts_idempotency"),
+        # Como mucho un intento en curso por participación.
+        Index(
+            "uq_attempts_one_in_progress",
+            "participation_id",
+            unique=True,
+            postgresql_where=text("status = 'in_progress'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    participation_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("participations.id", ondelete="CASCADE")
+    )
+    number: Mapped[int] = mapped_column(SmallInteger)
+    status: Mapped[str] = mapped_column(String(12))
+    # Repeticiones o milisegundos (según `metric_kind` de la participación).
+    result_value: Mapped[int | None] = mapped_column(BigInteger)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    abandoned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    idempotency_key: Mapped[str] = mapped_column(String(100))
+
+    participation: Mapped[Participation] = relationship(lazy="raise", back_populates="attempts")
+
+
+def attempt_status_of(attempt: Attempt, participation: Participation, now: datetime) -> str:
+    """Estado efectivo del intento: uno en curso cuya Liga ya cerró está `abandoned` (ADR 0004).
+
+    La primera escritura posterior lo persiste; hasta entonces, la lectura ya lo muestra igual.
+    """
+    if attempt.status == "in_progress" and state_of(participation, now) == "expired":
+        return "abandoned"
+    return attempt.status
 
 
 def state_of(participation: Participation, now: datetime) -> str:

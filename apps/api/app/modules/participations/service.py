@@ -15,7 +15,7 @@ from typing import Final
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import ColumnElement, Select, and_, not_, or_, select, tuple_
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.locks import lock_user
 from app.modules.challenges.errors import ChallengeNotFoundError
@@ -28,7 +28,7 @@ from app.modules.participations.errors import (
     LeagueSlotsExhaustedError,
     ParticipationNotFoundError,
 )
-from app.modules.participations.models import Participation, state_of
+from app.modules.participations.models import Participation, attempt_status_of, state_of
 from app.modules.participations.pagination import (
     ParticipationCursor,
     decode_cursor,
@@ -36,6 +36,7 @@ from app.modules.participations.pagination import (
 )
 from app.modules.participations.policy import LEAGUE_SLOTS_PER_WEEK
 from app.modules.participations.schemas import (
+    AttemptResponse,
     ChallengeAvailability,
     LeagueSlot,
     LeagueWeekResponse,
@@ -253,6 +254,27 @@ def to_response(
         best_result=participation.best_result,
         created_at=participation.created_at,
         completed_at=participation.completed_at,
+        attempts=[
+            AttemptResponse(
+                id=attempt.id,
+                number=attempt.number,
+                status=attempt_status_of(attempt, participation, now),
+                result_value=attempt.result_value,
+                started_at=attempt.started_at,
+                submitted_at=attempt.submitted_at,
+                abandoned_at=attempt.abandoned_at,
+            )
+            for attempt in participation.attempts
+        ],
+        attempts_used=len(participation.attempts),
+        attempt_in_progress_id=next(
+            (
+                attempt.id
+                for attempt in participation.attempts
+                if attempt_status_of(attempt, participation, now) == "in_progress"
+            ),
+            None,
+        ),
     )
 
 
@@ -260,7 +282,7 @@ def _owned(user_id: uuid.UUID) -> Select[Participation]:
     return (
         select(Participation)
         .where(Participation.user_id == user_id)
-        .options(joinedload(Participation.challenge))
+        .options(joinedload(Participation.challenge), selectinload(Participation.attempts))
     )
 
 

@@ -51,3 +51,28 @@ def start(
         json={"challenge_id": str(challenge_id), "mode": mode},
         headers={**headers, "Idempotency-Key": key or new_key()},
     )
+
+
+def begin_attempt(
+    client: TestClient, headers: dict[str, str], participation_id: str, *, key: str | None = None
+) -> Any:
+    """`POST /participations/{id}/attempts`; devuelve la respuesta HTTP."""
+    return client.post(
+        f"/participations/{participation_id}/attempts",
+        headers={**headers, "Idempotency-Key": key or new_key()},
+    )
+
+
+def record(client: TestClient, headers: dict[str, str], attempt_id: str, value: int) -> Any:
+    return client.post(f"/attempts/{attempt_id}/result", json={"value": value}, headers=headers)
+
+
+def play_attempt(
+    client: TestClient, headers: dict[str, str], participation_id: str, value: int | None
+) -> Any:
+    """Empieza un intento y lo registra (`value`) o lo abandona (`None`); devuelve el JSON final."""
+    started = begin_attempt(client, headers, participation_id).json()
+    attempt_id = started["attempt_in_progress_id"]
+    if value is None:
+        return client.post(f"/attempts/{attempt_id}/abandon", headers=headers).json()
+    return record(client, headers, attempt_id, value).json()
