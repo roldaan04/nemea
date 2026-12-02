@@ -17,6 +17,8 @@ export type HomeViewProps = {
   /** Lleva al catálogo («Ver todos», hueco de Liga libre). */
   onBrowseChallenges: () => void;
   onOpenParticipation: (participationId: string) => void;
+  /** «Tira para actualizar»: vuelve a pedir retos y semana de Liga. */
+  refresh?: { refreshing: boolean; onRefresh: () => void };
 };
 
 /**
@@ -29,6 +31,7 @@ export function HomeView({
   onOpenChallenge,
   onBrowseChallenges,
   onOpenParticipation,
+  refresh,
 }: HomeViewProps) {
   if (state.status === 'loading') {
     return (
@@ -52,7 +55,7 @@ export function HomeView({
   const { data } = state;
   const isEmpty = data.featured.length === 0 && data.recommended.length === 0;
   return (
-    <Screen>
+    <Screen refresh={refresh}>
       <HomeHeader displayName={data.displayName} />
       {isEmpty ? (
         <EmptyState

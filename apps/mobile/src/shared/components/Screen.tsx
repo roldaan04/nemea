@@ -1,5 +1,12 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, screenPadding, space } from '@/shared/theme';
@@ -14,10 +21,18 @@ export type ScreenProps = {
   scroll?: boolean;
   /** Formularios: evita que el teclado tape los campos y el botón. */
   keyboardAware?: boolean;
+  /** «Tira para actualizar» (solo con `scroll`). */
+  refresh?: { refreshing: boolean; onRefresh: () => void };
 };
 
 /** Contenedor de pantalla: zona segura superior, fondo `bg` y margen lateral de tokens. */
-export function Screen({ children, title, scroll = true, keyboardAware = false }: ScreenProps) {
+export function Screen({
+  children,
+  title,
+  scroll = true,
+  keyboardAware = false,
+  refresh,
+}: ScreenProps) {
   const header = title ? (
     <AppText variant="h1" accessibilityRole="header" style={styles.title}>
       {title}
@@ -25,7 +40,22 @@ export function Screen({ children, title, scroll = true, keyboardAware = false }
   ) : null;
 
   const body = scroll ? (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      testID="screen-scroll"
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={
+        refresh ? (
+          <RefreshControl
+            refreshing={refresh.refreshing}
+            onRefresh={refresh.onRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+            progressBackgroundColor={colors.surface}
+          />
+        ) : undefined
+      }
+    >
       {header}
       {children}
     </ScrollView>

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
 import { juggling, sprint, triples } from '@/features/challenges/__fixtures__/challenges';
 import { toLeagueWeek } from '@/features/league/types';
@@ -124,4 +124,28 @@ describe('HomeView', () => {
     expect(screen.queryByTestId('featured-carousel')).not.toBeOnTheScreen();
     expect(screen.queryByRole('header', { name: 'Retos recomendados' })).not.toBeOnTheScreen();
   });
+});
+
+it('«tirar para actualizar» vuelve a pedir los datos de Inicio', async () => {
+  const onRefresh = jest.fn();
+  await render(
+    <HomeView
+      state={{
+        status: 'success',
+        data: { displayName: 'David', featured: [], recommended: [], league: null },
+      }}
+      onRetry={jest.fn()}
+      onOpenChallenge={jest.fn()}
+      onBrowseChallenges={jest.fn()}
+      onOpenParticipation={jest.fn()}
+      refresh={{ refreshing: false, onRefresh }}
+    />,
+  );
+
+  // El mock de Jest de RefreshControl no expone eventos: se invoca su `onRefresh`.
+  await act(async () => {
+    screen.getByTestId('screen-scroll').props.refreshControl.props.onRefresh();
+  });
+
+  expect(onRefresh).toHaveBeenCalledTimes(1);
 });

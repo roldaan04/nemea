@@ -44,6 +44,13 @@ export function HomeScreen() {
       onOpenChallenge={openChallenge}
       onBrowseChallenges={browseChallenges}
       onOpenParticipation={openParticipation}
+      refresh={{
+        refreshing: highlights.isRefetching,
+        onRefresh: () => {
+          void highlights.refetch();
+          void leagueWeek.refetch();
+        },
+      }}
     />
   );
 }
