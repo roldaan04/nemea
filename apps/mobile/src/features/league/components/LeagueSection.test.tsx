@@ -1,19 +1,18 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 
-import { triples } from '@/features/challenges/__fixtures__/challenges';
+import { leagueWeek, participation } from '@/features/participations/__fixtures__/participations';
 
-import type { LeagueWeek } from '../types';
+import { toLeagueWeek } from '../types';
 import { LeagueSection } from './LeagueSection';
 
-// Se conserva para la Fase 3 (Inicio la oculta hasta que la API tenga huecos de Liga).
-const week: LeagueWeek = {
-  slots: [{ kind: 'used', challenge: triples }, { kind: 'free' }, { kind: 'free' }],
-  resetsAt: '2026-11-09T00:00:00+01:00',
-};
+// Semana de la API (lunes 7 a las 00:00 en Madrid = domingo 23:00 UTC).
+const week = toLeagueWeek(leagueWeek({ resets_at: '2026-12-06T23:00:00Z' }));
 
 describe('LeagueSection', () => {
   it('contador x/y a partir de los huecos y cuándo se reinician', async () => {
-    await render(<LeagueSection league={week} onChooseChallenge={jest.fn()} />);
+    await render(
+      <LeagueSection league={week} onChooseChallenge={jest.fn()} onOpenParticipation={jest.fn()} />,
+    );
 
     expect(screen.getByRole('header', { name: 'Tus retos de Liga' })).toBeOnTheScreen();
     expect(screen.getByLabelText('1 de 3 retos de Liga usados esta semana')).toBeOnTheScreen();
@@ -24,12 +23,34 @@ describe('LeagueSection', () => {
   it('un hueco libre invita a elegir reto', async () => {
     const user = userEvent.setup();
     const onChooseChallenge = jest.fn();
-    await render(<LeagueSection league={week} onChooseChallenge={onChooseChallenge} />);
+    await render(
+      <LeagueSection
+        league={week}
+        onChooseChallenge={onChooseChallenge}
+        onOpenParticipation={jest.fn()}
+      />,
+    );
 
     await user.press(
       screen.getByRole('button', { name: 'Hueco de Liga libre. Elige tu segundo reto' }),
     );
 
     expect(onChooseChallenge).toHaveBeenCalledTimes(1);
+  });
+
+  it('un hueco usado abre su participación', async () => {
+    const user = userEvent.setup();
+    const onOpenParticipation = jest.fn();
+    await render(
+      <LeagueSection
+        league={week}
+        onChooseChallenge={jest.fn()}
+        onOpenParticipation={onOpenParticipation}
+      />,
+    );
+
+    await user.press(screen.getByRole('button', { name: /^Reto de Liga 1: Triples seguidos/ }));
+
+    expect(onOpenParticipation).toHaveBeenCalledWith(participation().id);
   });
 });

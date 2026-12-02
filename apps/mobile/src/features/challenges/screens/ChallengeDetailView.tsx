@@ -9,11 +9,11 @@ import {
   Timer,
   Video,
 } from 'lucide-react-native';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppText, Button, Chip, SegmentedTabs } from '@/shared/components';
+import { AppText, Chip, SegmentedTabs } from '@/shared/components';
 import { borderWidth, colors, screenPadding, space } from '@/shared/theme';
 
 import { ChallengeStats } from '../components/ChallengeStats';
@@ -32,14 +32,16 @@ const TABS = [
 export type ChallengeDetailViewProps = {
   challenge: ChallengeDetail;
   onBack: () => void;
+  /** Acción fija inferior («Comenzar reto», «Continuar intento»…), decidida por quien compone. */
+  footer: ReactNode;
 };
 
 /**
  * Detalle del reto (pantallas.md §3): foto, modalidad, cifras y reglas tal como las define la
- * API. La seguridad va en la pestaña principal, visible sin buscarla. «Comenzar reto» se activa
- * con la Liga y los intentos (Fase 3).
+ * API. La seguridad va en la pestaña principal, visible sin buscarla. La acción inferior la pone
+ * el contenedor (feature `participations`).
  */
-export function ChallengeDetailView({ challenge, onBack }: ChallengeDetailViewProps) {
+export function ChallengeDetailView({ challenge, onBack, footer }: ChallengeDetailViewProps) {
   const [tab, setTab] = useState<DetailTab>('description');
 
   return (
@@ -75,16 +77,7 @@ export function ChallengeDetailView({ challenge, onBack }: ChallengeDetailViewPr
         </View>
       </ScrollView>
       <SafeAreaView edges={['bottom']} style={styles.footer}>
-        <Button
-          label="Comenzar reto"
-          onPress={() => undefined}
-          disabled
-          fullWidth
-          accessibilityHint="Disponible muy pronto"
-        />
-        <AppText variant="caption" color="textMuted" style={styles.centered}>
-          Muy pronto podrás jugarlo.
-        </AppText>
+        {footer}
       </SafeAreaView>
     </View>
   );
@@ -132,5 +125,4 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     backgroundColor: colors.bg,
   },
-  centered: { textAlign: 'center' },
 });

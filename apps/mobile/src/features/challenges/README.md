@@ -37,5 +37,6 @@ por el reto e iguales para todos (R6); diamantes por rendimiento (R15). El móvi
 **Compatibilidad:** `discipline`, `difficulty` y `metric.kind` son `string`: valores nuevos de la
 API no rompen apps instaladas: `labels.ts` muestra «Otros» / «Sin clasificar» para códigos nuevos.
 
-**Pendiente (Fase 3):** «Comenzar reto» (hoy desactivado), «Mis retos», ConfirmLeagueSheet y
-bloqueos explicados. «Ranking del reto» y favoritos, cuando existan sus datos.
+**Fase 3:** la acción inferior del detalle y «Mis retos» los pone `features/participations`
+(`StartChallengeFooter`, `MyParticipationsList`). «Ranking del reto» y favoritos, cuando existan
+sus datos.

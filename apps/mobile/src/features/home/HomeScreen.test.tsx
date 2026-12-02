@@ -10,6 +10,10 @@ import { HomeScreen } from './HomeScreen';
 jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: jest.fn(), push: jest.fn() }) }));
 jest.mock('@/features/challenges/api', () => ({ useChallengeHighlights: jest.fn() }));
 jest.mock('@/features/profile/api', () => ({ useMe: jest.fn() }));
+// La semana de Liga es secundaria en Inicio: sin datos, la sección no se pinta.
+jest.mock('@/features/participations/api', () => ({
+  useLeagueWeek: () => ({ data: undefined, isPending: true }),
+}));
 
 const offline = new ApiError(0, { code: 'network_error', message: 'x' });
 

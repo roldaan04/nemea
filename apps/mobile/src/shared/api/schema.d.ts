@@ -4,6 +4,46 @@
  */
 
 export interface paths {
+  '/attempts/{attempt_id}/abandon': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Abandonar un intento
+     * @description Cierra el intento en curso sin resultado; cuenta como gastado. Idempotente.
+     */
+    post: operations['abandon_attempt'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/attempts/{attempt_id}/result': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registrar el resultado de un intento
+     * @description Registro manual y provisional (la validación por vídeo llega en la Fase 4): repeticiones o milisegundos. Repetir el mismo valor es idempotente; otro valor, 409. Si la semana de Liga terminó, el intento queda abandonado y no admite resultado.
+     */
+    post: operations['submit_attempt_result'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/challenges': {
     parameters: {
       query?: never;
@@ -64,6 +104,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/challenges/{challenge_id}/availability': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Qué puedo hacer con este reto
+     * @description Disponibilidad de Liga y Libre para el usuario, con el motivo si no lo está, y sus participaciones abiertas en el reto (para «Continuar»).
+     */
+    get: operations['get_challenge_availability'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -96,6 +156,26 @@ export interface paths {
      * @description Indica que la API puede atender peticiones: la base de datos responde.
      */
     get: operations['ready'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/league/week': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Mi semana de Liga
+     * @description Huecos de Liga de la semana actual (lunes 00:00 a lunes 00:00, hora de Madrid).
+     */
+    get: operations['get_league_week'];
     put?: never;
     post?: never;
     delete?: never;
@@ -152,6 +232,67 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/participations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Mis retos
+     * @description Participaciones propias, las más recientes primero. `state=active` o `state=finished` filtran; el cursor va ligado al filtro con el que se obtuvo.
+     */
+    get: operations['list_participations'];
+    put?: never;
+    /**
+     * Empezar un reto (Liga o Libre)
+     * @description En Liga gasta un hueco de la semana al confirmar y no se puede deshacer. Idempotente con `Idempotency-Key`: un reintento devuelve la misma participación con el mismo código (201).
+     */
+    post: operations['create_participation'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/participations/{participation_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Una de mis participaciones */
+    get: operations['get_participation'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/participations/{participation_id}/attempts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Empezar el siguiente intento
+     * @description Crea el intento N con la hora del servidor. Empezado cuenta como gastado aunque no se registre. Idempotente con `Idempotency-Key`. Devuelve la participación actualizada.
+     */
+    post: operations['start_attempt'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/usernames/{username}/availability': {
     parameters: {
       query?: never;
@@ -176,6 +317,74 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AttemptResponse */
+    AttemptResponse: {
+      /** Abandoned At */
+      abandoned_at: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Number */
+      number: number;
+      /**
+       * Result Value
+       * @description Repeticiones o milisegundos. Provisional hasta la validación (Fase 4).
+       */
+      result_value: number | null;
+      /**
+       * Started At
+       * Format: date-time
+       * @description Hora del servidor al empezar el intento
+       */
+      started_at: string;
+      /**
+       * Status
+       * @description `in_progress`, `submitted` o `abandoned`. Puede crecer.
+       */
+      status: string;
+      /**
+       * Submitted At
+       * @description Hora del servidor al registrar el resultado
+       */
+      submitted_at: string | null;
+    };
+    /** AttemptResultCreate */
+    AttemptResultCreate: {
+      /**
+       * Value
+       * @description Repeticiones (`count`) o milisegundos (`time`). Registro manual provisional.
+       */
+      value: number;
+    };
+    /**
+     * ChallengeAvailability
+     * @description Qué puede hacer el usuario con un reto. Lo decide la API; el móvil solo lo muestra.
+     */
+    ChallengeAvailability: {
+      /**
+       * Challenge Id
+       * Format: uuid
+       */
+      challenge_id: string;
+      free: components['schemas']['ModeAvailability'];
+      league: components['schemas']['ModeAvailability'];
+      /**
+       * League Resets At
+       * Format: date-time
+       */
+      league_resets_at: string;
+      /** League Slots Total */
+      league_slots_total: number;
+      /** League Slots Used */
+      league_slots_used: number;
+      /**
+       * Open Participations
+       * @description Participaciones abiertas del usuario en este reto, para «Continuar»
+       */
+      open_participations: components['schemas']['ParticipationResponse'][];
+    };
     /**
      * ChallengeDetail
      * @description Ficha completa del reto: reglas, validación, técnica, calentamiento y seguridad.
@@ -385,6 +594,40 @@ export interface components {
       /** Version */
       version: string;
     };
+    /** LeagueSlot */
+    LeagueSlot: {
+      participation: components['schemas']['ParticipationResponse'] | null;
+      /** Slot */
+      slot: number;
+    };
+    /**
+     * LeagueWeekResponse
+     * @description Semana de Liga del usuario. El número de huecos lo decide el backend (R2).
+     */
+    LeagueWeekResponse: {
+      /**
+       * Resets At
+       * Format: date-time
+       * @description Instante (UTC) en que se reinician los huecos (R4)
+       */
+      resets_at: string;
+      /** Slots */
+      slots: components['schemas']['LeagueSlot'][];
+      /** Slots Total */
+      slots_total: number;
+      /** Slots Used */
+      slots_used: number;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Week Start
+       * Format: date
+       */
+      week_start: string;
+    };
     /**
      * MeResponse
      * @description Perfil propio. Nunca incluye `birth_date`.
@@ -420,6 +663,132 @@ export interface components {
        * @description Si no es nulo, el username no puede cambiarse hasta esa fecha.
        */
       username_change_available_at: string | null;
+    };
+    /** ModeAvailability */
+    ModeAvailability: {
+      /** Available */
+      available: boolean;
+      /**
+       * Reason
+       * @description Liga: `challenge_unavailable`, `not_eligible`, `already_used_this_week` o `slots_exhausted`. Libre: `challenge_unavailable` o `participation_active`.
+       */
+      reason: string | null;
+    };
+    /**
+     * ParticipationChallenge
+     * @description Datos del reto para pintar la participación (los competitivos van en la participación).
+     */
+    ParticipationChallenge: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Image Url */
+      image_url: string | null;
+      /** Slug */
+      slug: string;
+      /** Title */
+      title: string;
+      /** Unit Label */
+      unit_label: string | null;
+    };
+    /** ParticipationCreate */
+    ParticipationCreate: {
+      /**
+       * Challenge Id
+       * Format: uuid
+       */
+      challenge_id: string;
+      /**
+       * Mode
+       * @description R1: se elige antes del primer intento y no cambia
+       * @enum {string}
+       */
+      mode: 'league' | 'free';
+    };
+    /** ParticipationPage */
+    ParticipationPage: {
+      /** Items */
+      items: components['schemas']['ParticipationResponse'][];
+      /**
+       * Next Cursor
+       * @description Cursor opaco ligado al filtro `state` usado
+       */
+      next_cursor: string | null;
+    };
+    /** ParticipationResponse */
+    ParticipationResponse: {
+      /**
+       * Attempt In Progress Id
+       * @description Intento en curso, para «Continuar intento»
+       */
+      attempt_in_progress_id: string | null;
+      /**
+       * Attempts
+       * @description Intentos en orden
+       */
+      attempts: components['schemas']['AttemptResponse'][];
+      /**
+       * Attempts Used
+       * @description Intentos empezados (en curso o cerrados)
+       */
+      attempts_used: number;
+      /**
+       * Best Result
+       * @description Mejor resultado registrado (R9): repeticiones o milisegundos. Provisional hasta la validación por vídeo (Fase 4).
+       */
+      best_result: number | null;
+      /**
+       * Better
+       * @enum {string}
+       */
+      better: 'higher' | 'lower';
+      challenge: components['schemas']['ParticipationChallenge'];
+      /**
+       * Closes At
+       * @description Fin de la semana de Liga; nulo en Libres
+       */
+      closes_at: string | null;
+      /** Completed At */
+      completed_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * League Week Start
+       * @description Lunes de la semana de Liga (Madrid)
+       */
+      league_week_start: string | null;
+      /**
+       * Max Attempts
+       * @description Copia del reto al crear la participación (R6)
+       */
+      max_attempts: number;
+      /** Metric Kind */
+      metric_kind: string;
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: 'league' | 'free';
+      /**
+       * Slot
+       * @description Hueco de Liga (1–3); nulo en Libres
+       */
+      slot: number | null;
+      /**
+       * State
+       * @description `active`, `completed` o `expired` (ADR 0004). Puede crecer.
+       */
+      state: string;
     };
     /** ProfileCreate */
     ProfileCreate: {
@@ -490,6 +859,162 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  abandon_attempt: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ParticipationResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflicto con el estado actual */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Demasiadas peticiones */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  submit_attempt_result: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AttemptResultCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ParticipationResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflicto con el estado actual */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Demasiadas peticiones */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   list_challenges: {
     parameters: {
       query?: {
@@ -637,6 +1162,64 @@ export interface operations {
       };
     };
   };
+  get_challenge_availability: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        challenge_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChallengeAvailability'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   health: {
     parameters: {
       query?: never;
@@ -695,6 +1278,44 @@ export interface operations {
       };
       /** @description Base de datos no disponible */
       503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_league_week: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LeagueWeekResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -932,6 +1553,275 @@ export interface operations {
       };
       /** @description Recurso eliminado */
       410: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Demasiadas peticiones */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_participations: {
+    parameters: {
+      query?: {
+        state?: ('active' | 'finished') | null;
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ParticipationPage'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  create_participation: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Única por intención del usuario. Repetirla con el mismo contenido devuelve la misma participación; con otro contenido, 409 `idempotency_key_reused`. */
+        'Idempotency-Key': string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ParticipationCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ParticipationResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflicto con el estado actual */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Demasiadas peticiones */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_participation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        participation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ParticipationResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  start_attempt: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Única por intención del usuario. Repetirla con el mismo contenido devuelve la misma participación; con otro contenido, 409 `idempotency_key_reused`. */
+        'Idempotency-Key': string;
+      };
+      path: {
+        participation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ParticipationResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflicto con el estado actual */
+      409: {
         headers: {
           [name: string]: unknown;
         };

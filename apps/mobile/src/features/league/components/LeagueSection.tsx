@@ -10,13 +10,18 @@ import { LeagueSlotCard } from './LeagueSlotCard';
 export type LeagueSectionProps = {
   league: LeagueWeek;
   onChooseChallenge: () => void;
+  onOpenParticipation: (participationId: string) => void;
 };
 
 /**
  * «Tus retos de Liga x/y»: huecos de la semana y cuándo se reinician. El número de huecos sale
  * de los datos del backend (R2), no de una constante del móvil.
  */
-export function LeagueSection({ league, onChooseChallenge }: LeagueSectionProps) {
+export function LeagueSection({
+  league,
+  onChooseChallenge,
+  onOpenParticipation,
+}: LeagueSectionProps) {
   const total = league.slots.length;
   const used = league.slots.filter((slot) => slot.kind === 'used').length;
 
@@ -38,10 +43,11 @@ export function LeagueSection({ league, onChooseChallenge }: LeagueSectionProps)
       <View style={styles.slots}>
         {league.slots.map((slot, index) => (
           <LeagueSlotCard
-            key={slot.kind === 'used' ? slot.challenge.id : `free-${index}`}
+            key={slot.kind === 'used' ? slot.participationId : `free-${index}`}
             slot={slot}
             index={index}
             onChooseChallenge={onChooseChallenge}
+            onOpenParticipation={onOpenParticipation}
           />
         ))}
       </View>

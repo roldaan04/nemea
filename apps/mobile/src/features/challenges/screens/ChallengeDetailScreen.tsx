@@ -3,6 +3,7 @@ import { SearchX } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { StartChallengeFooter } from '@/features/participations/components/StartChallengeFooter';
 import { isApiError } from '@/shared/api/errors';
 import { failedWithoutData } from '@/shared/api/queryState';
 import { isUuid } from '@/shared/util/uuid';
@@ -44,7 +45,13 @@ export function ChallengeDetailScreen() {
     );
   }
 
-  return <ChallengeDetailView challenge={challenge.data} onBack={goBack} />;
+  return (
+    <ChallengeDetailView
+      challenge={challenge.data}
+      onBack={goBack}
+      footer={<StartChallengeFooter challenge={challenge.data} />}
+    />
+  );
 }
 
 function DetailSkeleton() {

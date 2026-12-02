@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { Target } from 'lucide-react-native';
 import { useState } from 'react';
 
-import { EmptyState, Screen, SegmentedTabs } from '@/shared/components';
+import { MyParticipationsList } from '@/features/participations/components/MyParticipationsList';
+import { Screen, SegmentedTabs } from '@/shared/components';
 
 import { challengeKeys, useChallengeCatalog } from '../api';
 import { CatalogList } from '../components/CatalogList';
@@ -19,10 +19,7 @@ const TABS = [
   { key: 'mine', label: 'Mis retos' },
 ] as const;
 
-/**
- * Catálogo de retos. «Mis retos» muestra su estado vacío sin llamar a la API: las
- * participaciones llegan en la Fase 3.
- */
+/** Catálogo de retos y «Mis retos» (participaciones propias, Fase 3). */
 export function ChallengesScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -44,11 +41,11 @@ export function ChallengesScreen() {
         accessibilityLabel="Filtro de retos"
       />
       {tab === 'mine' ? (
-        <EmptyState
-          icon={Target}
-          title="Aún no has hecho ningún reto"
-          message="Elige uno y empieza a medir."
-          action={{ label: 'Ver todos los retos', onPress: () => setTab('all') }}
+        <MyParticipationsList
+          onOpenParticipation={(participation) =>
+            router.push({ pathname: '/participations/[id]', params: { id: participation.id } })
+          }
+          onBrowseChallenges={() => setTab('all')}
         />
       ) : (
         <CatalogList

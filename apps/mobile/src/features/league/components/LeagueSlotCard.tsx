@@ -19,18 +19,30 @@ export type LeagueSlotCardProps = {
   index: number;
   /** Solo para huecos libres: lleva a elegir reto. */
   onChooseChallenge: () => void;
+  /** Solo para huecos ocupados: abre esa participación. */
+  onOpenParticipation: (participationId: string) => void;
 };
 
 /** Hueco de Liga de la semana (componentes.md · LeagueSlotCard). */
-export function LeagueSlotCard({ slot, index, onChooseChallenge }: LeagueSlotCardProps) {
+export function LeagueSlotCard({
+  slot,
+  index,
+  onChooseChallenge,
+  onOpenParticipation,
+}: LeagueSlotCardProps) {
   if (slot.kind === 'used') {
     return (
-      <View
-        style={[styles.card, styles.used]}
-        accessible
+      <Pressable
+        accessibilityRole="button"
         accessibilityLabel={`Reto de Liga ${index + 1}: ${slot.challenge.title}, esta semana`}
+        accessibilityHint="Abre tu participación"
+        onPress={() => onOpenParticipation(slot.participationId)}
+        style={({ pressed }) => [styles.card, styles.used, pressed && styles.pressed]}
       >
-        <Photo source={{ uri: slot.challenge.image_url }} style={styles.photo} />
+        <Photo
+          source={slot.challenge.image_url ? { uri: slot.challenge.image_url } : undefined}
+          style={styles.photo}
+        />
         <View style={styles.caption}>
           <AppText variant="label" numberOfLines={2}>
             {slot.challenge.title}
@@ -39,7 +51,7 @@ export function LeagueSlotCard({ slot, index, onChooseChallenge }: LeagueSlotCar
             Esta semana
           </AppText>
         </View>
-      </View>
+      </Pressable>
     );
   }
 

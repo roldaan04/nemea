@@ -2,6 +2,8 @@ import { Target } from 'lucide-react-native';
 
 import { EmptyState, ErrorState, Screen } from '@/shared/components';
 
+import { LeagueSection } from '@/features/league/components/LeagueSection';
+
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { HomeHeader } from './components/HomeHeader';
 import { HomeSkeleton } from './components/HomeSkeleton';
@@ -12,15 +14,22 @@ export type HomeViewProps = {
   state: HomeState;
   onRetry: () => void;
   onOpenChallenge: (id: string) => void;
-  /** Lleva al catálogo («Ver todos»). */
+  /** Lleva al catálogo («Ver todos», hueco de Liga libre). */
   onBrowseChallenges: () => void;
+  onOpenParticipation: (participationId: string) => void;
 };
 
 /**
  * Inicio (pantallas.md §1), presentacional: recibe el estado y lo pinta. Estados: carga, error,
  * catálogo vacío y contenido. Sin conexión: aviso global (OfflineBanner) + estado de error.
  */
-export function HomeView({ state, onRetry, onOpenChallenge, onBrowseChallenges }: HomeViewProps) {
+export function HomeView({
+  state,
+  onRetry,
+  onOpenChallenge,
+  onBrowseChallenges,
+  onOpenParticipation,
+}: HomeViewProps) {
   if (state.status === 'loading') {
     return (
       <Screen>
@@ -54,6 +63,13 @@ export function HomeView({ state, onRetry, onOpenChallenge, onBrowseChallenges }
       ) : null}
       {data.featured.length > 0 ? (
         <FeaturedCarousel challenges={data.featured} onOpenChallenge={onOpenChallenge} showCta />
+      ) : null}
+      {data.league ? (
+        <LeagueSection
+          league={data.league}
+          onChooseChallenge={onBrowseChallenges}
+          onOpenParticipation={onOpenParticipation}
+        />
       ) : null}
       <RecommendedSection
         challenges={data.recommended}

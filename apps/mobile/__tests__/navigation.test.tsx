@@ -21,6 +21,7 @@ import EditProfileScreen from '../app/(tabs)/profile/edit';
 import ProfileScreen from '../app/(tabs)/profile/index';
 import RankingScreen from '../app/(tabs)/ranking';
 import ChallengeDetailScreen from '../app/challenges/[id]';
+import ParticipationScreen from '../app/participations/[id]';
 import AuthCallbackScreen from '../app/auth/callback';
 import PrivacyScreen from '../app/legal/privacy';
 import TermsScreen from '../app/legal/terms';
@@ -62,7 +63,12 @@ jest.mock('@/shared/config/env', () => ({
 jest.mock('@/shared/api/client', () => {
   const { challengeDetail } = jest.requireActual('@/features/challenges/__fixtures__/challenges');
   const detail = challengeDetail();
+  const fixtures = jest.requireActual('@/features/participations/__fixtures__/participations');
   const bodies: Record<string, unknown> = {
+    '/league/week': fixtures.leagueWeek(),
+    '/participations': { items: [fixtures.participation()], next_cursor: null },
+    '/participations/{participation_id}': fixtures.participation(),
+    '/challenges/{challenge_id}/availability': fixtures.availability(),
     '/challenges': { items: [detail], next_cursor: null },
     '/challenges/highlights': { featured: [detail], recommended: [] },
     '/challenges/{challenge_id}': detail,
@@ -98,6 +104,7 @@ const routes = {
   '(tabs)/profile/index': ProfileScreen,
   '(tabs)/profile/edit': EditProfileScreen,
   'challenges/[id]': ChallengeDetailScreen,
+  'participations/[id]': ParticipationScreen,
   'legal/terms': TermsScreen,
   'legal/privacy': PrivacyScreen,
   'auth/callback': AuthCallbackScreen,
@@ -182,6 +189,29 @@ describe('Navegación protegida por sesión', () => {
   it('sin sesión: el detalle de un reto redirige fuera de la zona protegida', async () => {
     mockGate.current = 'signedOut';
     await renderRouter(routes, { initialUrl: '/challenges/00000000-0000-4000-8000-000000000001' });
+
+    expect(screen.queryByRole('header', { name: 'Triples seguidos' })).not.toBeOnTheScreen();
+    expect(
+      screen.getByRole('header', { name: 'Retos reales. Resultados medibles.' }),
+    ).toBeOnTheScreen();
+  });
+
+  it('con perfil: una participación se abre sobre las tabs', async () => {
+    mockGate.current = 'ready';
+    const router = await renderRouter(routes, {
+      initialUrl: '/participations/20000000-0000-4000-8000-000000000001',
+    });
+
+    expect(router.getPathname()).toBe('/participations/20000000-0000-4000-8000-000000000001');
+    expect(await screen.findByRole('header', { name: 'Triples seguidos' })).toBeOnTheScreen();
+    expect(screen.queryByRole('tab', { name: 'Inicio' })).not.toBeOnTheScreen();
+  });
+
+  it('sin sesión: una participación redirige fuera de la zona protegida', async () => {
+    mockGate.current = 'signedOut';
+    await renderRouter(routes, {
+      initialUrl: '/participations/20000000-0000-4000-8000-000000000001',
+    });
 
     expect(screen.queryByRole('header', { name: 'Triples seguidos' })).not.toBeOnTheScreen();
     expect(

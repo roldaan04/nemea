@@ -1,0 +1,71 @@
+# Prueba manual con Supabase real · Fases 1, 2 y 3 (hasta el Bloque 3)
+
+Guion para recorrer juntos antes de cerrar el Bloque 3 de la Fase 3. Usa el proyecto **de
+desarrollo** de Supabase y cuentas de prueba, nunca datos reales de nadie. Ve marcando cada casilla
+y apunta cualquier fallo con la hora (los logs de la API llevan `X-Request-ID`).
+
+## 0. Preparación (la haces tú)
+- [ ] **Supabase, panel del proyecto de desarrollo:**
+  - [ ] SMTP propio configurado.
+  - [ ] Email OTP de 6 dígitos.
+  - [ ] Access token de 15 min.
+  - [ ] Plantillas de `docs/supabase/plantillas-email.md` pegadas.
+  - [ ] Redirect URLs `nemea://**` y `exp://**`.
+- [ ] **Bucket público `challenge-media`** con las 5 fotos de `docs/brand/fotos/challenges/` en las
+      rutas de `docs/brand/fotos/README.md`.
+- [ ] **`apps/api/.env`** con `SUPABASE_URL` y `SUPABASE_SECRET_KEY` del proyecto de desarrollo.
+- [ ] **`apps/mobile/.env`** con `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+  - [ ] **`EXPO_PUBLIC_API_URL` = IP de tu ordenador en la Wi-Fi** (por ejemplo
+        `http://192.168.1.20:8000`), no `localhost`: el móvil no ve el `localhost` del ordenador.
+- [ ] **Arrancar la base de datos y la API:**
+  ```bash
+  docker compose -f infra/docker-compose.yml up -d db
+  cd apps/api && uv run alembic upgrade head && uv run python -m app.scripts.seed_challenges
+  uv run uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000
+  ```
+- [ ] **Arrancar el móvil:** `cd apps/mobile && npx expo start` y escanear el QR con Expo Go
+      (misma Wi-Fi).
+
+## 1. Fase 1 · Identidad y perfil
+- [ ] **Registro** con un email de prueba, contraseña ≥ 10 con letras y números, fecha ≥ 14 años y
+      términos marcados. Llega el correo «Activa tu cuenta» con el código.
+- [ ] **Menor de 14:** la app bloquea el registro antes de crear la cuenta.
+- [ ] **Código incorrecto:** muestra un error claro. Con el correcto, pasa a «Crea tu perfil».
+- [ ] **Crear perfil:** el username en uso o reservado (`admin_x`) se rechaza; uno válido entra en
+      Inicio. Esto valida el **JWKS real** (firma, `iss`, `aud`).
+- [ ] **Cerrar sesión y entrar** con email y contraseña. Una contraseña errónea muestra
+      «Email o contraseña incorrectos».
+- [ ] **Recuperar contraseña:** llega «Cambia tu contraseña» con su código y la nueva contraseña
+      funciona.
+- [ ] **Editar perfil:** cambiar el nombre visible; el username, como mucho una vez cada 30 días.
+- [ ] **Sesión caducada:** tras 15 min sin uso, la app renueva el token sola, sin echarte.
+
+## 2. Fase 2 · Catálogo
+- [ ] **Inicio** muestra destacados y recomendados con **fotos reales** del bucket.
+- [ ] **Retos:** las pestañas Todos, Liga y Libres filtran bien; «100 metros» aparece en Libres con
+      el chip «Solo libre».
+- [ ] **Detalle:** cifras, reglas, seguridad visible de entrada y pestaña Técnica.
+- [ ] **Modo avión:** aparece el banner «Sin conexión» y, al volver la red, se recupera.
+
+## 3. Fase 3 · Liga y participaciones (Bloque 3)
+- [ ] **Inicio** muestra «Tus retos de Liga 0/3» y el día de reinicio («lunes»).
+- [ ] **Detalle de «Triples seguidos» → «Comenzar reto»:**
+  - [ ] la hoja muestra Liga y Libre, el aviso «no se puede deshacer», «Te quedan 3», el
+        calentamiento y la seguridad;
+  - [ ] confirmar Liga lleva a la pantalla de la participación;
+  - [ ] Inicio pasa a 1/3.
+- [ ] **Doble toque rápido en confirmar:** solo se crea una participación (Inicio 1/3, «Mis retos»
+      con una).
+- [ ] **Volver al detalle del mismo reto:** muestra «Continuar reto» y «Empezar en otra modalidad»
+      (solo Libre).
+- [ ] **«100 metros»:** solo Libre; Liga aparece desactivada con su motivo.
+- [ ] **Usar 3 retos de Liga:** el cuarto reto muestra Liga desactivada con «Has usado tus 3 retos
+      de Liga de esta semana».
+- [ ] **Libre de un reto:** otra Libre del mismo reto no se ofrece mientras la primera esté abierta.
+- [ ] **«Mis retos»** lista las participaciones con su estado e intentos (0/2).
+- [ ] **Borrar la cuenta:** la doble confirmación funciona y la cuenta desaparece en Supabase Auth.
+      Con otra cuenta nueva, Inicio vuelve a 0/3 (nada de la anterior).
+
+## Resultado
+Apunta aquí lo que falle o te chirríe (texto, contraste, flujo). Lo corrijo antes de cerrar el
+Bloque 3 y de empezar el 4.

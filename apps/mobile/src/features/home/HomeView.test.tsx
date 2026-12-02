@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
 import { juggling, sprint, triples } from '@/features/challenges/__fixtures__/challenges';
+import { toLeagueWeek } from '@/features/league/types';
+import { leagueWeek, participation } from '@/features/participations/__fixtures__/participations';
 
 import { HomeView, type HomeViewProps } from './HomeView';
 import type { HomeData, HomeState } from './types';
@@ -10,6 +12,7 @@ function renderHome(state: HomeState, overrides: Partial<HomeViewProps> = {}) {
     onRetry: jest.fn(),
     onOpenChallenge: jest.fn(),
     onBrowseChallenges: jest.fn(),
+    onOpenParticipation: jest.fn(),
     ...overrides,
   };
   return { handlers, rendered: render(<HomeView state={state} {...handlers} />) };
@@ -26,6 +29,7 @@ const data: HomeData = {
   displayName: 'David',
   featured: [triples, sprint],
   recommended: [juggling],
+  league: null,
 };
 
 describe('HomeView', () => {
@@ -57,10 +61,23 @@ describe('HomeView', () => {
       expect(screen.queryByLabelText(/monedas,.*diamantes/)).not.toBeOnTheScreen();
     });
 
-    it('no muestra la Liga hasta que la API tenga huecos (Fase 3)', async () => {
+    it('sin datos de la semana (cargando o error) no bloquea Inicio ni inventa huecos', async () => {
       await renderHome(state).rendered;
 
       expect(screen.queryByRole('header', { name: 'Tus retos de Liga' })).not.toBeOnTheScreen();
+      expect(screen.getByRole('header', { name: '¡Hola, David!' })).toBeOnTheScreen();
+    });
+
+    it('muestra «Tus retos de Liga x/3» con los huecos de la API y abre un hueco usado', async () => {
+      const user = userEvent.setup();
+      const league = toLeagueWeek(leagueWeek());
+      const { handlers, rendered } = renderHome({ status: 'success', data: { ...data, league } });
+      await rendered;
+
+      expect(screen.getByLabelText('1 de 3 retos de Liga usados esta semana')).toBeOnTheScreen();
+      await user.press(screen.getByRole('button', { name: /^Reto de Liga 1: Triples seguidos/ }));
+
+      expect(handlers.onOpenParticipation).toHaveBeenCalledWith(participation().id);
     });
 
     it('destacados: cada hero anuncia su posición y su modalidad, y abre el reto', async () => {
@@ -100,7 +117,7 @@ describe('HomeView', () => {
   it('catálogo vacío: mensaje en lugar de secciones vacías', async () => {
     await renderHome({
       status: 'success',
-      data: { displayName: 'David', featured: [], recommended: [] },
+      data: { displayName: 'David', featured: [], recommended: [], league: null },
     }).rendered;
 
     expect(screen.getByRole('header', { name: 'Los retos están en camino' })).toBeOnTheScreen();

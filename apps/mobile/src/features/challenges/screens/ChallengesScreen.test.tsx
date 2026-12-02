@@ -1,6 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
+import { useMyParticipations } from '@/features/participations/api';
+import {
+  participation,
+  participationInProgress,
+} from '@/features/participations/__fixtures__/participations';
+import type { Participation } from '@/features/participations/types';
 import { toApiError } from '@/shared/api/errors';
 
 import { juggling, sprint, triples } from '../__fixtures__/challenges';
@@ -9,6 +15,7 @@ import { ChallengesScreen } from './ChallengesScreen';
 
 const mockRouter = { push: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+jest.mock('@/features/participations/api', () => ({ useMyParticipations: jest.fn() }));
 jest.mock('../api', () => ({
   ...jest.requireActual('../api'),
   useChallengeCatalog: jest.fn(),
@@ -16,6 +23,20 @@ jest.mock('../api', () => ({
 
 type CatalogResult = ReturnType<typeof useChallengeCatalog>;
 const useCatalog = jest.mocked(useChallengeCatalog);
+const useMine = jest.mocked(useMyParticipations);
+const OTHER_ID = '20000000-0000-4000-8000-000000000002';
+
+function mineResult(items: Participation[]): ReturnType<typeof useMyParticipations> {
+  return {
+    isPending: false,
+    isError: false,
+    data: items,
+    hasNextPage: false,
+    isFetchingNextPage: false,
+    fetchNextPage: jest.fn(),
+    refetch: jest.fn(),
+  } as unknown as ReturnType<typeof useMyParticipations>;
+}
 
 function catalogResult(overrides: Partial<CatalogResult> = {}): CatalogResult {
   return {
@@ -123,8 +144,9 @@ describe('ChallengesScreen', () => {
     expect(screen.getByRole('header', { name: 'Aún no hay retos de Liga' })).toBeOnTheScreen();
   });
 
-  it('«Mis retos»: estado vacío hasta la Fase 3 y vuelta a «Todos»', async () => {
+  it('«Mis retos»: sin participaciones, estado vacío y vuelta a «Todos»', async () => {
     const user = userEvent.setup();
+    useMine.mockReturnValue(mineResult([]));
     await renderCatalog();
 
     await user.press(screen.getByRole('tab', { name: 'Mis retos' }));
@@ -133,6 +155,23 @@ describe('ChallengesScreen', () => {
 
     await user.press(screen.getByRole('button', { name: 'Ver todos los retos' }));
     expect(screen.getByRole('tab', { name: 'Todos' })).toBeSelected();
+  });
+
+  it('«Mis retos»: un intento en curso ofrece siempre «Continuar intento»', async () => {
+    const user = userEvent.setup();
+    const current = participationInProgress();
+    useMine.mockReturnValue(mineResult([current, participation({ id: OTHER_ID })]));
+    await renderCatalog();
+
+    await user.press(screen.getByRole('tab', { name: 'Mis retos' }));
+    const buttons = screen.getAllByRole('button', { name: 'Continuar intento' });
+    await user.press(buttons[0]!);
+
+    expect(buttons).toHaveLength(1);
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/participations/[id]',
+      params: { id: current.id },
+    });
   });
 
   describe('paginación', () => {

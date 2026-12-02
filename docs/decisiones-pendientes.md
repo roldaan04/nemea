@@ -3,16 +3,14 @@
 Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de asumir. Cuando se decida, muévelo a "Decidido" con fecha.
 
 ## Producto y reglas
-1. Zona horaria de negocio y corte semanal (propuesta: `Europe/Madrid`, lunes 00:00) y de temporada (mes natural).
-2. ¿Se puede liberar un hueco de Liga si el usuario lo marca pero no inicia el primer intento? ¿Caduca a fin de semana?
-3. Resultado de la participación: ¿mejor intento validado o último intento?
+1. Corte de temporada (mes natural, en la zona de negocio): se decide en la Fase 5. El corte semanal ya está decidido (ver «Decidido»).
 4. Ventana de comparación para puntuar un reto de Liga: ¿participantes de la misma semana, de la temporada, o histórico del reto? ¿Se recalculan los puntos cuando entran más participantes?
 5. Desempates (mismo resultado): ¿mismos puntos? ¿gana quien lo hizo antes?
 6. Puntuación con pocos participantes (n < 20): cómo aplicar percentiles.
 7. Coste de las participaciones de Liga: si la bonificación semanal siempre lo cubre, ¿tiene sentido cobrar? ¿La bonificación caduca o se acumula? (El PDF dice que las monedas se usan para "retos cosméticos"; aclarar si se refiere a cosméticos y a Retos Libres.)
 8. Parámetros del tope de diamantes en Libres (por reto, por día, decreciente).
 9. Tablas de XP por nivel y recompensas de nivel.
-10. ¿Los Retos Libres pueden repetirse indefinidamente? ¿Cuentan para récord personal todas las veces?
+10. ¿Cuentan para récord personal todas las participaciones Libres? (Fase 7). La repetición ya está decidida (ver «Decidido»).
 24. Reto «Precisión»: disciplina, métrica (evitar techos bajos tipo «aciertos de 10», que generan muchos empates) y reglas. Sembrado como borrador no visible hasta que se defina.
 25. Revisión del contenido del catálogo antes de producción: reglas, qué cuenta, fin del intento, validación, técnica, calentamiento y seguridad de cada reto (`apps/api/app/modules/challenges/seed_data.py`, provisionales y aceptados para desarrollo el 2026-11-06).
 
@@ -32,7 +30,7 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 
 ## Deuda técnica de la auditoría de las Fases 0–2 (2026-11-08, aplazada)
 26. **Reordenar destacados en el seed** (M2): intercambiar dos `featured_rank` en `seed_data.py` falla con `uq_challenges_featured_rank` (la restricción única se comprueba fila a fila). Hoy hay que hacerlo en dos pasos (vaciar uno y luego asignar). Opciones: restricción `DEFERRABLE INITIALLY DEFERRED` (migración) o poner a NULL los rangos que cambian antes del upsert.
-27. **Código sin uso de Liga y monedero** (M7): `features/league` (`LeagueSection`, `LeagueSlotCard`) y `features/wallet` (`BalancePill`) no se pintan desde que Inicio dejó los datos de demo (Fase 2). Se mantienen, con sus tests, para las Fases 3 y 6; decidir entonces si se reutilizan o se borran.
+27. **Código sin uso del monedero** (M7): `features/wallet` (`BalancePill`) no se pinta desde la Fase 2. Se mantiene, con su test, para la Fase 6. (La Liga ya se reutiliza en Inicio desde la Fase 3.)
 28. **Vida máxima del token** (M10): la API acepta un `exp` lejano si Supabase lo firma (verificado con 10 años). Supabase controla `exp` (15 min en el panel); un tope propio (p. ej. `exp - iat ≤ 1 h`) sería defensa en profundidad.
 29. **Marca y convenciones** (M11): el término `nemea` está fijo en `apps/api/app/modules/profiles/reserved.py`, fuera de `brand.ts` (renombrar la marca cuesta dos cambios, no uno). El commit `b0f54b4` está en español, contra la convención.
 30. **Perfiles huérfanos tras un borrado incompleto** (ADR 0002 §5): si el commit falla después de borrar el usuario en Supabase y el token caduca antes de reintentar, el perfil queda en la BD. Hace falta una limpieza (manual o job) que actúe sobre el evento `account_deletion_incomplete` o sobre perfiles sin usuario en Auth.
@@ -56,3 +54,8 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 - **Catálogo inicial (2026-11-06, cifras provisionales):** Triples seguidos, Dominio de balón, Dominadas y Flexiones 1 minuto, elegibles para Liga; 100 metros, «Solo libre» hasta resolver la validación de tiempos con vídeo (#11); Precisión, en borrador (#24). Intentos, coste y diamantes en `seed_data.py`.
 - **Imágenes del catálogo (2026-11-06):** bucket **público** `challenge-media` de Supabase Storage, con fotos de Pexels sin caras reconocibles (créditos en `docs/brand/fotos/`). Nunca contenido de usuarios (ADR 0003).
 - **Inicio sin datos inventados (2026-11-06):** nivel, saldos y huecos de Liga se ocultan hasta que la API los tenga (Fases 3 y 5).
+- **#1 · Semana de Liga (2026-12-02):** de lunes 00:00 a lunes 00:00, hora de Madrid (`Europe/Madrid`, con cambios de hora). Fechas en UTC en la BD; una única función la calcula (ADR 0004).
+- **#2 · Hueco de Liga (2026-12-02):** se gasta al confirmar «Usar como reto de Liga» y no se puede deshacer. Si la semana acaba sin intentos, se pierde.
+- **#3 · Resultado de la participación (2026-12-02):** cuenta el mejor intento (más repeticiones o menos tiempo, según el reto). Desde la Fase 4, el mejor intento validado.
+- **#10 · Retos Libres (2026-12-02):** sin límite, pero una sola participación Libre abierta por reto y usuario a la vez. El tope de diamantes (#8) se aplica en la Fase 6.
+- **Intentos (2026-12-02):** un intento empezado y no registrado cuenta como gastado (antitrampas). Las cotas del resultado manual (0–100.000 repeticiones, 1 ms–1 h) son técnicas y provisionales, no regla de producto.

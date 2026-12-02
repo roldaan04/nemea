@@ -13,6 +13,11 @@ jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
 }));
+// El pie (Comenzar / Continuar) tiene sus propios tests en la feature `participations`.
+jest.mock('@/features/participations/components/StartChallengeFooter', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { StartChallengeFooter: () => <Text>pie-de-accion</Text> };
+});
 jest.mock('../api', () => ({
   ...jest.requireActual('../api'),
   useChallenge: jest.fn(),
@@ -129,11 +134,10 @@ describe('ChallengeDetailScreen', () => {
       expect(screen.getByText('Repite tu mecánica.')).toBeOnTheScreen();
     });
 
-    it('«Comenzar reto» está desactivado hasta la Fase 3 y lo explica', async () => {
+    it('pinta la acción inferior que decide la feature de participaciones', async () => {
       await renderDetail({ data: challengeDetail() });
 
-      expect(screen.getByRole('button', { name: 'Comenzar reto' })).toBeDisabled();
-      expect(screen.getByText('Muy pronto podrás jugarlo.')).toBeOnTheScreen();
+      expect(screen.getByText('pie-de-accion')).toBeOnTheScreen();
     });
 
     it('«Volver» regresa a la pantalla anterior', async () => {
