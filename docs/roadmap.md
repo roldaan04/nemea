@@ -11,7 +11,7 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [x] Shell de navegación con las 5 tabs; Inicio maquetada con datos mock; resto con EmptyState.
 - [x] `apps/api`: FastAPI + settings + `/health` + `/health/ready` + errores `{code, message, details}` + logging estructurado + SQLAlchemy 2 + Alembic + pytest + Ruff + mypy.
 - [x] `infra/docker-compose.yml` con PostgreSQL 17 local. `.env.example` de ambas apps.
-- [x] CI GitHub Actions (lint + typecheck + tests de móvil y API). *Pendiente de primera ejecución tras el push.*
+- [x] CI GitHub Actions (lint + typecheck + tests de móvil y API). El job de la API no llegó a ejecutarse hasta el 2026-12-02: pedía `astral-sh/setup-uv@v10`, que no existe (corregido a `@v7`). *Confirmar en verde tras el push.*
 
 ## Fase 1 · Identidad y perfil · completa en código (2026-11-05), pendiente de prueba manual con Supabase real
 - [x] Supabase Auth en móvil (email con código de 6 dígitos; Apple/Google después). Validación JWT en API por JWKS (ES256/RS256, iss, aud, exp). ADR 0002.
