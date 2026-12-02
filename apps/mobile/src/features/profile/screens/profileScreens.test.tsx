@@ -101,11 +101,18 @@ describe('ProfileScreen', () => {
   beforeEach(() => api.useDeleteAccount.mockReturnValue(mutation() as never));
 
   it('muestra nombre visible, username y email (nunca la fecha de nacimiento)', async () => {
+    // Aunque una respuesta trajera la fecha por error, la pantalla no la pinta.
+    api.useMe.mockReturnValue({
+      data: { ...ME, birth_date: '2000-05-17' },
+      isPending: false,
+      isError: false,
+    } as never);
     await render(<ProfileScreen />);
 
     expect(screen.getByText('Ana García')).toBeOnTheScreen();
     expect(screen.getByText('@ana_garcia')).toBeOnTheScreen();
     expect(screen.getByText('ana@example.com')).toBeOnTheScreen();
+    expect(screen.queryByText(/2000|17\/05|17 de mayo/)).toBeNull();
   });
 
   it('cierra la sesión', async () => {

@@ -80,20 +80,23 @@ def test_rejects_expired_token(ec_key: SigningKey, verifier: TokenVerifier) -> N
 
 
 @pytest.mark.parametrize(
-    ("claims", "reason_hint"),
+    ("claims", "reason"),
     [
-        ({"iss": "https://evil.example.com/auth/v1"}, "issuer"),
-        ({"aud": "anon"}, "audience"),
-        ({"role": "anon"}, "role"),
-        ({"is_anonymous": True}, "anonymous"),
-        ({"sub": "not-a-uuid"}, "sub"),
+        ({"iss": "https://evil.example.com/auth/v1"}, "InvalidIssuerError"),
+        ({"aud": "anon"}, "InvalidAudienceError"),
+        ({"role": "anon"}, "not_authenticated_role"),
+        ({"is_anonymous": True}, "not_authenticated_role"),
+        ({"sub": "not-a-uuid"}, "invalid_sub"),
     ],
 )
 def test_rejects_tokens_with_invalid_claims(
-    claims: dict[str, Any], reason_hint: str, ec_key: SigningKey, verifier: TokenVerifier
+    claims: dict[str, Any], reason: str, ec_key: SigningKey, verifier: TokenVerifier
 ) -> None:
-    with pytest.raises(InvalidTokenError):
+    """Cada claim se rechaza por su propia comprobación (no por otra que falle antes)."""
+    with pytest.raises(InvalidTokenError) as error:
         verifier.verify(make_token(ec_key, USER_ID, **claims))
+
+    assert error.value.reason == reason
 
 
 def test_rejects_token_missing_required_claim(ec_key: SigningKey, verifier: TokenVerifier) -> None:
