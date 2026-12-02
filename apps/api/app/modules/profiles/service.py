@@ -10,11 +10,12 @@ from datetime import date, datetime
 
 import structlog
 from psycopg import errors as pg_errors
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.auth import AuthenticatedUser
+from app.core.locks import lock_user
 from app.core.supabase_admin import SupabaseAdmin
 from app.modules.profiles import policy
 from app.modules.profiles.errors import (
@@ -44,8 +45,6 @@ from app.modules.profiles.schemas import (
 logger = structlog.get_logger(__name__)
 
 _USERNAME_UNIQUE_CONSTRAINT = "uq_profiles_username"
-# Espacio de nombres de los locks consultivos del ciclo de vida de la cuenta (crear / borrar).
-_ACCOUNT_LOCK_NAMESPACE = 1001
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,7 +88,7 @@ def create_profile(
     existente con `creado=False` (doble toque, reintento de red); con otro username, 409.
     """
     username = policy.normalize_username(data.username)
-    _lock_account(session, user.id)
+    lock_user(session, user.id)
     if session.get(AccountDeletion, user.id) is not None:
         raise AccountDeletedError
     existing = session.get(Profile, user.id)
@@ -191,7 +190,7 @@ def delete_account(
        Un reintento con el token aún vigente completa el borrado (ADR 0002 §5).
     En fases futuras, cada módulo con datos del usuario añadirá aquí su borrado o anonimización.
     """
-    _lock_account(session, user_id)
+    lock_user(session, user_id)
     if session.get(AccountDeletion, user_id) is None:
         session.add(AccountDeletion(user_id=user_id, deleted_at=clock.now))
     profile = session.get(Profile, user_id)
@@ -209,18 +208,6 @@ def delete_account(
         logger.error("account_deletion_incomplete", user_id=str(user_id))
         raise
     logger.info("account_deleted")
-
-
-def _lock_account(session: Session, user_id: uuid.UUID) -> None:
-    """Serializa la creación del perfil y el borrado de la cuenta de un mismo usuario.
-
-    Lock consultivo de transacción: se libera solo al confirmar o deshacer. Dos usuarios cuyo
-    `hashtext` coincida solo se esperan entre sí; nunca se bloquean datos de otro.
-    """
-    session.execute(
-        text("SELECT pg_advisory_xact_lock(:namespace, hashtext(:user_id))"),
-        {"namespace": _ACCOUNT_LOCK_NAMESPACE, "user_id": str(user_id)},
-    )
 
 
 def _idempotent_result(existing: Profile, requested_username: str) -> tuple[Profile, bool]:
