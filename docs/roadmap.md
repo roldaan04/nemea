@@ -35,6 +35,25 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
   pendientes. Lo aplazado está en decisiones-pendientes (#26–#30).
 
 ## Fase 3 · Liga, participaciones e intentos (sin vídeo)
+
+**Antes de empezar (preparado el 2026-12-02):**
+- Decisiones de producto que la bloquean (decisiones-pendientes):
+  - #1: zona horaria y corte semanal (R4).
+  - #2: ¿se libera un hueco marcado sin intentos? (R3).
+  - #3: mejor intento o último (R9).
+  - #10: ¿Libres repetibles sin límite? (R5).
+- Se puede aplazar a la Fase 6 (economía): #7, el coste de Liga y la bonificación. La Fase 3 no
+  cobra monedas.
+- Los anuncios entre intentos (R8) llegan en la Fase 8. La Fase 3 deja el punto de enganche,
+  sin anuncio.
+- Compromisos ya decididos que se implementan aquí (ADR 0003 §7):
+  - la participación copia los parámetros competitivos del reto;
+  - el seed del catálogo se niega a cambiarlos en retos con participaciones.
+- Recomendado antes de abrir la Liga, pero no bloquea el desarrollo: la prueba manual con Supabase
+  real (Fases 1–2) y el aviso de salud de los Términos (#23).
+- La base está verificada: auditoría de las Fases 0–2 corregida y CI de la API reparado
+  (`setup-uv@v7`), con el job reproducido en Linux en verde.
+
 - [ ] Semanas de Liga, 3 huecos, irreversibilidad, intentos fijos (tests R1–R9).
 - [ ] ConfirmLeagueSheet, Inicio "Tus retos de Liga x/3", pantalla de Ejecución con registro manual del resultado (temporal).
 
