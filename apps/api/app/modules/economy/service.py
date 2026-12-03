@@ -85,7 +85,7 @@ def list_movements(
     if cursor is not None:
         after = decode_cursor(cursor)
         query = query.where(
-            tuple_(LedgerEntry.created_at, LedgerEntry.id) < (after.created_at, after.entry_id)
+            tuple_(LedgerEntry.created_at, LedgerEntry.id) < (after.created_at, after.row_id)
         )
     rows = session.execute(query).all()
     page = rows[:limit]
