@@ -1,7 +1,9 @@
+import { ArrowLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -9,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, screenPadding, space } from '@/shared/theme';
+import { colors, iconSize, screenPadding, sizes, space } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
@@ -23,6 +25,8 @@ export type ScreenProps = {
   keyboardAware?: boolean;
   /** «Tira para actualizar» (solo con `scroll`). */
   refresh?: { refreshing: boolean; onRefresh: () => void };
+  /** Pantallas de pila (no tabs): flecha atrás sobre el título. */
+  onBack?: () => void;
 };
 
 /** Contenedor de pantalla: zona segura superior, fondo `bg` y margen lateral de tokens. */
@@ -32,12 +36,31 @@ export function Screen({
   scroll = true,
   keyboardAware = false,
   refresh,
+  onBack,
 }: ScreenProps) {
-  const header = title ? (
-    <AppText variant="h1" accessibilityRole="header" style={styles.title}>
+  const back = onBack ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Volver"
+      onPress={onBack}
+      hitSlop={space[2]}
+      style={styles.back}
+    >
+      <ArrowLeft size={iconSize.lg} color={colors.text} />
+    </Pressable>
+  ) : null;
+  const titleText = title ? (
+    <AppText variant="h1" accessibilityRole="header" style={!onBack && styles.title}>
       {title}
     </AppText>
   ) : null;
+  const header =
+    back || titleText ? (
+      <>
+        {back}
+        {titleText}
+      </>
+    ) : null;
 
   const body = scroll ? (
     <ScrollView
@@ -87,4 +110,10 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: screenPadding, paddingBottom: space[6], gap: space[4] },
   fill: { flex: 1 },
   title: { paddingTop: space[4] },
+  back: {
+    width: sizes.touchMin,
+    height: sizes.touchMin,
+    justifyContent: 'center',
+    marginTop: space[2],
+  },
 });

@@ -1,11 +1,22 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Gem, Medal, Repeat, SearchX, Star, Trophy } from 'lucide-react-native';
+import { ArrowLeft, Gem, Medal, Repeat, SearchX, Share2, Star, Trophy } from 'lucide-react-native';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useMe } from '@/features/profile/api';
+import { ShareResultSheet } from '@/features/share/ShareResultSheet';
 import { isApiError } from '@/shared/api/errors';
 import { failedWithoutData } from '@/shared/api/queryState';
-import { AppText, Chip, EmptyState, ErrorState, Skeleton, StatTile } from '@/shared/components';
+import {
+  AppText,
+  Button,
+  Chip,
+  EmptyState,
+  ErrorState,
+  Skeleton,
+  StatTile,
+} from '@/shared/components';
 import { colors, iconSize, radius, screenPadding, sizes, space, typography } from '@/shared/theme';
 import { formatWeekday } from '@/shared/util/date';
 import { formatNumber, pluralize } from '@/shared/util/format';
@@ -66,10 +77,14 @@ function ParticipationView({
   onBack: () => void;
 }) {
   const { challenge } = participation;
+  const me = useMe().data;
+  const [sharing, setSharing] = useState(false);
   const best =
     participation.best_result === null
       ? '—'
       : formatResult(participation.best_result, participation.metric_kind, challenge.unit_label);
+  // R29: solo un resultado VALIDADO se convierte en pieza compartible.
+  const shareable = participation.best_result !== null && me !== undefined;
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
@@ -160,7 +175,28 @@ function ParticipationView({
         <AppText variant="caption" color="textMuted">
           Cada intento se graba en vídeo y lo revisa una persona. Solo cuentan los validados.
         </AppText>
+        {shareable ? (
+          <Button
+            label="Compartir resultado"
+            icon={Share2}
+            variant="secondary"
+            onPress={() => setSharing(true)}
+            fullWidth
+          />
+        ) : null}
       </ScrollView>
+      {sharing && me ? (
+        <ShareResultSheet
+          result={{
+            username: me.username,
+            challengeId: challenge.id,
+            challengeTitle: challenge.title,
+            result: best,
+          }}
+          displayName={me.display_name}
+          onClose={() => setSharing(false)}
+        />
+      ) : null}
       <View style={styles.footer}>
         <AttemptActions participation={participation} />
       </View>

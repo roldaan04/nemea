@@ -5,5 +5,5 @@ export type Season = components['schemas']['SeasonResponse'];
 export type RankingEntry = components['schemas']['RankingEntry'];
 export type Ranking = components['schemas']['RankingResponse'];
 
-/** Pestañas de Ranking (pantallas.md §6). «Amigos» llega en la Fase 7. */
+/** Pestañas de Ranking (pantallas.md §6). «Amigos»: temporada actual con tus amigos (Fase 7). */
 export type RankingTab = 'monthly' | 'allTime' | 'friends';

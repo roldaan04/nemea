@@ -19,6 +19,7 @@ export type RankingViewProps = {
   now: Date;
   onRetry: () => void;
   onBrowseChallenges: () => void;
+  onInviteFriends: () => void;
   refresh: { refreshing: boolean; onRefresh: () => void };
 };
 
@@ -39,6 +40,7 @@ export function RankingView({
   now,
   onRetry,
   onBrowseChallenges,
+  onInviteFriends,
   refresh,
 }: RankingViewProps) {
   return (
@@ -50,22 +52,15 @@ export function RankingView({
           onChange={onChangeTab}
           accessibilityLabel="Tipo de ranking"
         />
-        {tab === 'friends' ? (
-          <EmptyState
-            icon={Users}
-            title="El ranking de amigos llega pronto"
-            message="Cuando puedas añadir amigos, verás aquí quién va por delante."
-          />
-        ) : (
-          <Content
-            tab={tab}
-            state={state}
-            now={now}
-            onRetry={onRetry}
-            onBrowseChallenges={onBrowseChallenges}
-            refresh={refresh}
-          />
-        )}
+        <Content
+          tab={tab}
+          state={state}
+          now={now}
+          onRetry={onRetry}
+          onBrowseChallenges={onBrowseChallenges}
+          onInviteFriends={onInviteFriends}
+          refresh={refresh}
+        />
       </View>
     </Screen>
   );
@@ -77,6 +72,7 @@ function Content({
   now,
   onRetry,
   onBrowseChallenges,
+  onInviteFriends,
   refresh,
 }: Omit<RankingViewProps, 'onChangeTab'>) {
   if (state.status === 'loading') {
@@ -94,6 +90,20 @@ function Content({
 
   const { ranking } = state;
   const header = ranking.season ? <SeasonHeader season={ranking.season} now={now} /> : null;
+  // Amigos (Fase 7): solo estás tú → invitar es lo único útil.
+  if (tab === 'friends' && ranking.total_players <= 1) {
+    return (
+      <>
+        {header}
+        <EmptyState
+          icon={Users}
+          title="Compite con los tuyos"
+          message="Añade amigos y verás aquí quién va por delante este mes, con los mismos puntos de Liga."
+          action={{ label: 'Invitar amigos', onPress: onInviteFriends }}
+        />
+      </>
+    );
+  }
   if (ranking.entries.length === 0) {
     return (
       <>

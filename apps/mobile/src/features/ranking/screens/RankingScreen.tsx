@@ -1,9 +1,9 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { failedWithoutData } from '@/shared/api/queryState';
 
-import { useAllTimeRanking, useSeasonRanking } from '../api';
+import { useAllTimeRanking, useFriendsRanking, useSeasonRanking } from '../api';
 import type { RankingTab } from '../types';
 
 import { RankingView, type RankingState } from './RankingView';
@@ -11,10 +11,20 @@ import { RankingView, type RankingState } from './RankingView';
 /** Contenedor de Ranking: elige la consulta según la pestaña y la pasa a la vista. */
 export function RankingScreen() {
   const router = useRouter();
-  const [tab, setTab] = useState<RankingTab>('monthly');
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<RankingTab>(params.tab === 'friends' ? 'friends' : 'monthly');
   const season = useSeasonRanking(tab === 'monthly');
   const allTime = useAllTimeRanking(tab === 'allTime');
-  const query = tab === 'allTime' ? allTime : season;
+  const friends = useFriendsRanking('season', tab === 'friends');
+  const query = { monthly: season, allTime, friends }[tab];
+
+  // Avisos «te han superado» abren `/ranking?tab=friends`, también con la pestaña ya montada.
+  // Se ajusta durante el render (patrón recomendado por React) en vez de en un efecto.
+  const [seenTabParam, setSeenTabParam] = useState(params.tab);
+  if (params.tab !== seenTabParam) {
+    setSeenTabParam(params.tab);
+    if (params.tab === 'friends') setTab('friends');
+  }
 
   let state: RankingState;
   if (failedWithoutData(query)) state = { status: 'error' };
@@ -29,6 +39,7 @@ export function RankingScreen() {
       now={new Date()}
       onRetry={() => void query.refetch()}
       onBrowseChallenges={() => router.navigate('/challenges')}
+      onInviteFriends={() => router.navigate('/friends')}
       refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}
     />
   );

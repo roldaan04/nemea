@@ -15,6 +15,7 @@ async function renderView(overrides: Partial<RankingViewProps> = {}) {
     now: NOW,
     onRetry: jest.fn(),
     onBrowseChallenges: jest.fn(),
+    onInviteFriends: jest.fn(),
     refresh: { refreshing: false, onRefresh: jest.fn() },
     ...overrides,
   };
@@ -81,10 +82,24 @@ describe('RankingView', () => {
     expect(screen.queryByTestId('season-header')).toBeNull();
   });
 
-  it('amigos llega pronto', async () => {
-    await renderView({ tab: 'friends' });
+  it('amigos sin amigos: invita', async () => {
+    const user = userEvent.setup();
+    const me = { ...crowdedRanking().me!, rank: 1 };
+    const { props } = await renderView({
+      tab: 'friends',
+      state: { status: 'success', ranking: ranking({ entries: [me], total_players: 1, me }) },
+    });
 
-    expect(await screen.findByText('El ranking de amigos llega pronto')).toBeOnTheScreen();
+    expect(await screen.findByText('Compite con los tuyos')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Invitar amigos' }));
+    expect(props.onInviteFriends).toHaveBeenCalledTimes(1);
+  });
+
+  it('amigos con amigos: muestra el ranking del círculo', async () => {
+    await renderView({ tab: 'friends', state: { status: 'success', ranking: crowdedRanking() } });
+
+    expect(await screen.findByTestId('podium')).toBeOnTheScreen();
+    expect(screen.queryByText('Compite con los tuyos')).toBeNull();
   });
 
   it('cambiar de pestaña', async () => {

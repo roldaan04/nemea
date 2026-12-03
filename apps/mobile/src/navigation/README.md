@@ -10,3 +10,7 @@ Pegamento a nivel de app (puede usar varias features; las features no lo importa
   estado, con `redirectTo` a la entrada válida (`/welcome`, `/create-profile` o `/`).
 - `LoadingSplash.tsx`, `ConfigErrorScreen.tsx`: splash mientras se restaura la sesión y
   pantalla de configuración incompleta (variables `EXPO_PUBLIC_*`).
+- `LinkGate.tsx`: envuelve las rutas de invitación (`/join/[code]`, `/invite/[code]`), que quedan
+  fuera del guard de `ready`. Sin sesión o sin perfil guarda el enlace (`features/social/pendingLink`)
+  y lleva a la entrada; `PendingLinkHandler` (montado en `AppRoot`) lo reabre al estar lista la app.
+  `AppRoot` monta también `PushSetup` (avisos push, Fase 7).

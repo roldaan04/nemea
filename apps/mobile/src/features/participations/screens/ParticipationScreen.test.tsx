@@ -23,6 +23,16 @@ jest.mock('../api', () => ({
   useParticipation: jest.fn(),
   useStartAttempt: () => mockStart,
 }));
+const mockMe = { data: { username: 'javi', display_name: 'Javi' } as unknown };
+jest.mock('@/features/profile/api', () => ({ useMe: () => mockMe }));
+jest.mock('@/features/share/ShareResultSheet', () => {
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    ShareResultSheet: ({ result }: { result: { result: string; challengeTitle: string } }) => (
+      <Text testID="share-sheet">{`${result.challengeTitle}: ${result.result}`}</Text>
+    ),
+  };
+});
 
 function given(overrides: Record<string, unknown>) {
   jest.mocked(useParticipation).mockReturnValue({
@@ -38,6 +48,7 @@ function given(overrides: Record<string, unknown>) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockParams.id = VALID_ID;
+  mockMe.data = { username: 'javi', display_name: 'Javi' };
 });
 
 describe('ParticipationScreen', () => {
@@ -192,6 +203,26 @@ describe('ParticipationScreen', () => {
 
       expect(screen.queryByRole('button', { name: /Empezar intento/ })).not.toBeOnTheScreen();
       expect(screen.getByText(/La semana de Liga terminó/)).toBeOnTheScreen();
+    });
+  });
+
+  describe('compartir (R29)', () => {
+    it('con un resultado validado abre la pieza compartible', async () => {
+      const user = userEvent.setup();
+      given({ data: participation({ best_result: 30 }) });
+
+      await render(<ParticipationScreen />);
+      await user.press(screen.getByRole('button', { name: 'Compartir resultado' }));
+
+      expect(screen.getByTestId('share-sheet')).toHaveTextContent('Triples seguidos: 30 triples');
+    });
+
+    it('sin resultado validado no se puede compartir', async () => {
+      given({ data: participation({ best_result: null }) });
+
+      await render(<ParticipationScreen />);
+
+      expect(screen.queryByRole('button', { name: 'Compartir resultado' })).toBeNull();
     });
   });
 });

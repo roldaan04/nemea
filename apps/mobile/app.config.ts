@@ -44,6 +44,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ['expo-status-bar', { style: 'light' }],
     'expo-font',
     'expo-secure-store',
+    // Fase 7: compartir resultados (imagen) y avisos push (solo en builds de desarrollo o tienda).
+    'expo-sharing',
+    [
+      'expo-notifications',
+      {
+        icon: `${BRAND_ASSETS}/icon/adaptive-monochrome-1024.png`,
+        color: palette.primary,
+      },
+    ],
     [
       // Fase 4: los intentos se graban SIN audio (no se pide micrófono; mejor para la privacidad).
       'expo-camera',
@@ -66,5 +75,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ],
   experiments: {
     typedRoutes: true,
+  },
+  // Push (Fase 7): `getExpoPushTokenAsync` necesita el id del proyecto de EAS. No es secreto; se
+  // pasa por entorno (`EAS_PROJECT_ID`) para no fijarlo antes de crear el proyecto (`eas init`).
+  extra: {
+    ...config.extra,
+    ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}),
   },
 });

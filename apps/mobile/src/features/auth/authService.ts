@@ -122,7 +122,22 @@ export function updatePassword(password: string): Promise<void> {
 }
 
 /** Cierra la sesión en este dispositivo. */
-export function signOut(): Promise<void> {
+type SignOutHook = () => Promise<void>;
+const beforeSignOutHooks = new Set<SignOutHook>();
+
+/**
+ * Registra trabajo que necesita la sesión justo antes de cerrarla (p. ej. dar de baja el
+ * dispositivo para push, Fase 7). Es de mejor esfuerzo: si falla, se cierra sesión igualmente.
+ * Devuelve la función para quitar el registro.
+ */
+export function onBeforeSignOut(hook: SignOutHook): () => void {
+  beforeSignOutHooks.add(hook);
+  return () => beforeSignOutHooks.delete(hook);
+}
+
+export async function signOut(): Promise<void> {
+  // Un fallo aquí (sin red) no debe impedir cerrar sesión: el token caducará en el servidor.
+  await Promise.allSettled([...beforeSignOutHooks].map((hook) => hook()));
   return run(() => getSupabase().auth.signOut({ scope: 'local' }));
 }
 

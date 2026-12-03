@@ -7,14 +7,22 @@ import { formatDayMonth } from '@/shared/util/date';
 
 import type { PersonalRecord } from '../types';
 
-/** Récords personales: tu mejor resultado validado por reto, en Liga o Libre (R24). */
-export function RecordsList({ records }: { records: PersonalRecord[] }) {
+const DEFAULT_EMPTY =
+  'Aún no tienes récords. Cuando te validen un reto, aquí verás tu mejor marca.';
+
+/**
+ * Récords personales: mejor resultado validado por reto, en Liga o Libre (R24). También se usa en
+ * el perfil de un amigo (Fase 7), con otro texto para el estado vacío.
+ */
+export function RecordsList({
+  records,
+  emptyText = DEFAULT_EMPTY,
+}: {
+  records: PersonalRecord[];
+  emptyText?: string;
+}) {
   if (records.length === 0) {
-    return (
-      <AppText color="textMuted">
-        Aún no tienes récords. Cuando te validen un reto, aquí verás tu mejor marca.
-      </AppText>
-    );
+    return <AppText color="textMuted">{emptyText}</AppText>;
   }
   return (
     <View>

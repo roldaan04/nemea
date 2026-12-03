@@ -60,4 +60,10 @@ module.exports = defineConfig([
     files: ['src/shared/brand.ts'],
     rules: { 'no-restricted-syntax': ['error', ...noHexColors, ...noProcessEnv] },
   },
+  {
+    // app.config.ts corre en Node al compilar: lee variables de build (EAS_PROJECT_ID) que no
+    // son EXPO_PUBLIC_* ni llegan al bundle.
+    files: ['app.config.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...noHexColors, ...noBrandName] },
+  },
 ]);

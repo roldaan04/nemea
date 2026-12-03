@@ -75,4 +75,29 @@ describe('TabBar', () => {
     await user.press(screen.getByRole('tab', { name: 'Perfil' }));
     expect(prevented.navigateToTab).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [3, '3'],
+    [12, '9+'],
+  ])(
+    'distintivo de avisos sin leer (%i → «%s»), también en la etiqueta accesible',
+    async (count, text) => {
+      const { props, descriptors } = buildProps(0);
+      const friends = descriptors['route-3'] as { options: Record<string, unknown> };
+      friends.options.tabBarBadge = count;
+      await render(<TabBar {...props} />);
+
+      expect(screen.getByText(text)).toBeOnTheScreen();
+      expect(screen.getByRole('tab', { name: `Amigos, ${text} sin leer` })).toBeOnTheScreen();
+    },
+  );
+
+  it('sin avisos no hay distintivo', async () => {
+    const { props, descriptors } = buildProps(0);
+    const friends = descriptors['route-3'] as { options: Record<string, unknown> };
+    friends.options.tabBarBadge = 0;
+    await render(<TabBar {...props} />);
+
+    expect(screen.getByRole('tab', { name: 'Amigos' })).toBeOnTheScreen();
+  });
 });

@@ -5,6 +5,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { signOut } from '@/features/auth/authService';
 import { startAuthSync } from '@/features/auth/authSync';
+import { PushSetup } from '@/features/notifications/PushSetup';
+import { PendingLinkHandler } from '@/features/social/PendingLinkHandler';
 import { CelebrationHost } from '@/features/wallet/components/CelebrationHost';
 import { connectQueryManagers, createQueryClient } from '@/shared/api/queryClient';
 import { ErrorState, OfflineBanner, Screen } from '@/shared/components';
@@ -82,6 +84,11 @@ export function RootNavigator() {
           <Stack.Screen name="challenges/[id]" />
           <Stack.Screen name="participations/[id]/index" />
           <Stack.Screen name="wallet" />
+          {/* Fase 7: perfil de amigo, grupos y bloqueados. */}
+          <Stack.Screen name="users/[id]" />
+          <Stack.Screen name="groups/[id]" />
+          <Stack.Screen name="groups/new" />
+          <Stack.Screen name="blocks" />
           {/* Grabación del intento: pantalla completa, sin gesto atrás (la X pide confirmación). */}
           <Stack.Screen
             name="participations/[id]/record"
@@ -91,9 +98,15 @@ export function RootNavigator() {
         <Stack.Screen name="legal/terms" options={{ presentation: 'modal' }} />
         <Stack.Screen name="legal/privacy" options={{ presentation: 'modal' }} />
         <Stack.Screen name="auth/callback" />
+        {/* Enlaces de invitación: existen siempre; sin sesión guardan el enlace (LinkGate). */}
+        <Stack.Screen name="join/[code]" />
+        <Stack.Screen name="invite/[code]" />
       </Stack>
       {/* Récords, logros, niveles y cierres de temporada pendientes (Fase 6). */}
       <CelebrationHost enabled={gate === 'ready'} />
+      {/* Fase 7: push (registro y toques en avisos) e invitaciones abiertas sin sesión. */}
+      <PushSetup enabled={gate === 'ready'} />
+      <PendingLinkHandler ready={gate === 'ready'} />
     </>
   );
 }

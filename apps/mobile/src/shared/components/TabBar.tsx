@@ -1,7 +1,7 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { borderWidth, colors, iconSize, sizes, space } from '@/shared/theme';
+import { borderWidth, colors, iconSize, radius, sizes, space } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
@@ -27,6 +27,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
         const focused = index === state.index;
         const label = options.title ?? route.name;
         const color = focused ? colors.primary : colors.textMuted;
+        const badge = badgeText(options.tabBarBadge);
 
         const onPress = () => {
           const event = emitter.emit({
@@ -43,12 +44,21 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             key={route.key}
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
-            accessibilityLabel={label}
+            accessibilityLabel={badge ? `${label}, ${badge} sin leer` : label}
             onPress={onPress}
             onLongPress={onLongPress}
             style={styles.item}
           >
-            {options.tabBarIcon?.({ focused, color, size: iconSize.lg })}
+            <View>
+              {options.tabBarIcon?.({ focused, color, size: iconSize.lg })}
+              {badge ? (
+                <View style={styles.badge}>
+                  <AppText variant="caption" color="onPrimary" maxFontSizeMultiplier={1.3}>
+                    {badge}
+                  </AppText>
+                </View>
+              ) : null}
+            </View>
             <AppText
               variant="caption"
               color={focused ? 'primary' : 'textMuted'}
@@ -64,7 +74,28 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
   );
 }
 
+const MAX_BADGE = 9;
+
+/** Distintivo numérico (avisos sin leer): «1»…«9», «9+». */
+function badgeText(value: unknown): string | null {
+  if (typeof value === 'number') {
+    if (value <= 0) return null;
+    return value > MAX_BADGE ? `${MAX_BADGE}+` : String(value);
+  }
+  return typeof value === 'string' && value ? value : null;
+}
+
 const styles = StyleSheet.create({
+  badge: {
+    position: 'absolute',
+    top: -space[1],
+    right: -space[3],
+    minWidth: space[5],
+    paddingHorizontal: space[1],
+    borderRadius: radius.full,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+  },
   bar: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
