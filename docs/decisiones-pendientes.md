@@ -29,7 +29,7 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 27. **Código sin uso del monedero** (M7): `features/wallet` (`BalancePill`) no se pinta desde la Fase 2. Se mantiene, con su test, para la Fase 6. (La Liga ya se reutiliza en Inicio desde la Fase 3.)
 28. **Vida máxima del token** (M10): la API acepta un `exp` lejano si Supabase lo firma (verificado con 10 años). Supabase controla `exp` (15 min en el panel); un tope propio (p. ej. `exp - iat ≤ 1 h`) sería defensa en profundidad.
 29. **Marca y convenciones** (M11): el término `nemea` está fijo en `apps/api/app/modules/profiles/reserved.py`, fuera de `brand.ts` (renombrar la marca cuesta dos cambios, no uno). El commit `b0f54b4` está en español, contra la convención.
-30. **Perfiles huérfanos tras un borrado incompleto** (ADR 0002 §5): si el commit falla después de borrar el usuario en Supabase y el token caduca antes de reintentar, el perfil queda en la BD. Hace falta una limpieza (manual o job) que actúe sobre el evento `account_deletion_incomplete` o sobre perfiles sin usuario en Auth.
+30. **Perfiles huérfanos tras un borrado incompleto o desde el panel de Supabase** (ADR 0002 §5): el perfil queda en la BD sin usuario en Auth. **Resuelto en parte (2026-12-03):** su username se libera solo cuando alguien lo pide (el perfil huérfano se borra entonces). Sigue pendiente una limpieza global (manual o job) para los huérfanos cuyo nombre nadie pide: siguen apareciendo en los rankings. Mientras tanto, borra las cuentas de prueba desde la app («Eliminar cuenta»), no desde el panel de Supabase.
 
 ## Diseño
 20. Colores de estado (success/warning/danger) propuestos en `tokens.ts`: validar en pantallas reales.

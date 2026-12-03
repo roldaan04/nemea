@@ -41,5 +41,12 @@ Supabase falla, se deshace todo (503) y el usuario puede reintentar. Qué se gar
 (fallo del commit tras borrar en Supabase): ADR 0002 §5.
 Cada módulo futuro con datos del usuario debe añadir aquí su borrado o anonimización.
 
+## Usernames de perfiles huérfanos
+Si el usuario se borró en Supabase Auth sin pasar por `DELETE /me` (panel de Supabase o borrado a
+medias), su perfil queda huérfano. Cuando alguien pide su username, la API confirma con Supabase
+que el dueño ya no existe (solo con `user_not_found`): la disponibilidad lo da por libre, y crear el
+perfil o cambiar el username borra el huérfano como una cuenta. Ante cualquier duda, el nombre
+sigue ocupado. ADR 0002 §5.
+
 ## Dependencias
 `app.core.auth` (usuario autenticado), `app.core.supabase_admin`, `app.core.rate_limit`.

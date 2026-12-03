@@ -16,6 +16,7 @@ from app.modules.profiles.errors import AccountDeletedError, UsernameTakenError
 from app.modules.profiles.models import AccountDeletion, Profile
 from app.modules.profiles.policy import CURRENT_TERMS_VERSION
 from app.modules.profiles.schemas import ProfileCreate
+from tests.auth_support import FakeSupabaseAdmin
 from tests.storage_support import FakeSupabaseStorage
 
 CLOCK = service.Clock(now=datetime(2026, 11, 5, 10, tzinfo=UTC), today=date(2026, 11, 5))
@@ -43,7 +44,12 @@ def run_concurrently(
             barrier.wait()
             try:
                 results[index] = service.create_profile(
-                    session, AuthenticatedUser(user_id, None), payload(username), CLOCK
+                    session,
+                    AuthenticatedUser(user_id, None),
+                    payload(username),
+                    CLOCK,
+                    admin=FakeSupabaseAdmin(),
+                    storage=FakeSupabaseStorage(),
                 )
             except Exception as exc:
                 results[index] = exc
@@ -84,6 +90,9 @@ class SlowSupabaseAdmin:
     def __init__(self) -> None:
         self.entered = threading.Event()
 
+    def user_exists(self, user_id: uuid.UUID) -> bool:
+        return True
+
     def delete_user(self, user_id: uuid.UUID) -> None:
         self.entered.set()
         time.sleep(0.5)
@@ -107,7 +116,12 @@ def test_profile_cannot_be_created_while_the_account_is_being_deleted(
         with committed_sessions() as session:
             try:
                 outcome["create"] = service.create_profile(
-                    session, AuthenticatedUser(user_id, None), payload("carrera_borrado"), CLOCK
+                    session,
+                    AuthenticatedUser(user_id, None),
+                    payload("carrera_borrado"),
+                    CLOCK,
+                    admin=FakeSupabaseAdmin(),
+                    storage=FakeSupabaseStorage(),
                 )
             except Exception as exc:
                 outcome["create"] = exc

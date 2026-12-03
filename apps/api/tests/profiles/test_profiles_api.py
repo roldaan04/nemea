@@ -449,3 +449,84 @@ class TestDeleteMe:
         assert len(incomplete) == 1
         assert incomplete[0]["user_id"] == str(user_id)
         assert caplog.records[-1].levelname == "ERROR"
+
+
+class TestOrphanedUsernames:
+    """Regresión (2026-12-03): un usuario borrado en Supabase Auth sin pasar por `DELETE /me`
+    (p. ej. desde el panel) dejaba su perfil y su username ocupado para siempre (#30)."""
+
+    def test_username_of_a_user_deleted_outside_the_api_is_available_and_can_be_reused(
+        self,
+        client: TestClient,
+        auth_headers: AuthHeaders,
+        db_session: Session,
+        fake_admin: FakeSupabaseAdmin,
+        fake_storage: FakeSupabaseStorage,
+    ) -> None:
+        ghost, newcomer = uuid.uuid4(), uuid.uuid4()
+        create(client, auth_headers(ghost), username="roldaan04")
+        fake_storage.put(f"{ghost}/video.mp4", 10)
+        fake_admin.missing.add(ghost)
+        headers = auth_headers(newcomer)
+
+        availability = client.get("/usernames/roldaan04/availability", headers=headers).json()
+        assert (availability["available"], availability["reason"]) == (True, None)
+        assert db_session.get(Profile, ghost) is not None  # consultar no borra nada
+
+        response = create(client, headers, username="roldaan04")
+
+        assert response.status_code == 201
+        assert response.json()["id"] == str(newcomer)
+        assert db_session.get(Profile, ghost) is None
+        assert db_session.get(AccountDeletion, ghost) is not None
+        assert fake_storage.deleted_prefixes == [str(ghost)]
+        assert f"{ghost}/video.mp4" not in fake_storage.objects
+
+    def test_a_username_change_can_reuse_an_orphaned_username(
+        self,
+        client: TestClient,
+        auth_headers: AuthHeaders,
+        db_session: Session,
+        fake_admin: FakeSupabaseAdmin,
+    ) -> None:
+        ghost, user = uuid.uuid4(), uuid.uuid4()
+        create(client, auth_headers(ghost), username="roldaan04")
+        create(client, auth_headers(user), username="otro_nombre")
+        fake_admin.missing.add(ghost)
+
+        response = client.patch("/me", json={"username": "roldaan04"}, headers=auth_headers(user))
+
+        assert response.status_code == 200
+        assert response.json()["username"] == "roldaan04"
+        assert db_session.get(Profile, ghost) is None
+
+    def test_an_existing_owner_keeps_the_username(
+        self, client: TestClient, auth_headers: AuthHeaders, db_session: Session
+    ) -> None:
+        owner = uuid.uuid4()
+        create(client, auth_headers(owner), username="roldaan04")
+
+        response = create(client, auth_headers(uuid.uuid4()), username="roldaan04")
+
+        assert response.json()["code"] == "username_taken"
+        assert db_session.get(Profile, owner) is not None
+
+    def test_if_supabase_cannot_answer_the_username_stays_taken(
+        self,
+        client: TestClient,
+        auth_headers: AuthHeaders,
+        db_session: Session,
+        fake_admin: FakeSupabaseAdmin,
+    ) -> None:
+        ghost, newcomer = uuid.uuid4(), uuid.uuid4()
+        create(client, auth_headers(ghost), username="roldaan04")
+        fake_admin.missing.add(ghost)
+        fake_admin.lookup_fails_with = SupabaseAdminError
+        headers = auth_headers(newcomer)
+
+        availability = client.get("/usernames/roldaan04/availability", headers=headers).json()
+        response = create(client, headers, username="roldaan04")
+
+        assert availability["reason"] == "taken"
+        assert response.json()["code"] == "username_taken"
+        assert db_session.get(Profile, ghost) is not None

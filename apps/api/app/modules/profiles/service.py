@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth import AuthenticatedUser
 from app.core.locks import lock_user
-from app.core.supabase_admin import SupabaseAdmin
+from app.core.supabase_admin import SupabaseAdmin, SupabaseAdminError
 from app.core.supabase_storage import SupabaseStorage
 from app.modules.profiles import policy
 from app.modules.profiles.errors import (
@@ -81,12 +81,20 @@ def get_profile(session: Session, user_id: uuid.UUID) -> Profile:
 
 
 def create_profile(
-    session: Session, user: AuthenticatedUser, data: ProfileCreate, clock: Clock
+    session: Session,
+    user: AuthenticatedUser,
+    data: ProfileCreate,
+    clock: Clock,
+    *,
+    admin: SupabaseAdmin,
+    storage: SupabaseStorage,
 ) -> tuple[Profile, bool]:
     """Crea el perfil tras el registro. Idempotente.
 
     Devuelve `(perfil, creado)`. Repetir la llamada con el mismo username devuelve el perfil
     existente con `creado=False` (doble toque, reintento de red); con otro username, 409.
+    Si el username lo tiene un perfil huérfano (su usuario ya no existe en Supabase Auth), se
+    libera antes (`_release_orphaned_username`).
     """
     username = policy.normalize_username(data.username)
     lock_user(session, user.id)
@@ -100,6 +108,9 @@ def create_profile(
     display_name = _validated_display_name(data.display_name)
     _validate_birth_date(data.birth_date, clock.today)
     _validate_terms(data)
+    _release_orphaned_username(
+        session, username, user.id, admin=admin, storage=storage, clock=clock
+    )
 
     profile = Profile(
         id=user.id,
@@ -130,7 +141,13 @@ def create_profile(
 
 
 def update_profile(
-    session: Session, user_id: uuid.UUID, data: ProfileUpdate, clock: Clock
+    session: Session,
+    user_id: uuid.UUID,
+    data: ProfileUpdate,
+    clock: Clock,
+    *,
+    admin: SupabaseAdmin,
+    storage: SupabaseStorage,
 ) -> Profile:
     """Edición parcial del perfil propio (username, nombre visible, consentimiento comercial)."""
     profile = get_profile(session, user_id)
@@ -151,6 +168,10 @@ def update_profile(
             if available_at is not None:
                 raise UsernameChangeTooSoonError(available_at)
             _validate_username(username)
+            lock_user(session, user_id)
+            _release_orphaned_username(
+                session, username, user_id, admin=admin, storage=storage, clock=clock
+            )
             profile.username = username
             profile.username_changed_at = clock.now
 
@@ -165,13 +186,20 @@ def update_profile(
     return profile
 
 
-def check_username(session: Session, raw_username: str) -> UsernameAvailability:
-    """Disponibilidad de un username. Solo informa: la reserva real ocurre al guardar."""
+def check_username(
+    session: Session, raw_username: str, *, admin: SupabaseAdmin
+) -> UsernameAvailability:
+    """Disponibilidad de un username. Solo informa: la reserva real ocurre al guardar.
+
+    Un username de un perfil huérfano (usuario ya inexistente en Supabase Auth) figura como libre:
+    se libera al crear el perfil o cambiar el username. Aquí no se borra nada.
+    """
     username = policy.normalize_username(raw_username)
     problem = policy.username_problem(username)
     if problem is not None:
         return UsernameAvailability(username=username, available=False, reason=problem)
-    taken = session.scalar(select(Profile.id).where(Profile.username == username)) is not None
+    owner_id = session.scalar(select(Profile.id).where(Profile.username == username))
+    taken = owner_id is not None and not _is_orphan(admin, owner_id)
     return UsernameAvailability(
         username=username, available=not taken, reason="taken" if taken else None
     )
@@ -217,6 +245,49 @@ def delete_account(
         logger.error("account_deletion_incomplete", user_id=str(user_id))
         raise
     logger.info("account_deleted")
+
+
+def _is_orphan(admin: SupabaseAdmin, owner_id: uuid.UUID) -> bool:
+    """`True` solo si Supabase Auth confirma que el dueño ya no existe. Ante la duda, `False`."""
+    try:
+        return not admin.user_exists(owner_id)
+    except SupabaseAdminError:
+        logger.warning("orphan_check_unavailable")
+        return False
+
+
+def _release_orphaned_username(
+    session: Session,
+    username: str,
+    requester_id: uuid.UUID,
+    *,
+    admin: SupabaseAdmin,
+    storage: SupabaseStorage,
+    clock: Clock,
+) -> None:
+    """Borra el perfil huérfano que ocupa `username`, si lo hay (decisiones-pendientes #30).
+
+    Un perfil queda huérfano si su usuario se borró en Supabase Auth sin pasar por `DELETE /me`
+    (panel de Supabase) o si el borrado se quedó a medias. Se borra igual que una cuenta: lápida,
+    perfil (participaciones e intentos en cascada; el libro de puntos se anonimiza) y vídeos.
+    No hace commit: va en la transacción de quien libera el nombre.
+
+    Orden de cerrojos: el del solicitante (ya tomado) y después el del huérfano. El huérfano nunca
+    toma cerrojos propios (no tiene sesión), así que no hay ciclos.
+    """
+    owner_id = session.scalar(select(Profile.id).where(Profile.username == username))
+    if owner_id is None or owner_id == requester_id or not _is_orphan(admin, owner_id):
+        return
+    lock_user(session, owner_id)
+    orphan = session.get(Profile, owner_id, populate_existing=True)
+    if orphan is None or orphan.username != username:
+        return
+    if session.get(AccountDeletion, owner_id) is None:
+        session.add(AccountDeletion(user_id=owner_id, deleted_at=clock.now))
+    session.delete(orphan)
+    session.flush()
+    storage.delete_prefix(str(owner_id))
+    logger.info("orphan_profile_purged", user_id=str(owner_id))
 
 
 def _idempotent_result(existing: Profile, requested_username: str) -> tuple[Profile, bool]:

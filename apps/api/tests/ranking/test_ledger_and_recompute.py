@@ -28,6 +28,9 @@ FROZEN = datetime(2027, 1, 2, 11, tzinfo=UTC)  # diciembre de 2026 ya congelado
 
 
 class _NoopAdmin:
+    def user_exists(self, user_id: uuid.UUID) -> bool:
+        return True
+
     def delete_user(self, user_id: uuid.UUID) -> None:
         return None
 

@@ -89,8 +89,16 @@ class FakeSupabaseAdmin:
 
     deleted: list[uuid.UUID] = field(default_factory=list)
     fail_with: Callable[[], Exception] | None = None
+    # Usuarios borrados fuera de la API (p. ej. desde el panel de Supabase).
+    missing: set[uuid.UUID] = field(default_factory=set)
+    lookup_fails_with: Callable[[], Exception] | None = None
 
     def delete_user(self, user_id: uuid.UUID) -> None:
         if self.fail_with is not None:
             raise self.fail_with()
         self.deleted.append(user_id)
+
+    def user_exists(self, user_id: uuid.UUID) -> bool:
+        if self.lookup_fails_with is not None:
+            raise self.lookup_fails_with()
+        return user_id not in self.missing and user_id not in self.deleted

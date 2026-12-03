@@ -97,6 +97,14 @@ nuestra API FastAPI, contra PostgreSQL gestionado únicamente por Alembic. Hay q
   - Pasado ese plazo, el perfil queda huérfano hasta una limpieza manual o un job futuro que
     busque perfiles sin usuario en Auth. Es un caso raro, pero hay que vigilar ese evento en los
     logs.
+  - **Username de un perfil huérfano (2026-12-03):** pasa lo mismo si el usuario se borra desde
+    el panel de Supabase, que no avisa a la API. Para que el nombre no quede bloqueado para
+    siempre, cuando un username está ocupado la API pregunta a Supabase Auth
+    (`GET /auth/v1/admin/users/{id}`) si su dueño existe. Solo si Supabase responde 404 con
+    `error_code = user_not_found`, la disponibilidad lo da por libre y, al crear el perfil o
+    cambiar el username, el perfil huérfano se borra como una cuenta (lápida, perfil en cascada,
+    libro anonimizado y vídeos) en la misma transacción. Cualquier otra respuesta o un fallo de
+    red cuenta como «existe»: nunca se borran datos por una duda.
 - Alternativa no adoptada: confirmar primero en la BD y borrar después en Supabase. Si Supabase
   fallara, quedaría el usuario de Auth sin perfil, recuperable reintentando, y los datos
   personales ya borrados. Contradice la decisión «si Supabase falla, no se borra nada»; si se

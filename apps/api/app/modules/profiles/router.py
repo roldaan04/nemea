@@ -74,13 +74,22 @@ def get_me(user: CurrentUser, session: DbSession, clock: RequestClock) -> MeResp
     dependencies=[Depends(_create_limit)],
 )
 def create_my_profile(
+    *,
+    request: Request,
     data: ProfileCreate,
     response: Response,
     user: CurrentUser,
     session: DbSession,
     clock: RequestClock,
 ) -> MeResponse:
-    profile, created = service.create_profile(session, user, data, clock)
+    profile, created = service.create_profile(
+        session,
+        user,
+        data,
+        clock,
+        admin=request.app.state.supabase_admin,
+        storage=request.app.state.supabase_storage,
+    )
     if not created:
         response.status_code = status.HTTP_200_OK
     return service.to_me_response(profile, user, clock.now)
@@ -97,9 +106,20 @@ def create_my_profile(
     dependencies=[Depends(_update_limit)],
 )
 def update_me(
-    data: ProfileUpdate, user: CurrentUser, session: DbSession, clock: RequestClock
+    request: Request,
+    data: ProfileUpdate,
+    user: CurrentUser,
+    session: DbSession,
+    clock: RequestClock,
 ) -> MeResponse:
-    profile = service.update_profile(session, user.id, data, clock)
+    profile = service.update_profile(
+        session,
+        user.id,
+        data,
+        clock,
+        admin=request.app.state.supabase_admin,
+        storage=request.app.state.supabase_storage,
+    )
     return service.to_me_response(profile, user, clock.now)
 
 
@@ -135,8 +155,9 @@ def delete_me(
     dependencies=[Depends(_availability_limit)],
 )
 def username_availability(
+    request: Request,
     username: Annotated[str, Path(max_length=64)],
     _user: CurrentUser,
     session: DbSession,
 ) -> UsernameAvailability:
-    return service.check_username(session, username)
+    return service.check_username(session, username, admin=request.app.state.supabase_admin)

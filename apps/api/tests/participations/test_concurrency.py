@@ -123,6 +123,9 @@ class _SlowAdmin:
     def __init__(self) -> None:
         self.entered = threading.Event()
 
+    def user_exists(self, user_id: uuid.UUID) -> bool:
+        return True
+
     def delete_user(self, user_id: uuid.UUID) -> None:
         self.entered.set()
         time.sleep(0.4)
