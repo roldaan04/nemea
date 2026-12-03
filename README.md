@@ -18,7 +18,6 @@ docs/
   adr/           decisiones de arquitectura
   brand/logos/   pack maestro de logos (SVG/PNG, iconos de app, splash)
   referencias/   moodboard de pantallas y vista general de logos
-.claude/         instrucciones y skills para Claude Code (CLAUDE.md en la raíz)
 .github/         CI (lint, typecheck y tests de móvil y API)
 ```
 
@@ -47,5 +46,3 @@ cd apps/mobile
 npm install
 npx expo start                                          # escanea el QR con Expo Go
 ```
-
-Comandos de calidad y detalles: `CLAUDE.md`, `apps/api/README.md` y `apps/mobile/README.md`.
