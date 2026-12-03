@@ -49,17 +49,3 @@ npx expo start                                          # escanea el QR con Expo
 ```
 
 Comandos de calidad y detalles: `CLAUDE.md`, `apps/api/README.md` y `apps/mobile/README.md`.
-
-## Estado
-
-Fases 0, 1 y 2 completas en código (fundaciones, identidad y perfil, catálogo). Las Fases 1 y 2
-están pendientes de la prueba manual con Supabase real. Siguiente: Fase 3, Liga, participaciones
-e intentos (`docs/roadmap.md`).
-
-## Pendiente de tu lado
-
-- Cerrar la viabilidad legal del nombre y el dominio antes de crear cuentas de tienda (el bundle id
-  `com.tuadministrativo.nemea` es provisional).
-- Prueba manual guiada con Supabase real: JWKS, email con SMTP propio y borrado de un usuario
-  de prueba (`docs/roadmap.md`).
-- Subir las fotos del catálogo al bucket público `challenge-media`.
