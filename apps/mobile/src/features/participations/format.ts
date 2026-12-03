@@ -67,3 +67,20 @@ export function attemptOutcomeLabel(
       return `Registrado · ${declared}`;
   }
 }
+
+/**
+ * Situación de una participación de Liga en su grupo (mismo reto y semana, decisión #4).
+ * Los puntos se recalculan con cada validación del grupo hasta que se congela la temporada.
+ */
+export function leagueStandingLabel(
+  participation: Pick<Participation, 'league_points' | 'league_rank' | 'league_field_size'>,
+): string {
+  const { league_points: points, league_rank: rank, league_field_size: field } = participation;
+  if (points == null || rank == null || field == null) {
+    return 'Sumarás puntos de ranking cuando te validen un intento.';
+  }
+  if (field === 1) {
+    return 'Vas 1.º en este reto esta semana. Si otros te superan, tus puntos bajarán.';
+  }
+  return `Vas ${formatNumber(rank)}.º de ${formatNumber(field)} en este reto esta semana. Tus puntos pueden cambiar hasta que cierre la temporada.`;
+}

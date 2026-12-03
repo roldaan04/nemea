@@ -1,16 +1,3 @@
-import { ChartColumn } from 'lucide-react-native';
+import { RankingScreen } from '@/features/ranking/screens/RankingScreen';
 
-import { EmptyState, Screen } from '@/shared/components';
-
-// Placeholder de la Fase 0: rankings y temporadas llegan en la Fase 5.
-export default function RankingScreen() {
-  return (
-    <Screen title="Ranking">
-      <EmptyState
-        icon={ChartColumn}
-        title="La temporada acaba de empezar"
-        message="Tus retos de Liga cuentan desde ya."
-      />
-    </Screen>
-  );
-}
+export default RankingScreen;

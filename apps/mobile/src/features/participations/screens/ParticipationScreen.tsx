@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Repeat, SearchX, Trophy } from 'lucide-react-native';
+import { ArrowLeft, Medal, Repeat, SearchX, Trophy } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,6 +8,7 @@ import { failedWithoutData } from '@/shared/api/queryState';
 import { AppText, Chip, EmptyState, ErrorState, Skeleton, StatTile } from '@/shared/components';
 import { colors, iconSize, radius, screenPadding, sizes, space, typography } from '@/shared/theme';
 import { formatWeekday } from '@/shared/util/date';
+import { formatNumber } from '@/shared/util/format';
 import { isUuid } from '@/shared/util/uuid';
 
 import { useParticipation } from '../api';
@@ -16,6 +17,7 @@ import {
   attemptOutcomeLabel,
   attemptsUsedLabel,
   formatResult,
+  leagueStandingLabel,
   participationStateLabel,
 } from '../format';
 import type { Participation } from '../types';
@@ -105,7 +107,29 @@ function ParticipationView({
             label="Mejor validado"
             accessibilityLabel={`Mejor resultado validado: ${best === '—' ? 'ninguno aún' : best}`}
           />
+          {participation.mode === 'league' ? (
+            <StatTile
+              icon={Medal}
+              iconColor="ranking"
+              value={
+                participation.league_points == null
+                  ? '—'
+                  : formatNumber(participation.league_points)
+              }
+              label="Puntos de Liga"
+              accessibilityLabel={
+                participation.league_points == null
+                  ? 'Puntos de Liga: aún ninguno'
+                  : `Puntos de Liga: ${participation.league_points}`
+              }
+            />
+          ) : null}
         </View>
+        {participation.mode === 'league' ? (
+          <AppText variant="label" color="textMuted" testID="league-standing">
+            {leagueStandingLabel(participation)}
+          </AppText>
+        ) : null}
         {participation.attempts.map((attempt) => (
           <AppText key={attempt.id} color="textMuted">
             {`Intento ${attempt.number} · ${attemptOutcomeLabel(

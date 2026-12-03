@@ -109,6 +109,31 @@ describe('ParticipationScreen', () => {
     expect(screen.getByText(/Solo cuentan los validados/)).toBeOnTheScreen();
   });
 
+  it('en Liga muestra los puntos y el puesto en el grupo', async () => {
+    given({
+      data: participation({
+        best_result: 30,
+        league_points: 110,
+        league_rank: 2,
+        league_field_size: 4,
+      }),
+    });
+
+    await render(<ParticipationScreen />);
+
+    expect(screen.getByLabelText('Puntos de Liga: 110')).toBeOnTheScreen();
+    expect(screen.getByTestId('league-standing')).toHaveTextContent(/^Vas 2\.º de 4/);
+  });
+
+  it('en Libre no hay puntos de Liga', async () => {
+    given({ data: participation({ mode: 'free', slot: null, league_week_start: null }) });
+
+    await render(<ParticipationScreen />);
+
+    expect(screen.queryByText('Puntos de Liga')).toBeNull();
+    expect(screen.queryByTestId('league-standing')).toBeNull();
+  });
+
   describe('acciones', () => {
     it('con un intento en curso, «Continuar intento» abre la grabación', async () => {
       const user = userEvent.setup();

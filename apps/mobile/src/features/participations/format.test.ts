@@ -6,6 +6,7 @@ import {
   attemptStatusLabel,
   attemptsUsedLabel,
   formatResult,
+  leagueStandingLabel,
   participationStateLabel,
 } from './format';
 
@@ -62,5 +63,31 @@ describe('attemptOutcomeLabel', () => {
     [attempt({ status: 'in_progress', result_value: null, validation_status: null }), 'En curso'],
   ])('%#', (value, label) => {
     expect(attemptOutcomeLabel(value, 'count', 'triples')).toBe(label);
+  });
+});
+
+describe('leagueStandingLabel', () => {
+  it('sin puntos todavía', () => {
+    expect(leagueStandingLabel(participation())).toBe(
+      'Sumarás puntos de ranking cuando te validen un intento.',
+    );
+  });
+
+  it('solo en el grupo', () => {
+    expect(
+      leagueStandingLabel(
+        participation({ league_points: 120, league_rank: 1, league_field_size: 1 }),
+      ),
+    ).toBe('Vas 1.º en este reto esta semana. Si otros te superan, tus puntos bajarán.');
+  });
+
+  it('con más participantes', () => {
+    expect(
+      leagueStandingLabel(
+        participation({ league_points: 110, league_rank: 2, league_field_size: 5 }),
+      ),
+    ).toBe(
+      'Vas 2.º de 5 en este reto esta semana. Tus puntos pueden cambiar hasta que cierre la temporada.',
+    );
   });
 });

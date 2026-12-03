@@ -373,6 +373,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/rankings/all-time': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ranking histórico
+     * @description Suma de los puntos de Liga de todas las temporadas (R19).
+     */
+    get: operations['get_all_time_ranking'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/rankings/season': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ranking mensual
+     * @description Clasificación de una temporada por puntos de Liga (R19). Sin `season`, la actual. Cerrada, devuelve la clasificación congelada.
+     */
+    get: operations['get_season_ranking'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/seasons/current': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Temporada actual
+     * @description La del mes en curso; el día 1 sigue siendo la anterior (margen para validar).
+     */
+    get: operations['get_current_season'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/usernames/{username}/availability': {
     parameters: {
       query?: never;
@@ -863,6 +923,21 @@ export interface components {
        */
       id: string;
       /**
+       * League Field Size
+       * @description Participantes validados en el grupo
+       */
+      league_field_size?: number | null;
+      /**
+       * League Points
+       * @description Puntos de ranking actuales (R21). Nulo en Libres y hasta que se valide algún intento. Pueden cambiar al validarse a otros del grupo hasta que se congele la temporada.
+       */
+      league_points?: number | null;
+      /**
+       * League Rank
+       * @description Puesto en el grupo (mismo reto y semana); empates comparten
+       */
+      league_rank?: number | null;
+      /**
        * League Week Start
        * @description Lunes de la semana de Liga (Madrid)
        */
@@ -968,6 +1043,43 @@ export interface components {
       /** Username */
       username?: string | null;
     };
+    /** RankingEntry */
+    RankingEntry: {
+      /** Avatar Url */
+      avatar_url: string | null;
+      /** Display Name */
+      display_name: string;
+      /** Is Me */
+      is_me: boolean;
+      /**
+       * Participations
+       * @description Participaciones de Liga que puntúan
+       */
+      participations: number;
+      /** Points */
+      points: number;
+      /**
+       * Rank
+       * @description Puesto de competición: los empatados comparten el mejor
+       */
+      rank: number;
+      /** Username */
+      username: string;
+    };
+    /** RankingResponse */
+    RankingResponse: {
+      /**
+       * Entries
+       * @description Primeros puestos, en orden
+       */
+      entries: components['schemas']['RankingEntry'][];
+      /** @description Tu fila aunque no estés entre los primeros; nula si aún no puntúas */
+      me: components['schemas']['RankingEntry'] | null;
+      /** @description Nulo en el ranking histórico */
+      season: components['schemas']['SeasonResponse'] | null;
+      /** Total Players */
+      total_players: number;
+    };
     /** RejectAttempt */
     RejectAttempt: {
       /**
@@ -998,6 +1110,36 @@ export interface components {
       validated_value: number | null;
       /** Validation Status */
       validation_status: string;
+    };
+    /** SeasonResponse */
+    SeasonResponse: {
+      /**
+       * Ends At
+       * Format: date-time
+       * @description Fin del mes: lo creado después ya es de la siguiente
+       */
+      ends_at: string;
+      /**
+       * Freezes At
+       * Format: date-time
+       * @description Fin del día de margen para validar: a partir de aquí los puntos no cambian
+       */
+      freezes_at: string;
+      /**
+       * Id
+       * @description «AAAA-MM»: mes natural en hora de Madrid
+       */
+      id: string;
+      /**
+       * Starts At
+       * Format: date-time
+       */
+      starts_at: string;
+      /**
+       * Status
+       * @description `open` (en juego), `validating` (día de margen) o `closed` (congelada). Puede crecer.
+       */
+      status: string;
     };
     /** UsernameAvailability */
     UsernameAvailability: {
@@ -2386,6 +2528,143 @@ export interface operations {
       };
       /** @description Demasiadas peticiones */
       429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_all_time_ranking: {
+    parameters: {
+      query?: {
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RankingResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_season_ranking: {
+    parameters: {
+      query?: {
+        season?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RankingResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_current_season: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SeasonResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
         headers: {
           [name: string]: unknown;
         };
