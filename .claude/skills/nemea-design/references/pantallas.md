@@ -38,13 +38,13 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 
 ## 4. Ejecución (`participations/[id]/record`)
 - Implementado en la Fase 4: pantalla completa con «Intento N/M» y X (abandonar, con confirmación: «Contará como intento gastado»). Permiso de cámara explicado («No se graba audio»). Cámara con «Grabar» / «Parar», cambio de cámara y cronómetro (máximo = tiempo fijo del reto + 10 s, o 10 min). Una grabación por intento; después, «¿Cuál ha sido tu resultado?» (repeticiones o segundos con coma), «Enviar a validar» con progreso de subida y «Reintentar envío» si falla.
-- La pantalla de participación (`participations/[id]`) muestra cada intento con «Pendiente de validar», «Validado · valor» o «Rechazado: motivo», el «Mejor validado» y «Empezar intento N/M» o «Continuar intento».
+- La pantalla de participación (`participations/[id]`) muestra cada intento con «Pendiente de validar», «Validado · valor» o «Rechazado: motivo», el «Mejor validado» y «Empezar intento N/M» o «Continuar intento». Recompensas: XP ganada y diamantes; hasta el cierre semanal, diamantes «—» y «Los diamantes (y la XP por puesto) se reparten al cerrar la semana, el martes…» (ADR 0009).
 - Diseño original de referencia:
 - Interfaz mínima, fondo cámara/foto oscurecida. Cerrar (X) con confirmación. "Intento 1/2".
 - Objetivo en `h2` centrado, ProgressRing con contador, StatTiles inferiores: Tiempo · Racha actual · Mejor racha.
 - Flujo de vídeo: grabación desde cámara → revisión → subir (barra de progreso, reanudable) → "Pendiente de validación".
 - Entre intentos (Free): anuncio corto antes de desbloquear el siguiente; Premium: sin anuncio. Mismo nº de intentos para todos.
-- Feedback inmediato claro; celebración solo tras validación confirmada.
+- Feedback inmediato claro; celebración solo tras validación confirmada. Subir varios niveles es UNA celebración: contador `display` en `xp` del nivel inicial al final, paso a paso, con «+N XP» (con «reducir movimiento», el nivel final directamente).
 
 ## 5. Resultado / Pendiente (`attempts/[id]/result`)
 - Estado: Pendiente · Validado · Rechazado (con motivo).
@@ -59,8 +59,8 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 ## 7. Amigos y grupos (`(tabs)/friends`)
 - Lista de amigos, invitar (deep link), grupos privados, ranking del grupo, chat de grupo (fase posterior), actividad ("Jorge te ha superado por 8 puntos").
 - Fase 7 (hecho): SegmentedTabs **Amigos · Grupos · Actividad** (`Actividad · N` con no leídos; la tab muestra distintivo «1…9, 9+» y lo anuncia «N sin leer»).
-  - Amigos: tarjeta de invitación (compartir enlace, copiar código «ABCD-2345», nuevo código), «Añadir por nombre de usuario» (exacto, sin buscador), solicitudes («Te quieren de rival» / «Esperando respuesta») y lista de amigos → perfil (`users/[id]`: nivel, puntos, récords validados; quitar y bloquear con confirmación; nunca vídeos). Enlace a bloqueados (`blocks`).
-  - Grupos: «Crear grupo» (x/3), lista y unirse con código. Grupo (`groups/[id]`): «N de 50 miembros», ranking Mensual/Histórico, invitación, miembros (el creador expulsa, regenera código y borra; todos pueden salir). `join/[code]` muestra vista previa y «Unirme al grupo» («Grupo completo» desactivado).
+  - Amigos: tarjeta de invitación (compartir enlace, copiar código «ABCD-2345», nuevo código), «Añadir por nombre de usuario» (exacto, sin buscador), solicitudes («Te quieren de rival» / «Esperando respuesta»; tocar a quien te la envía abre su perfil con «Te ha pedido amistad» y Aceptar/Rechazar) y lista de amigos → perfil (`users/[id]`: nivel, puntos, récords validados; quitar y bloquear con confirmación; nunca vídeos). Enlace a bloqueados (`blocks`).
+  - Grupos: «Crear grupo» (x/3), lista y unirse con código. Grupo (`groups/[id]`): «N de 50 miembros», ranking Mensual/Histórico, invitación (código/enlace y «Invitar amigos»: hoja con casillas de amigos que no son miembros → aviso con «Unirme»), miembros (el creador expulsa, regenera código y borra; todos pueden salir). `join/[code]` muestra vista previa y «Unirme al grupo» («Grupo completo» desactivado).
   - Actividad: feed con icono por tipo (los no leídos con borde y punto, no solo color) y «Activar avisos» solo en builds con push. Abrir el feed marca todo como leído.
 - Pieza compartible (R29, desde la participación con resultado validado): tarjeta con wordmark, reto, cifra `display` tabular, nombre y eslogan; «Compartir imagen» y «Compartir texto con enlace».
 
@@ -70,11 +70,11 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 - Fases posteriores: marco cosmético, título e historial de temporadas.
 
 ## 9. Monedero y tienda (`wallet`, `store`)
-- Fase 6 (hecho, `/wallet`): saldos (monedas, diamantes, nivel), barra XP, bonus de Liga de la semana con su renovación y movimientos legibles paginados. Se abre desde los saldos de Inicio y desde Perfil.
+- Fase 6 (hecho, `/wallet`): saldos (monedas, diamantes, nivel), barra XP, «Monedas semanales +450» con la fecha de las próximas (economía v2, ADR 0009) y movimientos legibles paginados. Se abre desde los saldos de Inicio y desde Perfil.
 - Celebraciones (modal global): récord, logro, nivel y fin de temporada, de una en una, con háptica `success` y fundido si «reducir movimiento».
 - Tienda de monedas (IAP) y cosméticos. Tienda de diamantes → "Próximamente" (sin premios reales en fase 1).
 - Premium: comparativa Free vs Premium dejando claro que no da ventaja competitiva.
 
 ## 10. Notificaciones
 - Competitivas: superado, a X puntos del top 3, récord batido, temporada termina en 2 días, se reinician tus huecos de Liga.
-- Fase 7 (hecho): solicitud de amistad, amistad aceptada, alta en tu grupo, «te han superado» y «han batido tu récord», en el feed y por push. El resto de tipos y las preferencias, pendientes (#31).
+- Fase 7 (hecho): solicitud de amistad, amistad aceptada, alta en tu grupo, invitación a un grupo, «te han superado» y «han batido tu récord», en el feed y por push. El resto de tipos y las preferencias, pendientes (#31).

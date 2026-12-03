@@ -72,6 +72,7 @@ uv run python -m app.scripts.seed_challenges                     # catálogo de 
 uv run python -m app.scripts.review grant <user_id> validator     # dar rol de revisor (Fase 4)
 uv run python -m app.scripts.review pending                      # cola de intentos por validar
 uv run python -m app.scripts.close_seasons                       # cierra temporadas congeladas (Fase 5, idempotente)
+uv run python -m app.scripts.settle_weeks                        # cierre semanal: diamantes y XP por puesto (ADR 0009, idempotente)
 uv run python -m app.scripts.send_notifications                  # reintenta avisos push pendientes (Fase 7, idempotente)
 uv run uvicorn app.main:create_app --factory --reload            # http://localhost:8000/docs
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest

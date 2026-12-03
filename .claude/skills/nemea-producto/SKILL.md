@@ -28,15 +28,15 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 
 ### Monedas
 - R10. Se compran con dinero real (IAP de Apple/Google) o se ganan (rachas, actividad, recompensas).
-- R10 (cifras, #7, 2026-12-03). 500 monedas al crear el perfil + 50 por semana de Liga con algún intento validado (una vez por semana). Compras: Fase 8.
-- R11. Cada semana se entrega una **bonificación de monedas reservada** (450, cubre las 3 participaciones de Liga más caras), separada del saldo general. La entrada de Liga se cobra **solo** del bonus, nunca de las monedas; lo que sobra caduca el lunes y no paga Libres (decisión #7, ADR 0007).
+- R10 (cifras, #7, 2026-12-03). 500 monedas al crear el perfil + 50 por semana de Liga con algún intento validado (una vez por semana) + 450 semanales (R11). Nada más gratis. Compras: Fase 8.
+- R11. Cada semana de Liga suman **450 monedas al saldo general** (cubren las 3 entradas de Liga más caras), con recuperación de las semanas sin entrar desde la creación del perfil. La entrada de Liga se paga de las monedas; sin saldo → `insufficient_coins`. Ya no hay bonus reservado (economía v2, ADR 0009; los asientos `coins_league_bonus` quedan como historia).
 - R12. Las monedas **no** compran diamantes, puntos de ranking, intentos ni huecos de Liga.
-- R13. Usos válidos: entrada a Retos Libres (de las monedas generales; sin saldo → `insufficient_coins`), cosméticos/personalización.
+- R13. Usos válidos: entrada a Retos de Liga y Libres (de las monedas; sin saldo → `insufficient_coins`), cosméticos/personalización.
 
 ### Diamantes
 - R14. **No se pueden comprar** por ninguna vía.
-- R15. Se ganan por rendimiento en retos **validados**: mínimo para todo el que completa, claramente más para los mejores. Fórmula: `diamonds_min + round((max − min) · puntos / 120)` con los puntos de R21. Liga: ajustable con el grupo hasta congelar. Libre: puesto entre todos los resultados validados del reto; solo suben (ADR 0007).
-- R16. En Libres: **sin tope diario** (decisión #8, 2026-12-03). El percentil frente a todos los resultados ya limita el farmeo; si hiciera falta, se añadiría como parámetro versionado.
+- R15. Se ganan por rendimiento en retos **validados** y se pagan **al cerrar la semana** (lunes siguiente 00:00 Madrid + 24 h), con la clasificación final; nunca al validar (un diamante gastado no se recupera). Fórmula: `diamonds_min + round((max − min) · puntos / 120)` con los puntos de R21. Liga: según el puesto final del grupo. Libre: puesto entre todos los resultados validados del reto. Una validación tras el cierre solo suma. La XP por puesto de Liga también llega con el cierre (`app.scripts.settle_weeks`, ADR 0009).
+- R16. En Libres: **tope semanal** de diamantes por persona (`free_weekly_diamond_cap` = 200, provisional; 2026-12-03, ADR 0009): limita convertir monedas compradas en diamantes canjeables. Los de Liga no cuentan para el tope.
 - R17. Fase 1: tienda de diamantes visible como "Próximamente"; sin canje real.
 
 ### Ranking y temporadas
@@ -62,10 +62,10 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 - Empates, ventana de comparación y recálculo: decididos (#4, #5, ADR 0006).
 
 ### XP, niveles, logros, récords
-- R22. XP = base por completar + bonus por posición + bonus de fin de temporada. **No se compra directamente.** Cifras (#9, provisionales): 50 por participación validada; Liga +50/+35/+25 podio, +15 top 10 %, +5 top 50 % (ajustable hasta congelar); fin de temporada 1.000 / 500 (top 3) / 300 (top 10 %) / 150 (top 50 %) / 50.
+- R22. XP = base por completar + bonus por posición + bonus de fin de temporada. **No se compra directamente.** Cifras (#9, provisionales): 50 por participación validada; Liga +50/+35/+25 podio, +15 top 10 %, +5 top 50 % (al cerrar la semana, R15); fin de temporada 1.000 / 500 (top 3) / 300 (top 10 %) / 150 (top 50 %) / 50.
 - R23. Nivel acumulativo, nunca se reinicia. Nivel `n` exige `100·n·(n−1)/2` XP; se deriva de la XP. Desbloquea cosméticos, títulos, elementos visuales (fase futura).
 - R24. Récord personal por reto compatible, en Liga y Libre (#10); mejorarlo genera la celebración «Nuevo récord» (compartible en la Fase 7).
-- R25. Logros iniciales: Primer reto (50 XP) · 4 semanas consecutivas (200 XP) · Primer podio (100 XP + 25 💎) · 500 toques (150 XP) · 10 triples (150 XP) · Primeros 100 diamantes (50 XP) · Ganador de temporada (500 XP + 100 💎). Definidos como datos en `apps/api/app/modules/economy/achievements.py`; se ganan una vez y no se pierden.
+- R25. Logros iniciales, **solo XP** (2026-12-03, ADR 0009): Primer reto (50) · 4 semanas consecutivas (200) · Primer podio (100) · 500 toques (150) · 10 triples (150) · Primeros 100 diamantes (50) · Ganador de temporada (500). Definidos como datos en `apps/api/app/modules/economy/achievements.py`; se ganan una vez y no se pierden. Subir varios niveles de golpe da UNA celebración (`from_level`, `level`, `xp_gained`).
 
 ### Free vs Premium
 | | Free | Premium |
@@ -80,7 +80,7 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 - R27. Ligas privadas (Premium) pueden dar recompensas internas (XP, diamantes, cosméticos, títulos) pero **no alteran el ranking global**.
 
 ### Social
-- R28. Grupos privados con ranking interno (mismos puntos de Liga), comparativa y avisos de cambio de posición. Fase 7: 3 grupos por persona, 50 miembros, entrada por enlace o código. **Chat aplazado** (moderación y menores, #15).
+- R28. Grupos privados con ranking interno (mismos puntos de Liga), comparativa y avisos de cambio de posición. Fase 7: 3 grupos por persona, 50 miembros, entrada por enlace o código; cualquier miembro puede avisar a amigos con «Invitar amigos» (aviso con «Unirme», uno por persona y código). **Chat aplazado** (moderación y menores, #15).
 - R29. Cada resultado validado puede convertirse en pieza compartible con deep link al reto («Jorge ha conseguido 217 toques. ¿Quieres superarle?»). Solo resultados **validados**; el texto lleva enlace `nemea://` y, en invitaciones, también el código (WhatsApp no hace pulsables los esquemas propios).
 
 ## Validación y antitrampas
@@ -99,5 +99,5 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 | Jugar más por diversión | Convertir dinero en posición global |
 
 ## Modelo de datos orientativo (no es definitivo)
-`users/profiles`, `challenges` (disciplina, dificultad, max_attempts, coste, rango diamantes, métrica, unidad, mejor=mayor/menor, **league_eligible**), `seasons`, `league_weeks`, `participations` (user, challenge, mode, week, season, status), `attempts` (participation, n, video_object, result_value, status), `validations`, `ledger_entries` (user, asset: coins|coins_league_bonus|diamonds|xp|ranking_points, delta, reason, ref, idempotency_key, created_at — inmutable), `balances` (proyección), `personal_records`, `achievements` + `user_achievements`, `groups` + `group_members`, `friendships`, `cosmetics` + `user_cosmetics`, `subscriptions`, `purchases` (recibos IAP verificados en servidor).
+`users/profiles`, `challenges` (disciplina, dificultad, max_attempts, coste, rango diamantes, métrica, unidad, mejor=mayor/menor, **league_eligible**), `seasons`, `league_weeks`, `participations` (user, challenge, mode, week, season, status), `attempts` (participation, n, video_object, result_value, status), `validations`, `ledger_entries` (user, asset: coins|coins_league_bonus (histórico)|diamonds|xp|ranking_points, delta, reason, ref, idempotency_key, created_at — inmutable), `balances` (proyección), `personal_records`, `achievements` + `user_achievements`, `groups` + `group_members`, `friendships`, `cosmetics` + `user_cosmetics`, `subscriptions`, `purchases` (recibos IAP verificados en servidor).
 Restricciones en BD: unique de hueco Liga por (user, week, slot), check `slot BETWEEN 1 AND 3`, unique (participation, n), unique idempotency_key, FKs en todo.

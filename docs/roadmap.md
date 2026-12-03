@@ -77,8 +77,17 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [ ] Enlaces universales (https) cuando haya dominio (#14). Preferencias de avisos y horas de silencio (#31).
 - [ ] Programar `send_notifications` (cron del despliegue, Fase 9).
 
+### Corrección de economía y social (2026-12-03, ADR 0009)
+- [x] Economía v2: 450 monedas semanales al saldo (con recuperación); la Liga se paga de las monedas; sin bonus reservado.
+- [x] Diamantes y XP por puesto al cerrar la semana (lunes + 24 h), con tope semanal en Libre; `app.scripts.settle_weeks` (migración 0010). Logros solo con XP.
+- [x] Una sola celebración por subida de nivel, animada del nivel inicial al final con la XP ganada.
+- [x] Perfil de quien te pide amistad (aceptar/rechazar desde él) e «Invitar amigos» a un grupo ya creado.
+- [ ] Aplicar la migración 0010 en Supabase y prueba manual (§8 de `docs/supabase/prueba-manual-fases-1-3.md`).
+- [ ] Programar `settle_weeks` y `close_seasons` (cron del despliegue, Fase 9). Sin cron no se pagan diamantes.
+- [ ] Revisión legal de monedas comprables + diamantes canjeables (#18) antes de la Fase 8.
+
 ## Fase 8 · Monetización
-- [ ] IAP de monedas y suscripción Premium con verificación en servidor.
+- [ ] IAP de monedas y suscripción Premium con verificación en servidor (tras la revisión legal #18).
 - [ ] Anuncios entre intentos (Free) con consentimiento (UMP/ATT). Tienda de cosméticos. Tienda de diamantes "Próximamente".
 
 ## Fase 9 · Admin web y lanzamiento

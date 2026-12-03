@@ -202,3 +202,39 @@ Necesitas **dos cuentas** (A y B), cada una en un móvil o alternando sesión en
       solicitud de amistad llega como notificación y al tocarla abre Amigos.
 - [ ] Si un envío falla, `uv run python -m app.scripts.send_notifications` lo reintenta.
 - [ ] Al cerrar sesión, ese móvil deja de recibir avisos de la cuenta.
+
+## 8. Economía v2 y social (añadido el 2026-12-03, ADR 0009)
+
+### Preparación
+- [ ] `cd apps/api && uv run alembic upgrade head` contra la BD de Supabase (migración 0010: quita
+      el bonus de Liga, añade el cierre semanal; lo ya ganado con la v1 cuenta como repartido).
+- [ ] En el móvil no hay dependencias nuevas.
+
+### Monedas
+- [ ] **Monedero:** el bloque «Monedas semanales +450» dice cuándo llegan las próximas. El saldo
+      incluye las 450 de esta semana (y las de semanas anteriores desde que creaste el perfil).
+- [ ] **Liga:** la hoja dice «Entrada: N monedas (tienes M)». Tras confirmar, **las monedas bajan**.
+- [ ] Con menos monedas que el coste, la opción Liga sale desactivada con «Necesitas N monedas y
+      tienes M. Cada lunes recibes monedas nuevas.».
+
+### Diamantes al cerrar la semana
+- [ ] Valida un intento (`app.scripts.review`). En la participación: «+50 XP ganada», diamantes
+      «—» y «Los diamantes y la XP por puesto se reparten al cerrar la semana, el martes…». El
+      monedero **no** suma diamantes todavía.
+- [ ] `uv run python -m app.scripts.settle_weeks` antes del martes 00:00 (Madrid) de la semana
+      siguiente → «No hay semanas por cerrar.». Pasado ese momento (o en una semana ya vencida) →
+      «Semana del dd/mm/aaaa cerrada: N participaciones repartidas.». Ahora sí aparecen los
+      diamantes y la XP por puesto. Ejecutarlo otra vez no paga nada más.
+- [ ] Los logros solo dan XP (ningún movimiento de diamantes por logro).
+
+### Subida de nivel
+- [ ] Con una cuenta que suba varios niveles a la vez (p. ej. del 1 al 3), sale **una** celebración:
+      el contador pasa por «Nivel 1 → 2 → 3» con «+N XP». Con «Reducir movimiento», solo «Nivel 3».
+
+### Amigos y grupos
+- [ ] **B** envía solicitud a **A**. A toca a B en «Te quieren de rival»: se abre su perfil con «Te
+      ha pedido amistad» y los botones Aceptar/Rechazar. B, en cambio, no puede ver el perfil de A
+      hasta que acepte.
+- [ ] En un grupo, «Invitar amigos» lista solo amigos que aún no son miembros. Al invitar, el amigo
+      recibe el aviso «… te invita a su grupo»; al tocarlo, vista previa con «Unirme al grupo».
+      Invitar otra vez dice «Ya tenían tu aviso con el código actual».

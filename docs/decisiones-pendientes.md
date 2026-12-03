@@ -18,7 +18,7 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 15. Tratamiento de menores más allá de la edad mínima (vídeos de personas, ranking público, chat de grupo). La edad mínima ya está decidida (ver «Decidido»). El chat de grupo queda aplazado hasta resolver esto (Fase 7, ADR 0008).
 16. RGPD pendiente: base legal para vídeos, consentimiento de anuncios (UMP en UE, ATT en iOS, Fase 8) y política de privacidad definitiva. El consentimiento del registro ya está decidido (ver «Decidido»).
 17. Compras: monedas y Premium deben ir por IAP de Apple/Google; ¿RevenueCat o integración directa?
-18. Premios reales con diamantes (fase futura): revisar normativa de sorteos/juego para evitar que se considere apuesta.
+18. Premios reales con diamantes (fase futura): revisar normativa de sorteos/juego para evitar que se considere apuesta. ⚠️ **Más urgente desde la economía v2 (2026-12-03, ADR 0009):** monedas comprables → retos → diamantes canjeables por premios reales puede tratarse como juego con dinero real (Ley 13/2011, guía 5.3 de Apple, políticas de Google Play). Revisión legal **antes de la Fase 8** y de cualquier canje.
 23. Aviso de salud y responsabilidad en los Términos (retos físicos con riesgo de lesión). Lo redacta y revisa un profesional **antes de abrir la Liga**. Las condiciones de seguridad prácticas de cada reto ya están en el catálogo; no son texto legal.
 
 ## Deuda técnica de la auditoría de las Fases 0–2 (2026-11-08, aplazada)
@@ -28,6 +28,8 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 30. **Perfiles huérfanos tras un borrado incompleto o desde el panel de Supabase** (ADR 0002 §5): el perfil queda en la BD sin usuario en Auth. **Resuelto en parte (2026-12-03):** su username se libera solo cuando alguien lo pide (el perfil huérfano se borra entonces). Sigue pendiente una limpieza global (manual o job) para los huérfanos cuyo nombre nadie pide: siguen apareciendo en los rankings. Mientras tanto, borra las cuentas de prueba desde la app («Eliminar cuenta»), no desde el panel de Supabase.
 
 31. **Preferencias de avisos** (Fase 7): hoy todos los tipos de aviso van al feed y, con permiso, por push. Falta decidir si se pueden silenciar por tipo y si hay horas de silencio (p. ej. 22:00–9:00 en hora de Madrid) antes de abrir la app al público.
+
+32. **Tope semanal de diamantes en Libre** (ADR 0009): 200 por persona y semana, provisional. Ajustar con datos reales; decidir también si la recuperación de monedas semanales tiene tope (una cuenta inactiva acumula 450/semana: posible incentivo a granjas de cuentas cuando haya canje).
 
 ## Diseño
 20. Colores de estado (success/warning/danger) propuestos en `tokens.ts`: validar en pantallas reales.
@@ -59,13 +61,15 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 - **Aplazado en la Fase 5 (2026-12-03):** ranking de amigos → Fase 7 (no hay amistades); XP de cierre de temporada → Fase 6 (necesita libro de XP y niveles, #9).
 - **#10 · Retos Libres (2026-12-02):** sin límite, pero una sola participación Libre abierta por reto y usuario a la vez. El tope de diamantes (#8) se aplica en la Fase 6.
 - **Intentos (2026-12-02):** un intento empezado y no registrado cuenta como gastado (antitrampas). Las cotas del resultado manual (0–100.000 repeticiones, 1 ms–1 h) son técnicas y provisionales, no regla de producto.
-- **#7 · Coste de la Liga (2026-12-03):** bonus semanal reservado de 450 monedas, aparte de las generales. La entrada de Liga se cobra del bonus, nunca de las monedas; lo que sobra caduca el lunes y no paga Libres. Monedas generales: 500 al crear el perfil + 50 por semana con algún intento validado (ADR 0007).
-- **#8 · Diamantes en Libres (2026-12-03):** por percentil frente a todos los resultados validados del reto, entre `diamonds_min` y `diamonds_max`, **sin tope diario**. En Liga, mínimo + extra por puntos, ajustable hasta congelar.
-- **#9 · XP y niveles (2026-12-03, cifras provisionales):** 50 XP por participación validada; Liga +50/+35/+25 podio, +15 top 10 %, +5 top 50 %; fin de temporada 1.000/500/300/150/50; nivel `n` = `100·n·(n−1)/2` XP. Logros: Primer reto 50 XP, 4 semanas seguidas 200 XP, Primer podio 100 XP + 25 💎, 500 toques 150 XP, 10 triples 150 XP, 100 diamantes 50 XP, Ganador de temporada 500 XP + 100 💎.
+- ~~**#7 · Coste de la Liga (2026-12-03):** bonus semanal reservado de 450 monedas.~~ **Sustituido el mismo día por la economía v2 (ADR 0009):** 450 monedas cada semana al saldo general (siempre, con recuperación), 500 de bienvenida y 50 de actividad semanal; nada más gratis. La Liga se paga de las monedas.
+- **#8 · Diamantes (2026-12-03, revisado por ADR 0009):** se pagan al **cerrar la semana** (lunes siguiente 00:00 Madrid + 24 h), con la clasificación final; nunca al validar. Liga: mínimo + extra por puntos del puesto final. Libre: percentil frente a todos los resultados validados del reto, con **tope semanal** por persona (#32). Una validación tras el cierre solo suma.
+- **#9 · XP y niveles (2026-12-03, cifras provisionales):** 50 XP por participación validada; Liga +50/+35/+25 podio, +15 top 10 %, +5 top 50 %; fin de temporada 1.000/500/300/150/50; nivel `n` = `100·n·(n−1)/2` XP. Logros (solo XP desde el ADR 0009): Primer reto 50, 4 semanas seguidas 200, Primer podio 100, 500 toques 150, 10 triples 150, 100 diamantes 50, Ganador de temporada 500.
 - **#10 · Récords (2026-12-03):** cuentan Liga y Libre; mejorar un récord muestra «Nuevo récord».
 - **#27 · Monedero sin uso (2026-12-03):** resuelto; `BalancePill` vuelve a Inicio con datos reales.
 - **Social (2026-12-03, ADR 0008):** amistad mutua con solicitud, por `@usuario` exacto (sin buscador) o enlace de invitación. Un amigo ve puntos, nivel y récords validados, nunca vídeos. Se puede quitar y bloquear.
 - **Grupos privados (2026-12-03):** cualquiera crea hasta 3, de hasta 50 miembros; se entra por enlace o código; el dueño expulsa y regenera el código; ranking mensual e histórico. Sin chat (#15).
 - **Avisos (2026-12-03):** feed en la app + push de Expo (solicitudes, altas en grupo, «te han superado», récord batido). Preferencias y horas de silencio, pendientes (#31).
+- **Social, corrección (2026-12-03, ADR 0009):** se ve el perfil de quien te pide amistad (para decidir); cualquier miembro invita a amigos a un grupo ya creado (aviso con «Unirme», uno por persona y código).
+- **Subida de nivel (2026-12-03):** una sola celebración con el salto entero y la XP ganada.
 - **Enlaces (2026-12-03):** esquema `nemea://` ya; el texto compartido incluye también el código. Universales con el dominio (#14).
 

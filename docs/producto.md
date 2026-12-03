@@ -42,16 +42,17 @@ Objetivos: competición justa · recurrencia · viralidad social · monetizació
 - Free: anuncio corto antes de desbloquear el siguiente intento. Premium: mismos intentos, sin anuncios.
 
 ## 5. Economía de monedas
-- Bonificación semanal suficiente para las 3 participaciones de Liga.
-- Se compran con dinero real o se ganan por rachas, actividad y recompensas.
-- Uso: Retos Libres y cosméticos (skins, etc.).
+- Monedas semanales (450) en el saldo normal, suficientes para las 3 participaciones de Liga; más 500 de bienvenida y 50 por semana con actividad validada. Nada más gratis (ADR 0009).
+- Se compran con dinero real (Fase 8) o se ganan como arriba.
+- Uso: entradas de Liga y Libres, y cosméticos (skins, etc.).
 - No compran diamantes, puntos de ranking ni intentos.
 
 ## 6. Diamantes
 - No se compran. Se obtienen por rendimiento en retos validados.
 - Mínimo para todo el que completa; bastante más para los mejores. En Libres varían según dificultad/coste.
 - Fase 1 sin premios reales: tienda "Próximamente".
-- Protección: tope o recompensa decreciente en Libres para evitar farmeo cuando haya premios reales.
+- Se reparten al cerrar la semana, con la clasificación final, nunca al validar (ADR 0009).
+- Protección: tope semanal en Libres (provisional) para evitar farmeo con monedas compradas cuando haya premios reales.
 
 ## 7. Ranking
 - Basado exclusivamente en puntos de Retos de Liga.

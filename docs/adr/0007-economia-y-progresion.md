@@ -1,6 +1,6 @@
 # ADR 0007 · Economía y progresión: libro, monederos, bonus de Liga, diamantes, XP y logros
 
-- **Estado:** aceptado
+- **Estado:** aceptado; sustituido en parte por el [ADR 0009](0009-economia-v2.md) (bonus de Liga, momento del pago de diamantes, logros con diamantes, celebración de nivel)
 - **Fecha:** 2026-12-03
 - **Fase:** 6 (economía y progresión)
 

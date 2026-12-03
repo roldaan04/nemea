@@ -101,7 +101,7 @@ Se complementa con `architecture` (dónde va cada cosa), `nemea-producto` (qué 
 - No reescribas lo que funciona bien sin una razón concreta y explicada.
 
 ## 7. Respeto por las reglas de negocio
-Los procesos de NEMEA están encadenados: **catálogo → huecos de Liga → participaciones → intentos → vídeo/validación → puntuación → ranking/temporadas → economía (monedas, bonificación de Liga, diamantes, XP) → logros, récords y social**.
+Los procesos de NEMEA están encadenados: **catálogo → huecos de Liga → participaciones → intentos → vídeo/validación → puntuación → ranking/temporadas → economía (monedas semanales, cierre semanal de diamantes, XP) → logros, récords y social**.
 
 - Cualquier mejora técnica debe conservar el comportamiento funcional y todas las invariantes de `nemea-producto` (especialmente anti-pay-to-win).
 - Antes de modificar código crítico (puntuación, ledger, huecos, intentos, validación, cierre de temporada, compras): enumera dependencias y efectos secundarios y confirma qué tests los protegen.
