@@ -28,20 +28,21 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 
 ### Monedas
 - R10. Se compran con dinero real (IAP de Apple/Google) o se ganan (rachas, actividad, recompensas).
-- R11. Cada semana se entrega una **bonificación de monedas reservada** que cubre las 3 participaciones de Liga. Debe imputarse primero al coste de Liga (modelar como saldo "reservado" o "bonus de Liga" separado del saldo general).
+- R10 (cifras, #7, 2026-12-03). 500 monedas al crear el perfil + 50 por semana de Liga con algún intento validado (una vez por semana). Compras: Fase 8.
+- R11. Cada semana se entrega una **bonificación de monedas reservada** (450, cubre las 3 participaciones de Liga más caras), separada del saldo general. La entrada de Liga se cobra **solo** del bonus, nunca de las monedas; lo que sobra caduca el lunes y no paga Libres (decisión #7, ADR 0007).
 - R12. Las monedas **no** compran diamantes, puntos de ranking, intentos ni huecos de Liga.
-- R13. Usos válidos: entrada a Retos Libres, cosméticos/personalización.
+- R13. Usos válidos: entrada a Retos Libres (de las monedas generales; sin saldo → `insufficient_coins`), cosméticos/personalización.
 
 ### Diamantes
 - R14. **No se pueden comprar** por ninguna vía.
-- R15. Se ganan por rendimiento en retos **validados**: mínimo para todo el que completa, claramente más para los mejores.
-- R16. En Libres: tope o recompensa decreciente por reto/periodo para evitar farmeo (parámetro configurable, no hardcodeado).
+- R15. Se ganan por rendimiento en retos **validados**: mínimo para todo el que completa, claramente más para los mejores. Fórmula: `diamonds_min + round((max − min) · puntos / 120)` con los puntos de R21. Liga: ajustable con el grupo hasta congelar. Libre: puesto entre todos los resultados validados del reto; solo suben (ADR 0007).
+- R16. En Libres: **sin tope diario** (decisión #8, 2026-12-03). El percentil frente a todos los resultados ya limita el farmeo; si hiciera falta, se añadiría como parámetro versionado.
 - R17. Fase 1: tienda de diamantes visible como "Próximamente"; sin canje real.
 
 ### Ranking y temporadas
 - R18. El ranking competitivo se basa **exclusivamente** en puntos de Retos de Liga validados. Diamantes, XP, monedas y Premium no influyen.
 - R19. Rankings: mensual (temporada), histórico (acumulado), amigos/grupo privado (mismos puntos de Liga). Amigos llega en la Fase 7.
-- R20. Temporada = 1 mes natural en hora de Madrid; la participación cuenta para la temporada en que se crea. El día 1 del mes siguiente es margen para validar; el día 2 a las 00:00 se congela (sus puntos ya no cambian) y se guarda la clasificación final. XP de fin de temporada: Fase 6. El historial queda visible (decisiones #1 y #12, ADR 0006).
+- R20. Temporada = 1 mes natural en hora de Madrid; la participación cuenta para la temporada en que se crea. El día 1 del mes siguiente es margen para validar; el día 2 a las 00:00 se congela (sus puntos ya no cambian) y se guarda la clasificación final. XP de fin de temporada al cerrarla (Fase 6). El historial queda visible (decisiones #1 y #12, ADR 0006).
 - R21. Puntuación provisional por participación de Liga, por puesto dentro del grupo **mismo reto + misma semana de Liga** con intentos validados (#4). Se recalcula con cada validación hasta congelar la temporada. Empates: comparten puesto y puntos (#5). Podio fijo aunque haya pocos participantes (#6):
 
 | Resultado | Puntos |
@@ -58,13 +59,13 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 
 - Todo participante validado recibe puntos > 0.
 - La escala final debe **suavizarse** entre percentiles (interpolación) para que resultados casi iguales no tengan saltos grandes. Implementar como función pura `score_for(rank, n_participants, config)` con tabla versionada en BD/config, testeada con casos límite (n=1, n=2, empates, n grande). Implementado en `apps/api/app/modules/ranking/scoring.py` (`r21-v1`); cada cambio de puntos va al libro inmutable `ledger_entries`.
-- Empates, ventana de comparación (¿semana? ¿temporada?) y recálculo cuando entran nuevos participantes → pendiente.
+- Empates, ventana de comparación y recálculo: decididos (#4, #5, ADR 0006).
 
 ### XP, niveles, logros, récords
-- R22. XP = base por completar + bonus por posición + bonus de fin de temporada. **No se compra directamente.**
-- R23. Nivel acumulativo, nunca se reinicia. Desbloquea cosméticos, títulos, elementos visuales.
-- R24. Récord personal por reto compatible; mejorarlo genera feedback compartible aunque no se gane.
-- R25. Logros iniciales: Primer reto · 4 semanas consecutivas · Primer podio · 500 toques · 10 triples · Primeros 100 diamantes · Ganador de temporada. Definirlos como datos (condición + recompensa), no como `if` dispersos.
+- R22. XP = base por completar + bonus por posición + bonus de fin de temporada. **No se compra directamente.** Cifras (#9, provisionales): 50 por participación validada; Liga +50/+35/+25 podio, +15 top 10 %, +5 top 50 % (ajustable hasta congelar); fin de temporada 1.000 / 500 (top 3) / 300 (top 10 %) / 150 (top 50 %) / 50.
+- R23. Nivel acumulativo, nunca se reinicia. Nivel `n` exige `100·n·(n−1)/2` XP; se deriva de la XP. Desbloquea cosméticos, títulos, elementos visuales (fase futura).
+- R24. Récord personal por reto compatible, en Liga y Libre (#10); mejorarlo genera la celebración «Nuevo récord» (compartible en la Fase 7).
+- R25. Logros iniciales: Primer reto (50 XP) · 4 semanas consecutivas (200 XP) · Primer podio (100 XP + 25 💎) · 500 toques (150 XP) · 10 triples (150 XP) · Primeros 100 diamantes (50 XP) · Ganador de temporada (500 XP + 100 💎). Definidos como datos en `apps/api/app/modules/economy/achievements.py`; se ganan una vez y no se pierden.
 
 ### Free vs Premium
 | | Free | Premium |

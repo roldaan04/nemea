@@ -61,10 +61,12 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 
 ## 8. Perfil (`(tabs)/profile`)
 - Fase 1: avatar (iniciales), nombre visible, @username y email; «Editar perfil» (username una vez cada 30 días, nombre visible, comunicaciones); Términos y Privacidad; «Cerrar sesión»; «Eliminar cuenta» (botón destructivo, doble confirmación).
-- Fases posteriores: marco cosmético, título, nivel + barra XP (`xp`), logros (grid de insignias, bloqueadas en gris con candado), récords personales e historial de temporadas.
+- Fase 6 (hecho): nivel + barra XP (`xp`), «Ver monedero», logros (grid; bloqueados en gris con candado y la palabra «bloqueado» para lectores) y récords personales.
+- Fases posteriores: marco cosmético, título e historial de temporadas.
 
 ## 9. Monedero y tienda (`wallet`, `store`)
-- Saldos, movimientos (ledger legible), bonificación semanal de Liga.
+- Fase 6 (hecho, `/wallet`): saldos (monedas, diamantes, nivel), barra XP, bonus de Liga de la semana con su renovación y movimientos legibles paginados. Se abre desde los saldos de Inicio y desde Perfil.
+- Celebraciones (modal global): récord, logro, nivel y fin de temporada, de una en una, con háptica `success` y fundido si «reducir movimiento».
 - Tienda de monedas (IAP) y cosméticos. Tienda de diamantes → "Próximamente" (sin premios reales en fase 1).
 - Premium: comparativa Free vs Premium dejando claro que no da ventaja competitiva.
 

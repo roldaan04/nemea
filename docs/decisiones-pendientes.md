@@ -3,10 +3,6 @@
 Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de asumir. Cuando se decida, muévelo a "Decidido" con fecha.
 
 ## Producto y reglas
-7. Coste de las participaciones de Liga: si la bonificación semanal siempre lo cubre, ¿tiene sentido cobrar? ¿La bonificación caduca o se acumula? (El PDF dice que las monedas se usan para "retos cosméticos"; aclarar si se refiere a cosméticos y a Retos Libres.)
-8. Parámetros del tope de diamantes en Libres (por reto, por día, decreciente).
-9. Tablas de XP por nivel y recompensas de nivel.
-10. ¿Cuentan para récord personal todas las participaciones Libres? (Fase 7). La repetición ya está decidida (ver «Decidido»).
 24. Reto «Precisión»: disciplina, métrica (evitar techos bajos tipo «aciertos de 10», que generan muchos empates) y reglas. Sembrado como borrador no visible hasta que se defina.
 25. Revisión del contenido del catálogo antes de producción: reglas, qué cuenta, fin del intento, validación, técnica, calentamiento y seguridad de cada reto (`apps/api/app/modules/challenges/seed_data.py`, provisionales y aceptados para desarrollo el 2026-11-06).
 
@@ -26,7 +22,6 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 
 ## Deuda técnica de la auditoría de las Fases 0–2 (2026-11-08, aplazada)
 26. **Reordenar destacados en el seed** (M2): intercambiar dos `featured_rank` en `seed_data.py` falla con `uq_challenges_featured_rank` (la restricción única se comprueba fila a fila). Hoy hay que hacerlo en dos pasos (vaciar uno y luego asignar). Opciones: restricción `DEFERRABLE INITIALLY DEFERRED` (migración) o poner a NULL los rangos que cambian antes del upsert.
-27. **Código sin uso del monedero** (M7): `features/wallet` (`BalancePill`) no se pinta desde la Fase 2. Se mantiene, con su test, para la Fase 6. (La Liga ya se reutiliza en Inicio desde la Fase 3.)
 28. **Vida máxima del token** (M10): la API acepta un `exp` lejano si Supabase lo firma (verificado con 10 años). Supabase controla `exp` (15 min en el panel); un tope propio (p. ej. `exp - iat ≤ 1 h`) sería defensa en profundidad.
 29. **Marca y convenciones** (M11): el término `nemea` está fijo en `apps/api/app/modules/profiles/reserved.py`, fuera de `brand.ts` (renombrar la marca cuesta dos cambios, no uno). El commit `b0f54b4` está en español, contra la convención.
 30. **Perfiles huérfanos tras un borrado incompleto o desde el panel de Supabase** (ADR 0002 §5): el perfil queda en la BD sin usuario en Auth. **Resuelto en parte (2026-12-03):** su username se libera solo cuando alguien lo pide (el perfil huérfano se borra entonces). Sigue pendiente una limpieza global (manual o job) para los huérfanos cuyo nombre nadie pide: siguen apareciendo en los rankings. Mientras tanto, borra las cuentas de prueba desde la app («Eliminar cuenta»), no desde el panel de Supabase.
@@ -61,3 +56,8 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 - **Aplazado en la Fase 5 (2026-12-03):** ranking de amigos → Fase 7 (no hay amistades); XP de cierre de temporada → Fase 6 (necesita libro de XP y niveles, #9).
 - **#10 · Retos Libres (2026-12-02):** sin límite, pero una sola participación Libre abierta por reto y usuario a la vez. El tope de diamantes (#8) se aplica en la Fase 6.
 - **Intentos (2026-12-02):** un intento empezado y no registrado cuenta como gastado (antitrampas). Las cotas del resultado manual (0–100.000 repeticiones, 1 ms–1 h) son técnicas y provisionales, no regla de producto.
+- **#7 · Coste de la Liga (2026-12-03):** bonus semanal reservado de 450 monedas, aparte de las generales. La entrada de Liga se cobra del bonus, nunca de las monedas; lo que sobra caduca el lunes y no paga Libres. Monedas generales: 500 al crear el perfil + 50 por semana con algún intento validado (ADR 0007).
+- **#8 · Diamantes en Libres (2026-12-03):** por percentil frente a todos los resultados validados del reto, entre `diamonds_min` y `diamonds_max`, **sin tope diario**. En Liga, mínimo + extra por puntos, ajustable hasta congelar.
+- **#9 · XP y niveles (2026-12-03, cifras provisionales):** 50 XP por participación validada; Liga +50/+35/+25 podio, +15 top 10 %, +5 top 50 %; fin de temporada 1.000/500/300/150/50; nivel `n` = `100·n·(n−1)/2` XP. Logros: Primer reto 50 XP, 4 semanas seguidas 200 XP, Primer podio 100 XP + 25 💎, 500 toques 150 XP, 10 triples 150 XP, 100 diamantes 50 XP, Ganador de temporada 500 XP + 100 💎.
+- **#10 · Récords (2026-12-03):** cuentan Liga y Libre; mejorar un récord muestra «Nuevo récord».
+- **#27 · Monedero sin uso (2026-12-03):** resuelto; `BalancePill` vuelve a Inicio con datos reales.

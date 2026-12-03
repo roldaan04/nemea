@@ -54,14 +54,17 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [x] `score_for()` con tabla versionada `r21-v1` e interpolación (tests de límites R21); recálculo por grupo al validar, con libro inmutable (trigger) y proyección.
 - [x] Ranking mensual e histórico (`/rankings/*`, `/seasons/current`), cierre de temporada idempotente (`app.scripts.close_seasons`). Tests R18–R21, concurrencia e inmutabilidad.
 - [x] Móvil: pestaña Ranking (Mensual · Histórico · Amigos «llega pronto»), podio, fila propia fija, puntos de Liga en la participación.
-- [ ] Ranking de amigos → Fase 7. XP de cierre de temporada → Fase 6.
+- [ ] Ranking de amigos → Fase 7. (XP de cierre de temporada: hecho en la Fase 6.)
 - [ ] Prueba manual con Supabase real de la Fase 5 (ver `docs/supabase/prueba-manual-fases-1-3.md`).
 - [ ] Programar `close_seasons` (cron del despliegue, Fase 9).
 
-## Fase 6 · Economía y progresión
-- [ ] Ledger inmutable + saldos (monedas, bonus Liga, diamantes, XP) con idempotencia y locking.
-- [ ] Bonificación semanal, coste de Libres, recompensas de diamantes con tope en Libres.
-- [ ] Niveles, logros (como datos), récords personales, celebraciones.
+## Fase 6 · Economía y progresión ✅ (2026-12-03)
+- [x] Decisiones #7 (bonus de Liga reservado), #8 (diamantes de Libre por percentil, sin tope), #9 (XP y niveles) y #10 (récords en Liga y Libre), más monedas y logros. ADR 0007.
+- [x] Libro único (monedas, bonus, diamantes, XP) con monederos proyectados, idempotencia y orden de actualización sin interbloqueos (migración 0008, rellena los monederos existentes).
+- [x] Bienvenida y monedas semanales, bonus de Liga, coste de Libres, diamantes y XP por puesto ajustables hasta congelar, XP de fin de temporada.
+- [x] Niveles, logros como datos, récords personales y celebraciones. Tests R10–R15 y R22–R25.
+- [x] Móvil: monedero, nivel y saldos en Inicio, progresión en Perfil, coste en la confirmación, recompensas en la participación y celebraciones (háptica, «reducir movimiento»).
+- [ ] Prueba manual con Supabase real de la Fase 6 (ver `docs/supabase/prueba-manual-fases-1-3.md` §6).
 
 ## Fase 7 · Social y viralidad
 - [ ] Amigos, invitaciones, grupos privados con ranking. Deep links (expo-linking + universal links).

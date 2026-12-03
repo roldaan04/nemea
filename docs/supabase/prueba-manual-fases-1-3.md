@@ -119,3 +119,26 @@ Bloque 3 y de empezar el 4.
       Intentar editar una fila desde el editor falla con «ledger_entries es inmutable».
 - [ ] **Cierre:** `uv run python -m app.scripts.close_seasons` dice «No hay temporadas por cerrar»
       hasta el día 2 del mes siguiente.
+
+## 6. Fase 6 · Economía y progresión (añadido el 2026-12-03)
+
+### Preparación
+- [ ] `cd apps/api && uv run alembic upgrade head` contra la BD de Supabase (migración 0008: crea
+      los monederos de los perfiles existentes con 500 monedas).
+- [ ] Reinstala dependencias del móvil (`npm install`): se añadió `expo-haptics`.
+
+### Recorrido
+- [ ] **Inicio:** la cabecera muestra «Nivel 1» y 500 monedas / 0 diamantes. Tocar los saldos abre
+      el **Monedero**: movimiento «Bienvenida +500 monedas» y «Bonus de Liga 450 / 450».
+- [ ] **Liga:** al confirmar un reto de Liga, la hoja dice «Entrada: N monedas del bonus de Liga…;
+      tus monedas no se tocan». Tras confirmar, el monedero sigue con 500 monedas y el bonus baja.
+- [ ] **Libre:** la hoja dice «Entrada: N monedas (tienes 500)». Tras confirmar, bajan las monedas.
+- [ ] **Validar** un intento de Liga (`app.scripts.review`). Al volver a la app salen las
+      celebraciones una a una (logros «Primer reto» y «Primer podio», «Nivel 2») con vibración. En
+      la participación: «+100 XP ganada» y los diamantes. Monedero: +50 monedas de actividad semanal.
+- [ ] **Perfil:** barra de nivel, logros desbloqueados en color y el resto con candado, y el récord
+      del reto.
+- [ ] Con **«Reducir movimiento»** activado en el sistema, la celebración aparece sin animación.
+- [ ] **Récord:** valida un resultado mejor en el mismo reto (Libre) → celebración «Nuevo récord».
+- [ ] **Sin monedas:** con una cuenta que no llegue al coste de un Libre, la opción aparece
+      desactivada con «Necesitas N monedas y tienes M».
