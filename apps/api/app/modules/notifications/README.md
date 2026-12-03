@@ -7,7 +7,7 @@ tienda).
 | Archivo | Papel |
 |---|---|
 | `models.py` | `ActivityEvent` (entrada del feed y, a la vez, cola de push: patrón outbox) y `PushToken` (dispositivo → usuario). |
-| `events.py` | API pública: `notify(...)` y los textos de cada tipo (`friend_request`, `friend_accepted`, `group_joined`, `overtaken`, `record_beaten`). |
+| `events.py` | API pública: `notify(...)` y los textos de cada tipo (`friend_request`, `friend_accepted`, `group_joined`, `group_invite`, `overtaken`, `record_beaten`). |
 | `competitive.py` | `watch` antes de aplicar una validación y `announce` después: adelantamientos en el círculo y récords batidos entre amigos. |
 | `push.py` | `PushClient` (protocolo), `ExpoPushClient` (HTTP) y `deliver_pending` (lotes ≤ 100, `FOR UPDATE SKIP LOCKED`). |
 | `delivery.py` | `schedule_push`: envío tras la respuesta con `BackgroundTasks`; sin colas ni workers. |
@@ -24,7 +24,7 @@ tienda).
 - Los avisos nacen en la transición a `validated`; revalidar (idempotente) no los repite.
 - **Dispositivos:** un token pertenece al último usuario que lo registró (sesión en ese móvil).
   `DeviceNotRegistered` en el ticket de Expo borra el token.
-- `link` es una ruta de la app sin esquema (`/groups/{id}`, `/users/{id}`, `/ranking?tab=friends`,
+- `link` es una ruta de la app sin esquema (`/groups/{id}`, `/join/{código}`, `/users/{id}`, `/ranking?tab=friends`,
   `/challenges/{id}`, `/friends?tab=requests`): no depende del nombre de la marca.
 
 ```bash

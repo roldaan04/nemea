@@ -19,7 +19,7 @@ from app.modules.ranking.router import SEASON_ID_PATTERN, ranking_entry, season_
 from app.modules.ranking.schemas import RankingResponse, SeasonResponse
 from app.modules.ranking.seasons import current_season, season_by_id
 from app.modules.ranking.service import RankingRow
-from app.modules.social import friends, groups, standing
+from app.modules.social import friends, group_invites, groups, standing
 from app.modules.social.schemas import (
     BlockCreate,
     BlockList,
@@ -31,6 +31,8 @@ from app.modules.social.schemas import (
     GroupCreate,
     GroupDetail,
     GroupInvitePreview,
+    GroupInvitesCreate,
+    GroupInvitesResult,
     GroupList,
     GroupUpdate,
     InviteCode,
@@ -159,9 +161,10 @@ def remove_friend(user_id: uuid.UUID, user: CurrentUser, session: DbSession) -> 
 
 @router.get(
     "/friends/{user_id}",
-    summary="Perfil de un amigo",
+    summary="Perfil de un amigo o de quien te ha pedido amistad",
     description="Nivel, puntos de la temporada actual e históricos y récords validados. Nunca "
-    "vídeos.",
+    "vídeos. También para quien te ha enviado una solicitud pendiente (`relationship`), para "
+    "que decidas si aceptas; una solicitud que tú has enviado no da acceso.",
     response_model=FriendProfile,
     responses=error_responses(401, 404),
 )
@@ -373,6 +376,30 @@ def remove_group_member(
 ) -> Response:
     groups.remove_member(session, user.id, group_id, user_id)
     return _no_content()
+
+
+@router.post(
+    "/groups/{group_id}/invites",
+    summary="Invitar a amigos al grupo",
+    description="Cada amigo recibe un aviso con el enlace del grupo para entrar con «Unirme». "
+    "Solo amigos que aún no son miembros; un aviso por persona y código.",
+    response_model=GroupInvitesResult,
+    responses=error_responses(401, 404, 422, 429),
+    dependencies=[Depends(_group_write_limit)],
+)
+def invite_to_group(
+    *,
+    group_id: uuid.UUID,
+    body: GroupInvitesCreate,
+    user: CurrentUser,
+    session: DbSession,
+    now: Now,
+    request: Request,
+    tasks: BackgroundTasks,
+) -> GroupInvitesResult:
+    result = group_invites.invite_friends(session, user.id, group_id, body.user_ids, now=now)
+    schedule_push(tasks, request)
+    return result
 
 
 @router.post(

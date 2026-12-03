@@ -11,10 +11,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 import app.modules.social.groups as groups_module
-from app.modules.social import friends, groups
+from app.modules.notifications.models import ActivityEvent
+from app.modules.social import friends, group_invites, groups
 from app.modules.social.errors import GroupFullError, GroupLimitReachedError
 from app.modules.social.models import Friendship, Group, GroupMember
 from app.modules.social.policy import CURRENT_SOCIAL
+from app.modules.social.schemas import GroupInvitesResult
 from tests.participations.support import WEDNESDAY, add_profile
 
 
@@ -115,3 +117,27 @@ def test_simultaneous_creations_respect_the_owned_limit(
             session.scalar(select(func.count()).select_from(Group))
             == CURRENT_SOCIAL.max_owned_groups
         )
+
+
+def test_simultaneous_invites_notify_each_friend_once(
+    committed_sessions: sessionmaker[Session],
+) -> None:
+    owner, friend = _users(committed_sessions, 2)
+    with committed_sessions() as session:
+        friends.send_request(session, owner, _username(friend), now=WEDNESDAY)
+        friends.accept_request(session, friend, owner, now=WEDNESDAY)
+        group_id = groups.create_group(session, owner, "Carrera", now=WEDNESDAY).id
+
+    invite = partial(
+        group_invites.invite_friends, me=owner, group_id=group_id, user_ids=[friend], now=WEDNESDAY
+    )
+    results = _race(committed_sessions, [invite, invite])
+
+    assert sorted(len(r.invited) for r in results if isinstance(r, GroupInvitesResult)) == [0, 1]
+    with committed_sessions() as session:
+        notices = session.scalar(
+            select(func.count())
+            .select_from(ActivityEvent)
+            .where(ActivityEvent.user_id == friend, ActivityEvent.kind == "group_invite")
+        )
+    assert notices == 1

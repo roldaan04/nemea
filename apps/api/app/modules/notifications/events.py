@@ -18,6 +18,7 @@ from app.modules.social.circle import blocked_between
 KIND_FRIEND_REQUEST = "friend_request"
 KIND_FRIEND_ACCEPTED = "friend_accepted"
 KIND_GROUP_JOINED = "group_joined"
+KIND_GROUP_INVITE = "group_invite"
 KIND_OVERTAKEN = "overtaken"
 KIND_RECORD_BEATEN = "record_beaten"
 
@@ -58,6 +59,24 @@ def group_joined(actor_username: str, group_id: uuid.UUID, group_name: str) -> N
         f"@{actor_username} se ha unido a tu grupo «{group_name}».",
         f"/groups/{group_id}",
         {"username": actor_username, "group_id": str(group_id), "group_name": group_name},
+    )
+
+
+def group_invite(
+    actor_username: str, group_id: uuid.UUID, group_name: str, *, code: str, link: str
+) -> Notice:
+    """`link` es la vista previa del grupo con «Unirme»; `code` deduplica invitaciones."""
+    return Notice(
+        KIND_GROUP_INVITE,
+        group_name,
+        f"@{actor_username} te invita a su grupo «{group_name}». ¿Entras a competir?",
+        link,
+        {
+            "username": actor_username,
+            "group_id": str(group_id),
+            "group_name": group_name,
+            "code": code,
+        },
     )
 
 

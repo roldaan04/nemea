@@ -64,6 +64,9 @@ class InviteCodeInput(BaseModel):
 
 class FriendProfile(BaseModel):
     user: UserSummary
+    relationship: Literal["friend", "incoming_request"] = Field(
+        description="`incoming_request`: aún no sois amigos; te ha enviado una solicitud pendiente"
+    )
     level: int
     season_id: str
     season_points: int
@@ -120,6 +123,19 @@ class GroupDetail(BaseModel):
     member_count: int
     max_members: int
     members: list[GroupMemberItem] = Field(description="El dueño primero; después por antigüedad")
+
+
+class GroupInvitesCreate(BaseModel):
+    user_ids: list[uuid.UUID] = Field(
+        min_length=1, max_length=50, description="Amigos a los que avisar"
+    )
+
+
+class GroupInvitesResult(BaseModel):
+    invited: list[uuid.UUID] = Field(
+        description="A quién se ha avisado ahora. No incluye a quien ya era miembro, ya tenía el "
+        "aviso con este código o no es tu amigo."
+    )
 
 
 class GroupInvitePreview(BaseModel):

@@ -6,6 +6,7 @@ Las usan otros módulos (avisos, ranking de amigos) como API pública de `social
 import uuid
 from collections import defaultdict
 from collections.abc import Collection
+from typing import Literal
 
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session, aliased
@@ -78,6 +79,24 @@ def are_friends(session: Session, a: uuid.UUID, b: uuid.UUID) -> bool:
     low, high = ordered_pair(a, b)
     friendship = session.get(Friendship, (low, high))
     return friendship is not None and friendship.status == "accepted"
+
+
+Relationship = Literal["friend", "incoming_request"]
+
+
+def relationship(session: Session, me: uuid.UUID, other: uuid.UUID) -> Relationship | None:
+    """`friend` si sois amigos; `incoming_request` si `other` te ha pedido amistad y está pendiente.
+
+    Una solicitud ENVIADA por ti no cuenta: pedir amistad no da acceso al perfil del otro.
+    """
+    if me == other:
+        return None
+    friendship = session.get(Friendship, ordered_pair(me, other))
+    if friendship is None:
+        return None
+    if friendship.status == "accepted":
+        return "friend"
+    return "incoming_request" if friendship.requested_by == other else None
 
 
 def blocked_between(session: Session, a: uuid.UUID, b: uuid.UUID) -> bool:

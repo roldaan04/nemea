@@ -143,3 +143,23 @@ def test_friend_profile_shows_level_points_and_records_only_to_friends(
 
     stranger = client.get(f"/friends/{bea.id}", headers=cris.headers)
     assert (stranger.status_code, stranger.json()["code"]) == (404, "not_friends")
+    assert body["relationship"] == "friend"
+
+
+def test_you_can_see_who_asked_you_but_asking_grants_nothing(
+    client: TestClient, db_session: Session, make_player: Callable[[], Player]
+) -> None:
+    ana, bea = make_player(), make_player()
+    request_friend(client, db_session, ana, bea)
+
+    incoming = client.get(f"/friends/{ana.id}", headers=bea.headers)
+    assert incoming.status_code == 200, incoming.json()
+    assert incoming.json()["relationship"] == "incoming_request"
+    assert incoming.json()["user"]["user_id"] == str(ana.id)
+    # Quien envía la solicitud no gana acceso al perfil del otro.
+    outgoing = client.get(f"/friends/{bea.id}", headers=ana.headers)
+    assert (outgoing.status_code, outgoing.json()["code"]) == (404, "not_friends")
+
+    client.delete(f"/friends/requests/{ana.id}", headers=bea.headers)  # la rechaza
+    gone = client.get(f"/friends/{ana.id}", headers=bea.headers)
+    assert (gone.status_code, gone.json()["code"]) == (404, "not_friends")

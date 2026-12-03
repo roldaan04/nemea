@@ -913,6 +913,15 @@
             "title": "Records",
             "type": "array"
           },
+          "relationship": {
+            "description": "`incoming_request`: aún no sois amigos; te ha enviado una solicitud pendiente",
+            "enum": [
+              "friend",
+              "incoming_request"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
           "season_id": {
             "title": "Season Id",
             "type": "string"
@@ -927,6 +936,7 @@
         },
         "required": [
           "user",
+          "relationship",
           "level",
           "season_id",
           "season_points",
@@ -1123,6 +1133,44 @@
           "is_member"
         ],
         "title": "GroupInvitePreview",
+        "type": "object"
+      },
+      "GroupInvitesCreate": {
+        "properties": {
+          "user_ids": {
+            "description": "Amigos a los que avisar",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "User Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "user_ids"
+        ],
+        "title": "GroupInvitesCreate",
+        "type": "object"
+      },
+      "GroupInvitesResult": {
+        "properties": {
+          "invited": {
+            "description": "A quién se ha avisado ahora. No incluye a quien ya era miembro, ya tenía el aviso con este código o no es tu amigo.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Invited",
+            "type": "array"
+          }
+        },
+        "required": [
+          "invited"
+        ],
+        "title": "GroupInvitesResult",
         "type": "object"
       },
       "GroupList": {
@@ -4296,7 +4344,7 @@
         ]
       },
       "get": {
-        "description": "Nivel, puntos de la temporada actual e históricos y récords validados. Nunca vídeos.",
+        "description": "Nivel, puntos de la temporada actual e históricos y récords validados. Nunca vídeos. También para quien te ha enviado una solicitud pendiente (`relationship`), para que decidas si aceptas; una solicitud que tú has enviado no da acceso.",
         "operationId": "get_friend_profile",
         "parameters": [
           {
@@ -4367,7 +4415,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Perfil de un amigo",
+        "summary": "Perfil de un amigo o de quien te ha pedido amistad",
         "tags": [
           "social"
         ]
@@ -5035,6 +5083,105 @@
           }
         ],
         "summary": "Regenerar el código del grupo",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/groups/{group_id}/invites": {
+      "post": {
+        "description": "Cada amigo recibe un aviso con el enlace del grupo para entrar con «Unirme». Solo amigos que aún no son miembros; un aviso por persona y código.",
+        "operationId": "invite_to_group",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Group Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupInvitesCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupInvitesResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demasiadas peticiones"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Invitar a amigos al grupo",
         "tags": [
           "social"
         ]

@@ -14,7 +14,7 @@ from app.modules.economy.models import Wallet
 from app.modules.economy.service import list_records
 from app.modules.profiles.models import Profile
 from app.modules.ranking.service import RankingRow, circle_ranking
-from app.modules.social.circle import are_friends, friend_ids
+from app.modules.social.circle import friend_ids, relationship
 from app.modules.social.errors import NotFriendsError
 from app.modules.social.friends import summary
 from app.modules.social.groups import member_ids, require_membership
@@ -24,12 +24,16 @@ from app.modules.social.schemas import FriendProfile
 def friend_profile(
     session: Session, me: uuid.UUID, friend_id: uuid.UUID, *, season_id: str
 ) -> FriendProfile:
-    """Perfil competitivo de un amigo: nivel, puntos y récords validados (nunca vídeos).
+    """Perfil competitivo de un amigo o de quien te ha pedido amistad (nunca vídeos).
+
+    Ver el perfil de quien te lo pide te ayuda a decidir si aceptas; quien pide ya ha elegido
+    mostrarse. Una solicitud que TÚ has enviado no da acceso.
 
     Raises:
-        NotFriendsError: no sois amigos (también si no existe: no se distingue).
+        NotFriendsError: ni sois amigos ni te ha pedido amistad (también si no existe).
     """
-    if friend_id == me or not are_friends(session, me, friend_id):
+    link = relationship(session, me, friend_id)
+    if link is None:
         raise NotFriendsError
     profile = session.get(Profile, friend_id)
     if profile is None:
@@ -39,6 +43,7 @@ def friend_profile(
     all_time = circle_ranking(session, None, [friend_id])
     return FriendProfile(
         user=summary(profile),
+        relationship=link,
         level=level_for(xp),
         season_id=season_id,
         season_points=season[0].points if season else 0,
