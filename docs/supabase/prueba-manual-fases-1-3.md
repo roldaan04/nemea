@@ -99,3 +99,23 @@ Bloque 3 y de empezar el 4.
 - [ ] **Subida interrumpida:** activar el modo avión tras grabar y pulsar «Enviar a validar». Sale
       el error; quitar el modo avión → «Reintentar envío» funciona sin volver a grabar.
 - [ ] **Borrar la cuenta de prueba:** su carpeta desaparece del bucket.
+
+## 5. Fase 5 · Puntos y ranking (añadido el 2026-12-03)
+
+### Preparación
+- [ ] `cd apps/api && uv run alembic upgrade head` contra la BD de Supabase (migración 0007).
+- [ ] Dos cuentas de prueba (A y B) más tu cuenta de revisor.
+
+### Recorrido
+- [ ] **A** juega un reto **de Liga** y envía un intento; tú lo validas. En la participación de A
+      aparecen «Puntos de Liga 120» y «Vas 1.º en este reto esta semana…».
+- [ ] **B** juega el **mismo reto** en Liga con un resultado mejor; lo validas. Tras tirar para
+      actualizar: B tiene 120 y A baja a 110 («Vas 2.º de 2…»).
+- [ ] Un reto **Libre** validado no da puntos (no aparece «Puntos de Liga»).
+- [ ] **Ranking → Mensual:** cabecera con la temporada y los días que quedan; B 1.º y A 2.º en el
+      podio; tu fila (con la cuenta A) resaltada.
+- [ ] **Histórico:** mismos puntos (aún solo hay una temporada). **Amigos:** «llega pronto».
+- [ ] **Libro:** en Supabase → Table editor → `ledger_entries` hay +120 para B, y +120 y −10 para A.
+      Intentar editar una fila desde el editor falla con «ledger_entries es inmutable».
+- [ ] **Cierre:** `uv run python -m app.scripts.close_seasons` dice «No hay temporadas por cerrar»
+      hasta el día 2 del mes siguiente.

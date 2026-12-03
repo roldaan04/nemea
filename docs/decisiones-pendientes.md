@@ -3,10 +3,6 @@
 Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de asumir. Cuando se decida, muévelo a "Decidido" con fecha.
 
 ## Producto y reglas
-1. Corte de temporada (mes natural, en la zona de negocio): se decide en la Fase 5. El corte semanal ya está decidido (ver «Decidido»).
-4. Ventana de comparación para puntuar un reto de Liga: ¿participantes de la misma semana, de la temporada, o histórico del reto? ¿Se recalculan los puntos cuando entran más participantes?
-5. Desempates (mismo resultado): ¿mismos puntos? ¿gana quien lo hizo antes?
-6. Puntuación con pocos participantes (n < 20): cómo aplicar percentiles.
 7. Coste de las participaciones de Liga: si la bonificación semanal siempre lo cubre, ¿tiene sentido cobrar? ¿La bonificación caduca o se acumula? (El PDF dice que las monedas se usan para "retos cosméticos"; aclarar si se refiere a cosméticos y a Retos Libres.)
 8. Parámetros del tope de diamantes en Libres (por reto, por día, decreciente).
 9. Tablas de XP por nivel y recompensas de nivel.
@@ -16,7 +12,7 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 
 ## Validación
 11. **Provisional (2026-12-02, ADR 0005):** validación manual por personal revisor; la detección automática queda como aspiración futura. Pendiente: ¿qué retos no son validables solo con vídeo (p. ej. 100 metros, #11 original)?
-12. **Provisional (2026-12-02, ADR 0005):** sin plazo máximo de validación; el usuario ve «Pendiente de validar», «Validado» o «Rechazado: motivo». Pendiente: qué pasa con los puntos si se valida tras cerrar una temporada (Fase 5).
+12. **Provisional (2026-12-02, ADR 0005):** sin plazo máximo de validación; el usuario ve «Pendiente de validar», «Validado» o «Rechazado: motivo». Los puntos tras cerrar una temporada ya están decididos (ver «Decidido», 2026-12-03).
 13. **Provisional (2026-12-02, ADR 0005):** los vídeos se conservan mientras exista la cuenta (también los rechazados) y solo los ven los revisores con enlaces de 10 min; se borran todos al borrar la cuenta. Pendiente: plazo de retención definitivo (asesoría legal) y si se podrán compartir con amigos.
 
 ## Legal y tiendas
@@ -57,5 +53,11 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 - **#1 · Semana de Liga (2026-12-02):** de lunes 00:00 a lunes 00:00, hora de Madrid (`Europe/Madrid`, con cambios de hora). Fechas en UTC en la BD; una única función la calcula (ADR 0004).
 - **#2 · Hueco de Liga (2026-12-02):** se gasta al confirmar «Usar como reto de Liga» y no se puede deshacer. Si la semana acaba sin intentos, se pierde.
 - **#3 · Resultado de la participación (2026-12-02):** cuenta el mejor intento (más repeticiones o menos tiempo, según el reto). Desde la Fase 4, el mejor intento validado.
+- **#1 · Temporada (2026-12-03):** mes natural en hora de Madrid. Una participación cuenta para la temporada en que se crea. El día 1 del mes siguiente es margen para validar; el día 2 a las 00:00 la temporada se congela y pasa a ser «actual» la del mes en curso (ADR 0006).
+- **#4 · Grupo de comparación (2026-12-03):** mismo reto y misma semana de Liga, solo con intentos validados. Los puntos se recalculan con cada validación hasta que se congela la temporada.
+- **#5 · Empates (2026-12-03):** comparten el mejor puesto y los mismos puntos (ranking de competición «1, 2, 2, 4»).
+- **#6 · Pocos participantes (2026-12-03):** podio fijo siempre (120/110/105; 120 si estás solo) y percentil interpolado para el resto. Tabla `r21-v1`, cifras provisionales que se ajustan con datos reales.
+- **#12 · Puntos tras la temporada (2026-12-03):** una validación tras la congelación no da puntos a esa participación ni cambia los ya congelados; sí cuenta en el grupo para los demás.
+- **Aplazado en la Fase 5 (2026-12-03):** ranking de amigos → Fase 7 (no hay amistades); XP de cierre de temporada → Fase 6 (necesita libro de XP y niveles, #9).
 - **#10 · Retos Libres (2026-12-02):** sin límite, pero una sola participación Libre abierta por reto y usuario a la vez. El tope de diamantes (#8) se aplica en la Fase 6.
 - **Intentos (2026-12-02):** un intento empezado y no registrado cuenta como gastado (antitrampas). Las cotas del resultado manual (0–100.000 repeticiones, 1 ms–1 h) son técnicas y provisionales, no regla de producto.

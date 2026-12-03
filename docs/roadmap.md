@@ -49,9 +49,14 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [ ] Prueba manual con Supabase real de la Fase 4 (grabar, subir, validar y rechazar).
 - [ ] Decisiones provisionales por confirmar: #11, #12, #13 (ver ADR 0005 §6). #16 y #23 antes de abrir la Liga.
 
-## Fase 5 · Puntuación, ranking y temporadas
-- [ ] `score_for()` con tabla versionada e interpolación (tests de límites).
-- [ ] Ranking mensual, histórico y de amigos. Cierre de temporada y XP de cierre.
+## Fase 5 · Puntuación, ranking y temporadas ✅ (2026-12-03)
+- [x] Decisiones #1 (mes natural, día 1 de margen, congelada el día 2), #4 (mismo reto y semana, recálculo), #5 (empates comparten puntos), #6 (podio fijo y percentil) y #12. ADR 0006.
+- [x] `score_for()` con tabla versionada `r21-v1` e interpolación (tests de límites R21); recálculo por grupo al validar, con libro inmutable (trigger) y proyección.
+- [x] Ranking mensual e histórico (`/rankings/*`, `/seasons/current`), cierre de temporada idempotente (`app.scripts.close_seasons`). Tests R18–R21, concurrencia e inmutabilidad.
+- [x] Móvil: pestaña Ranking (Mensual · Histórico · Amigos «llega pronto»), podio, fila propia fija, puntos de Liga en la participación.
+- [ ] Ranking de amigos → Fase 7. XP de cierre de temporada → Fase 6.
+- [ ] Prueba manual con Supabase real de la Fase 5 (ver `docs/supabase/prueba-manual-fases-1-3.md`).
+- [ ] Programar `close_seasons` (cron del despliegue, Fase 9).
 
 ## Fase 6 · Economía y progresión
 - [ ] Ledger inmutable + saldos (monedas, bonus Liga, diamantes, XP) con idempotencia y locking.

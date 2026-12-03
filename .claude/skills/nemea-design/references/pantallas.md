@@ -54,6 +54,7 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 - SegmentedTabs: Mensual · Histórico · Amigos.
 - Podium + lista RankRow; fila del usuario resaltada y sticky. Cabecera con temporada actual y días restantes.
 - Vacío temporada recién empezada: «La temporada acaba de empezar. Tus 3 retos de Liga cuentan desde ya.»
+- Fase 5 (implementado): Mensual · Histórico · Amigos («El ranking de amigos llega pronto» hasta la Fase 7). Cabecera «Temporada Diciembre de 2026 · Quedan N días» o «Día de margen: se validan los últimos intentos». Podio (con empates, puesto real) + RankRow; si no estás en el top recibido (50), tu fila queda fija abajo. Vacío sin cifras de huecos: «Tus retos de Liga cuentan desde ya…» + «Ver retos». La participación de Liga muestra «Puntos de Liga» y «Vas 2.º de 5 en este reto esta semana…».
 
 ## 7. Amigos y grupos (`(tabs)/friends`)
 - Lista de amigos, invitar (deep link), grupos privados, ranking del grupo, chat de grupo (fase posterior), actividad ("Jorge te ha superado por 8 puntos").

@@ -40,9 +40,9 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 
 ### Ranking y temporadas
 - R18. El ranking competitivo se basa **exclusivamente** en puntos de Retos de Liga validados. Diamantes, XP, monedas y Premium no influyen.
-- R19. Rankings: mensual (temporada), histórico (acumulado), amigos/grupo privado (mismos puntos de Liga).
-- R20. Temporada = 1 mes natural. Al cerrar: congelar clasificación, repartir XP de fin de temporada, abrir la siguiente. El historial queda visible.
-- R21. Puntuación provisional por participación de Liga (por posición/percentil dentro del reto y periodo):
+- R19. Rankings: mensual (temporada), histórico (acumulado), amigos/grupo privado (mismos puntos de Liga). Amigos llega en la Fase 7.
+- R20. Temporada = 1 mes natural en hora de Madrid; la participación cuenta para la temporada en que se crea. El día 1 del mes siguiente es margen para validar; el día 2 a las 00:00 se congela (sus puntos ya no cambian) y se guarda la clasificación final. XP de fin de temporada: Fase 6. El historial queda visible (decisiones #1 y #12, ADR 0006).
+- R21. Puntuación provisional por participación de Liga, por puesto dentro del grupo **mismo reto + misma semana de Liga** con intentos validados (#4). Se recalcula con cada validación hasta congelar la temporada. Empates: comparten puesto y puntos (#5). Podio fijo aunque haya pocos participantes (#6):
 
 | Resultado | Puntos |
 |---|---|
@@ -57,7 +57,7 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 | Resto | bajo pero > 0 |
 
 - Todo participante validado recibe puntos > 0.
-- La escala final debe **suavizarse** entre percentiles (interpolación) para que resultados casi iguales no tengan saltos grandes. Implementar como función pura `score_for(rank, n_participants, config)` con tabla versionada en BD/config, testeada con casos límite (n=1, n=2, empates, n grande).
+- La escala final debe **suavizarse** entre percentiles (interpolación) para que resultados casi iguales no tengan saltos grandes. Implementar como función pura `score_for(rank, n_participants, config)` con tabla versionada en BD/config, testeada con casos límite (n=1, n=2, empates, n grande). Implementado en `apps/api/app/modules/ranking/scoring.py` (`r21-v1`); cada cambio de puntos va al libro inmutable `ledger_entries`.
 - Empates, ventana de comparación (¿semana? ¿temporada?) y recálculo cuando entran nuevos participantes → pendiente.
 
 ### XP, niveles, logros, récords
