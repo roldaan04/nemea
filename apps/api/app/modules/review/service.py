@@ -25,11 +25,13 @@ from app.core.supabase_storage import StorageUnavailableError, SupabaseStorage
 from app.modules.economy import achievements
 from app.modules.economy.ledger import Ledger
 from app.modules.economy.rewards import reward_validation
+from app.modules.notifications import competitive
 from app.modules.participations.attempts import validate_result_bounds
 from app.modules.participations.models import Attempt, Participation
 from app.modules.participations.policy import REVIEW_VIDEO_URL_TTL_SECONDS
 from app.modules.participations.week import league_week
 from app.modules.profiles.models import Profile
+from app.modules.ranking.seasons import season_of
 from app.modules.ranking.service import recompute_group
 from app.modules.review.errors import (
     AttemptAlreadyReviewedError,
@@ -127,6 +129,13 @@ def validate_attempt(
     attempt.reviewed_by = reviewer.user_id
     participation.best_result = _best_validated(participation)
     session.flush()
+    # Fase 7: foto previa para los avisos de «te han superado» y «han batido tu récord».
+    league_week_start = participation.league_week_start if participation.mode == "league" else None
+    watch = competitive.watch(
+        session,
+        participation,
+        season_of(participation.created_at, business_timezone).id if league_week_start else None,
+    )
     # Fase 6: recompensas (R15, R22, R24), puntos y recompensas del grupo, y logros (R25), todo en
     # esta transacción. Las recompensas solo nacen aquí, en la transición a `validated`.
     ledger = Ledger()
@@ -138,17 +147,18 @@ def validate_attempt(
         now=now,
     )
     podium: set[uuid.UUID] = set()
-    if participation.mode == "league" and participation.league_week_start is not None:
+    if league_week_start is not None:
         podium = recompute_group(
             session,
             participation.challenge_id,
-            participation.league_week_start,
+            league_week_start,
             now=now,
             business_timezone=business_timezone,
             ledger=ledger,
         )
     ledger.flush(session, now=now)
     achievements.evaluate(session, ledger, {participation.user_id, *podium}, now=now)
+    competitive.announce(session, watch, now=now)
     session.commit()
     return _result(attempt, participation)
 

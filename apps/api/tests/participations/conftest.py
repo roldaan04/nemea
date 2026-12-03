@@ -10,10 +10,12 @@ from fastapi import FastAPI
 from sqlalchemy.orm import Session
 
 from app.modules.economy.router import get_now as economy_get_now
+from app.modules.notifications.router import get_now as notifications_get_now
 from app.modules.participations.router import get_now
 from app.modules.ranking.router import get_now as ranking_get_now
 from app.modules.review.models import StaffMember
 from app.modules.review.router import get_now as review_get_now
+from app.modules.social.router import get_now as social_get_now
 from tests.auth_support import AuthHeaders
 from tests.participations.support import WEDNESDAY, add_profile
 
@@ -29,7 +31,14 @@ class Clock:
 @pytest.fixture
 def clock(app: FastAPI) -> Clock:
     current = Clock(WEDNESDAY)
-    for dependency in (get_now, review_get_now, ranking_get_now, economy_get_now):
+    for dependency in (
+        get_now,
+        review_get_now,
+        ranking_get_now,
+        economy_get_now,
+        social_get_now,
+        notifications_get_now,
+    ):
         app.dependency_overrides[dependency] = lambda: current.now
     return current
 

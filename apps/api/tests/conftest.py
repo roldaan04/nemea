@@ -55,6 +55,7 @@ def _test_database_url() -> str:
 def test_settings() -> Settings:
     return Settings(
         environment="test",
+        push_notifications_enabled=False,
         database_url=_test_database_url(),
         log_level="WARNING",
         log_json=True,
@@ -100,7 +101,9 @@ def committed_sessions(engine: Engine) -> Iterator[sessionmaker[Session]]:
     with engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE celebrations, user_achievements, personal_records, "
+                "TRUNCATE activity_events, push_tokens, group_members, groups, "
+                "friend_invites, user_blocks, friendships, "
+                "celebrations, user_achievements, personal_records, "
                 "participation_rewards, wallets, ledger_entries, season_standings, "
                 "participation_scores, seasons, "
                 "participations, staff_members, profiles, account_deletions, challenges CASCADE"

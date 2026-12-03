@@ -56,4 +56,9 @@ def test_no_user_endpoint_writes_balances(app: FastAPI) -> None:
         ("patch", "/me"),
         ("delete", "/me"),
         ("post", "/me/celebrations/{celebration_id}/seen"),
+        # Fase 7: invitación, avisos y dispositivos; ninguno toca saldos ni puntos.
+        ("post", "/me/invite-code/rotate"),
+        ("post", "/me/activity/read"),
+        ("post", "/me/push-tokens"),
+        ("delete", "/me/push-tokens/{token}"),
     }

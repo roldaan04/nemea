@@ -17,3 +17,8 @@ Un test por regla de la skill `nemea-producto`, nombrado por la regla:
   `test_r15_*::test_no_daily_cap_on_free_diamonds`. Para la economía se usa `newcomer`/
   `make_newcomer` (monedero real con la bienvenida y su asiento); `player` tiene monedas de sobra
   sin asiento para no interferir en el resto de reglas.
+- Fase 7: R19 con amigos y grupos (`test_r19_friends_and_group_rankings.py`: mismos puntos,
+  puesto dentro del círculo) y R28 (grupos con ranking interno y avisos de cambio de posición; no
+  dan nada competitivo ni económico). El chat de R28 está aplazado (#15). **R29** (pieza
+  compartible con enlace al reto) es del móvil: la cubren los tests de `ShareCard`/`shareResult`
+  en `apps/mobile/src/features/share/`.

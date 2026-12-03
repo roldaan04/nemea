@@ -39,6 +39,9 @@ Lápida + borrado del perfil en una transacción con un lock consultivo por usua
 toma la creación del perfil); antes de confirmarla se borra el usuario en Supabase Auth. Si
 Supabase falla, se deshace todo (503) y el usuario puede reintentar. Qué se garantiza y qué no
 (fallo del commit tras borrar en Supabase): ADR 0002 §5.
+Fase 7: antes de borrar el perfil, sus grupos pasan al miembro más antiguo (o se borran si se
+quedan vacíos, `social.groups.hand_over_owned_groups`); amistades, bloqueos, invitaciones, avisos
+y dispositivos caen en cascada (de los avisos que provocó a otros solo se pierde el autor).
 Cada módulo futuro con datos del usuario debe añadir aquí su borrado o anonimización.
 
 ## Usernames de perfiles huérfanos

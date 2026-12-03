@@ -60,6 +60,10 @@ class Settings(DatabaseSettings):
     attempt_videos_bucket: str = Field(
         default="attempt-videos", pattern=r"^[a-z0-9][a-z0-9_-]{2,62}$"
     )
+    # Fase 7: avisos push con Expo. El token de acceso es opcional (solo si se activa «Enhanced
+    # Security for Push Notifications» en Expo). Desactivado, los avisos siguen en el feed.
+    push_notifications_enabled: bool = True
+    expo_push_access_token: SecretStr | None = None
     attempt_video_max_bytes: int = Field(default=50 * 1024 * 1024, ge=1024 * 1024)
 
     @field_validator("cors_origins", mode="before")

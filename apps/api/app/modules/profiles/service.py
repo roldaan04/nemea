@@ -44,6 +44,7 @@ from app.modules.profiles.schemas import (
     ProfileUpdate,
     UsernameAvailability,
 )
+from app.modules.social.groups import hand_over_owned_groups
 
 logger = structlog.get_logger(__name__)
 
@@ -237,6 +238,8 @@ def delete_account(
         session.add(AccountDeletion(user_id=user_id, deleted_at=clock.now))
     profile = session.get(Profile, user_id)
     if profile is not None:
+        # Fase 7: sus grupos pasan al miembro más antiguo antes de que la cascada los borre.
+        hand_over_owned_groups(session, user_id)
         session.delete(profile)
     # Participaciones, intentos y rol de revisor se borran en cascada con el perfil.
     session.flush()

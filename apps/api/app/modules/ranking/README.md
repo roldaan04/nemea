@@ -9,8 +9,8 @@ ADR 0006.
 | `scoring.py` | `score_for(rank, n)` (función pura, tabla versionada `r21-v1`) y `competition_ranks` (empates «1, 2, 2, 4»). |
 | `seasons.py` | `season_of`, `season_by_id` y `current_season`: mes natural en Madrid, día 1 de margen, congelada el día 2 a las 00:00. |
 | `models.py` | `Season`, `ParticipationScore` (proyección), `LedgerEntry` (libro inmutable) y `SeasonStanding` (clasificación final). |
-| `service.py` | `recompute_group`, `close_season`, `closable_seasons`, `season_ranking` y `all_time_ranking`. |
-| `router.py` | `GET /seasons/current`, `GET /rankings/season?season=AAAA-MM` y `GET /rankings/all-time`. |
+| `service.py` | `recompute_group`, `close_season`, `closable_seasons`, `season_ranking`, `all_time_ranking` y `circle_ranking` (amigos o grupo, Fase 7). |
+| `router.py` | `GET /seasons/current`, `GET /rankings/season?season=AAAA-MM` y `GET /rankings/all-time`. Expone `season_response` y `ranking_entry` para los rankings de círculo de `social`. |
 
 Cierre de temporadas (idempotente; lánzalo a diario o el día 2 de cada mes):
 
@@ -39,6 +39,9 @@ uv run python -m app.scripts.close_seasons
   logro «Ganador de temporada».
 - **Privacidad:** los rankings solo exponen perfil público (usuario, nombre, avatar) y puntos;
   nunca resultados ni ids de otros usuarios. La fila propia llega en `me` aunque no esté en el top.
+- **Círculos (Fase 7, R19):** `circle_ranking` recalcula los puestos dentro de una lista cerrada
+  de usuarios (amigos, grupo) con los mismos puntos; incluye a quien tiene 0 y, en temporadas
+  cerradas, usa la clasificación congelada.
 
 ## Concurrencia
 Orden de cerrojos: usuario autor (`lock_user`, espacio 1001) → grupo (espacio 1002, clave
@@ -47,5 +50,4 @@ usa su propio cerrojo (espacio 1003). Los monederos se actualizan al final, en o
 `user_id` (`Ledger.flush`). Test: `tests/ranking/test_ledger_and_recompute.py`.
 
 ## Pendiente
-- Ranking de amigos: Fase 7 (aún no hay amistades).
 - Borrar una cuenta no recalcula a los demás del grupo: sus puntos quedan como estaban.

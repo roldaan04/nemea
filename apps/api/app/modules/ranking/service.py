@@ -14,6 +14,7 @@ que no hay ciclos.
 """
 
 import uuid
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
@@ -252,6 +253,67 @@ def all_time_ranking(
     """Clasificación histórica (R19): suma de todos los puntos de Liga de todas las temporadas."""
     rows = _live_rows(session, None)
     return rows[:limit], len(rows), {row.user_id: row for row in rows}
+
+
+def circle_ranking(
+    session: Session, season_id: str | None, user_ids: Collection[uuid.UUID]
+) -> list[RankingRow]:
+    """Clasificación de un círculo cerrado (amigos o grupo, Fase 7): los mismos puntos de Liga
+    (R19), con puestos de competición recalculados dentro del círculo.
+
+    Incluye a los miembros con 0 puntos (en un grupo todos se ven). `season_id` nulo = histórico;
+    una temporada cerrada usa su clasificación congelada.
+    """
+    ids = list(user_ids)
+    if not ids:
+        return []
+    season = session.get(Season, season_id) if season_id is not None else None
+    if season is not None and season.closed_at is not None:
+        totals = (
+            select(
+                SeasonStanding.user_id,
+                SeasonStanding.points.label("points"),
+                SeasonStanding.participations.label("participations"),
+            )
+            .where(SeasonStanding.season_id == season_id, SeasonStanding.user_id.in_(ids))
+            .subquery()
+        )
+    else:
+        live = select(
+            ParticipationScore.user_id,
+            func.sum(ParticipationScore.points).label("points"),
+            func.count().label("participations"),
+        ).where(ParticipationScore.user_id.in_(ids))
+        if season_id is not None:
+            live = live.where(ParticipationScore.season_id == season_id)
+        totals = live.group_by(ParticipationScore.user_id).subquery()
+    points = func.coalesce(totals.c.points, 0)
+    rows = session.execute(
+        select(
+            Profile.id,
+            Profile.username,
+            Profile.display_name,
+            Profile.avatar_url,
+            points.label("points"),
+            func.coalesce(totals.c.participations, 0).label("participations"),
+        )
+        .outerjoin(totals, totals.c.user_id == Profile.id)
+        .where(Profile.id.in_(ids))
+        .order_by(points.desc(), Profile.username)
+    ).all()
+    ranks = competition_ranks([int(r.points) for r in rows], higher_is_better=True)
+    return [
+        RankingRow(
+            user_id=r.id,
+            username=r.username,
+            display_name=r.display_name,
+            avatar_url=r.avatar_url,
+            rank=rank,
+            points=int(r.points),
+            participations=int(r.participations),
+        )
+        for r, rank in zip(rows, ranks, strict=True)
+    ]
 
 
 def season_closed_at(session: Session, season_id: str) -> datetime | None:

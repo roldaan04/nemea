@@ -25,10 +25,13 @@ from app.core.supabase_storage import HttpSupabaseStorage, SupabaseStorage
 from app.modules.challenges.router import router as challenges_router
 from app.modules.economy.router import router as economy_router
 from app.modules.health.router import router as health_router
+from app.modules.notifications.push import ExpoPushClient, PushClient
+from app.modules.notifications.router import router as notifications_router
 from app.modules.participations.router import router as participations_router
 from app.modules.profiles.router import router as profiles_router
 from app.modules.ranking.router import router as ranking_router
 from app.modules.review.router import router as review_router
+from app.modules.social.router import router as social_router
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -42,6 +45,7 @@ def create_app(
     token_verifier: TokenVerifier | None = None,
     supabase_admin: SupabaseAdmin | None = None,
     supabase_storage: SupabaseStorage | None = None,
+    push_client: PushClient | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings)
@@ -83,6 +87,10 @@ def create_app(
         settings.supabase_url, settings.supabase_secret_key, settings.attempt_videos_bucket
     )
     app.state.rate_limiter = RateLimiter()
+    # Sin cliente (push desactivado), los avisos se quedan en el feed y no se envían.
+    if push_client is None and settings.push_notifications_enabled:
+        push_client = ExpoPushClient(settings.expo_push_access_token)
+    app.state.push_client = push_client
 
     register_exception_handlers(app)
     if settings.cors_origins:
@@ -103,4 +111,6 @@ def create_app(
     app.include_router(review_router)
     app.include_router(ranking_router)
     app.include_router(economy_router)
+    app.include_router(social_router)
+    app.include_router(notifications_router)
     return app

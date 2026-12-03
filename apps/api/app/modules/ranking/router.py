@@ -44,7 +44,7 @@ Limit = Annotated[int, Query(ge=1, le=RANKING_MAX_LIMIT)]
     responses=error_responses(401),
 )
 def get_current_season(_user: CurrentUser, now: Now, tz: BusinessTimezone) -> SeasonResponse:
-    return _season(current_season(now, tz), now)
+    return season_response(current_season(now, tz), now)
 
 
 @router.get(
@@ -66,7 +66,7 @@ def get_season_ranking(
 ) -> RankingResponse:
     window = current_season(now, tz) if season is None else season_by_id(season, tz)
     top, total, by_user = service.season_ranking(session, window.id, limit=limit)
-    return _ranking(_season(window, now), top, total, by_user, user.id)
+    return ranking_response(season_response(window, now), top, total, by_user, user.id)
 
 
 @router.get(
@@ -80,10 +80,10 @@ def get_all_time_ranking(
     *, user: CurrentUser, session: DbSession, limit: Limit = RANKING_DEFAULT_LIMIT
 ) -> RankingResponse:
     top, total, by_user = service.all_time_ranking(session, limit=limit)
-    return _ranking(None, top, total, by_user, user.id)
+    return ranking_response(None, top, total, by_user, user.id)
 
 
-def _season(window: SeasonWindow, now: datetime) -> SeasonResponse:
+def season_response(window: SeasonWindow, now: datetime) -> SeasonResponse:
     if now < window.ends_at:
         status = "open"
     elif now < window.freezes_at:
@@ -99,7 +99,7 @@ def _season(window: SeasonWindow, now: datetime) -> SeasonResponse:
     )
 
 
-def _ranking(
+def ranking_response(
     season: SeasonResponse | None,
     top: list[service.RankingRow],
     total: int,
@@ -109,13 +109,13 @@ def _ranking(
     mine = by_user.get(me_id)
     return RankingResponse(
         season=season,
-        entries=[_entry(row, me_id) for row in top],
+        entries=[ranking_entry(row, me_id) for row in top],
         total_players=total,
-        me=_entry(mine, me_id) if mine is not None else None,
+        me=ranking_entry(mine, me_id) if mine is not None else None,
     )
 
 
-def _entry(row: service.RankingRow, me_id: uuid.UUID) -> RankingEntry:
+def ranking_entry(row: service.RankingRow, me_id: uuid.UUID) -> RankingEntry:
     return RankingEntry(
         rank=row.rank,
         username=row.username,

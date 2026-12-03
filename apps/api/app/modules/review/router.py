@@ -5,13 +5,14 @@ from datetime import UTC, datetime
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.core.auth import CurrentUser
 from app.core.database import get_db
 from app.core.errors import error_responses
 from app.core.supabase_storage import SupabaseStorage
+from app.modules.notifications.delivery import schedule_push
 from app.modules.review import service
 from app.modules.review.schemas import RejectAttempt, ReviewQueue, ReviewResult, ValidateAttempt
 
@@ -73,8 +74,10 @@ def validate_attempt(
     session: DbSession,
     now: Annotated[datetime, Depends(get_now)],
     business_timezone: Annotated[ZoneInfo, Depends(get_business_timezone)],
+    request: Request,
+    tasks: BackgroundTasks,
 ) -> ReviewResult:
-    return service.validate_attempt(
+    result = service.validate_attempt(
         session,
         reviewer,
         attempt_id,
@@ -82,6 +85,8 @@ def validate_attempt(
         now=now,
         business_timezone=business_timezone,
     )
+    schedule_push(tasks, request)  # avisos competitivos (Fase 7)
+    return result
 
 
 @router.post(
