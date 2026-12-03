@@ -100,8 +100,8 @@ def committed_sessions(engine: Engine) -> Iterator[sessionmaker[Session]]:
     with engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE participations, staff_members, profiles, account_deletions, "
-                "challenges CASCADE"
+                "TRUNCATE ledger_entries, season_standings, participation_scores, seasons, "
+                "participations, staff_members, profiles, account_deletions, challenges CASCADE"
             )
         )
 

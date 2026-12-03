@@ -99,6 +99,17 @@ class ParticipationResponse(BaseModel):
         description="Mejor resultado VALIDADO (R9): repeticiones o milisegundos. Nulo hasta que "
         "se valide algún intento."
     )
+    league_points: int | None = Field(
+        default=None,
+        description="Puntos de ranking actuales (R21). Nulo en Libres y hasta que se valide algún "
+        "intento. Pueden cambiar al validarse a otros del grupo hasta que se congele la temporada.",
+    )
+    league_rank: int | None = Field(
+        default=None, description="Puesto en el grupo (mismo reto y semana); empates comparten"
+    )
+    league_field_size: int | None = Field(
+        default=None, description="Participantes validados en el grupo"
+    )
     created_at: datetime
     completed_at: datetime | None
     attempts: list[AttemptResponse] = Field(description="Intentos en orden")

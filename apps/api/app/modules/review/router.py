@@ -3,6 +3,7 @@
 import uuid
 from datetime import UTC, datetime
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
@@ -29,6 +30,10 @@ def get_storage(request: Request) -> SupabaseStorage:
 
 def get_now() -> datetime:
     return datetime.now(UTC)
+
+
+def get_business_timezone(request: Request) -> ZoneInfo:
+    return ZoneInfo(request.app.state.settings.business_timezone)
 
 
 StaffReviewer = Annotated[service.Reviewer, Depends(get_reviewer)]
@@ -67,8 +72,16 @@ def validate_attempt(
     reviewer: StaffReviewer,
     session: DbSession,
     now: Annotated[datetime, Depends(get_now)],
+    business_timezone: Annotated[ZoneInfo, Depends(get_business_timezone)],
 ) -> ReviewResult:
-    return service.validate_attempt(session, reviewer, attempt_id, value=data.value, now=now)
+    return service.validate_attempt(
+        session,
+        reviewer,
+        attempt_id,
+        value=data.value,
+        now=now,
+        business_timezone=business_timezone,
+    )
 
 
 @router.post(

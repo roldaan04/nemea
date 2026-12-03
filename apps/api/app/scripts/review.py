@@ -15,6 +15,7 @@ import argparse
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
 
@@ -111,7 +112,12 @@ def _pending(session: Session, args: argparse.Namespace) -> str:
 def _validate(session: Session, args: argparse.Namespace) -> str:
     reviewer = service.require_staff(session, args.reviewer)
     result = service.validate_attempt(
-        session, reviewer, args.attempt_id, value=args.value, now=datetime.now(UTC)
+        session,
+        reviewer,
+        args.attempt_id,
+        value=args.value,
+        now=datetime.now(UTC),
+        business_timezone=ZoneInfo(get_settings().business_timezone),
     )
     return (
         f"Validado con {result.validated_value}. "

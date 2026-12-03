@@ -957,6 +957,42 @@
             "title": "Id",
             "type": "string"
           },
+          "league_field_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Participantes validados en el grupo",
+            "title": "League Field Size"
+          },
+          "league_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Puntos de ranking actuales (R21). Nulo en Libres y hasta que se valide algún intento. Pueden cambiar al validarse a otros del grupo hasta que se congele la temporada.",
+            "title": "League Points"
+          },
+          "league_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Puesto en el grupo (mismo reto y semana); empates comparten",
+            "title": "League Rank"
+          },
           "league_week_start": {
             "anyOf": [
               {
@@ -1207,6 +1243,104 @@
         "title": "ProfileUpdate",
         "type": "object"
       },
+      "RankingEntry": {
+        "properties": {
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "is_me": {
+            "title": "Is Me",
+            "type": "boolean"
+          },
+          "participations": {
+            "description": "Participaciones de Liga que puntúan",
+            "title": "Participations",
+            "type": "integer"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "rank": {
+            "description": "Puesto de competición: los empatados comparten el mejor",
+            "title": "Rank",
+            "type": "integer"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "username",
+          "display_name",
+          "avatar_url",
+          "points",
+          "participations",
+          "is_me"
+        ],
+        "title": "RankingEntry",
+        "type": "object"
+      },
+      "RankingResponse": {
+        "properties": {
+          "entries": {
+            "description": "Primeros puestos, en orden",
+            "items": {
+              "$ref": "#/components/schemas/RankingEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "me": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RankingEntry"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tu fila aunque no estés entre los primeros; nula si aún no puntúas"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeasonResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nulo en el ranking histórico"
+          },
+          "total_players": {
+            "title": "Total Players",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "season",
+          "entries",
+          "total_players",
+          "me"
+        ],
+        "title": "RankingResponse",
+        "type": "object"
+      },
       "RejectAttempt": {
         "additionalProperties": false,
         "properties": {
@@ -1306,6 +1440,46 @@
           "participation_best_result"
         ],
         "title": "ReviewResult",
+        "type": "object"
+      },
+      "SeasonResponse": {
+        "properties": {
+          "ends_at": {
+            "description": "Fin del mes: lo creado después ya es de la siguiente",
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "freezes_at": {
+            "description": "Fin del día de margen para validar: a partir de aquí los puntos no cambian",
+            "format": "date-time",
+            "title": "Freezes At",
+            "type": "string"
+          },
+          "id": {
+            "description": "«AAAA-MM»: mes natural en hora de Madrid",
+            "title": "Id",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "description": "`open` (en juego), `validating` (día de margen) o `closed` (congelada). Puede crecer.",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "starts_at",
+          "ends_at",
+          "freezes_at",
+          "status"
+        ],
+        "title": "SeasonResponse",
         "type": "object"
       },
       "UsernameAvailability": {
@@ -3283,6 +3457,212 @@
         "summary": "Empezar el siguiente intento",
         "tags": [
           "participations"
+        ]
+      }
+    },
+    "/rankings/all-time": {
+      "get": {
+        "description": "Suma de los puntos de Liga de todas las temporadas (R19).",
+        "operationId": "get_all_time_ranking",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ranking histórico",
+        "tags": [
+          "ranking"
+        ]
+      }
+    },
+    "/rankings/season": {
+      "get": {
+        "description": "Clasificación de una temporada por puntos de Liga (R19). Sin `season`, la actual. Cerrada, devuelve la clasificación congelada.",
+        "operationId": "get_season_ranking",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "season",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Season"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ranking mensual",
+        "tags": [
+          "ranking"
+        ]
+      }
+    },
+    "/seasons/current": {
+      "get": {
+        "description": "La del mes en curso; el día 1 sigue siendo la anterior (margen para validar).",
+        "operationId": "get_current_season",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Temporada actual",
+        "tags": [
+          "ranking"
         ]
       }
     },

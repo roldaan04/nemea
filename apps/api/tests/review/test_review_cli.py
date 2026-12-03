@@ -136,7 +136,12 @@ def test_two_reviewers_validating_at_once_leave_one_consistent_decision(
             try:
                 if index == 0:
                     results[index] = review_service.validate_attempt(
-                        session, reviewer, attempt_id, value=None, now=WEDNESDAY
+                        session,
+                        reviewer,
+                        attempt_id,
+                        value=None,
+                        now=WEDNESDAY,
+                        business_timezone=MADRID,
                     )
                 else:
                     results[index] = review_service.reject_attempt(

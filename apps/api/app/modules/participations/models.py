@@ -32,6 +32,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.modules.challenges.models import Challenge
+from app.modules.ranking.models import ParticipationScore
 
 
 class Participation(Base):
@@ -96,6 +97,8 @@ class Participation(Base):
     attempts: Mapped[list["Attempt"]] = relationship(
         lazy="raise", order_by="Attempt.number", back_populates="participation"
     )
+    # Fase 5: puntos de Liga actuales (proyección). Nulo hasta que se puntúa.
+    score: Mapped[ParticipationScore | None] = relationship(lazy="raise", viewonly=True)
 
 
 class Attempt(Base):

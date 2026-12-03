@@ -9,6 +9,7 @@ from sqlalchemy import engine_from_config, pool
 import app.modules.challenges.models
 import app.modules.participations.models
 import app.modules.profiles.models
+import app.modules.ranking.models
 import app.modules.review.models  # noqa: F401
 from app.core.config import DatabaseSettings
 from app.core.database import Base

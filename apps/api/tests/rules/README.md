@@ -7,3 +7,6 @@ Un test por regla de la skill `nemea-producto`, nombrado por la regla:
 - Fase 3, Bloque 1: R1, R1b, R2, R3, R4 y R5 (`test_r1_*` … `test_r5_*`). `conftest.py` reutiliza las
   fixtures de participaciones (reloj y jugador).
 - Fase 3, Bloque 2: R6 (copia en la participación), R7 y R9 con los intentos.
+- Fase 4: R9 con intentos validados por un revisor.
+- Fase 5: R18 (solo Liga puntúa), R19 (ranking mensual e histórico), R20 (temporada mensual, día
+  de margen y congelación) y R21 (tabla de puntos, empates y recálculo).

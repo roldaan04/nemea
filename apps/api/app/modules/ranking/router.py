@@ -1,0 +1,127 @@
+"""Endpoints de temporadas y rankings (Fase 5). Solo lectura: los puntos los decide el backend."""
+
+import uuid
+from datetime import UTC, datetime
+from typing import Annotated
+from zoneinfo import ZoneInfo
+
+from fastapi import APIRouter, Depends, Query, Request
+from sqlalchemy.orm import Session
+
+from app.core.auth import CurrentUser
+from app.core.database import get_db
+from app.core.errors import error_responses
+from app.modules.ranking import service
+from app.modules.ranking.schemas import RankingEntry, RankingResponse, SeasonResponse
+from app.modules.ranking.seasons import SeasonWindow, current_season, season_by_id
+
+router = APIRouter(tags=["ranking"])
+DbSession = Annotated[Session, Depends(get_db)]
+
+SEASON_ID_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"
+RANKING_DEFAULT_LIMIT = 50
+RANKING_MAX_LIMIT = 100
+
+
+def get_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def get_business_timezone(request: Request) -> ZoneInfo:
+    return ZoneInfo(request.app.state.settings.business_timezone)
+
+
+Now = Annotated[datetime, Depends(get_now)]
+BusinessTimezone = Annotated[ZoneInfo, Depends(get_business_timezone)]
+Limit = Annotated[int, Query(ge=1, le=RANKING_MAX_LIMIT)]
+
+
+@router.get(
+    "/seasons/current",
+    summary="Temporada actual",
+    description="La del mes en curso; el día 1 sigue siendo la anterior (margen para validar).",
+    response_model=SeasonResponse,
+    responses=error_responses(401),
+)
+def get_current_season(_user: CurrentUser, now: Now, tz: BusinessTimezone) -> SeasonResponse:
+    return _season(current_season(now, tz), now)
+
+
+@router.get(
+    "/rankings/season",
+    summary="Ranking mensual",
+    description="Clasificación de una temporada por puntos de Liga (R19). Sin `season`, la "
+    "actual. Cerrada, devuelve la clasificación congelada.",
+    response_model=RankingResponse,
+    responses=error_responses(401, 422),
+)
+def get_season_ranking(
+    *,
+    user: CurrentUser,
+    session: DbSession,
+    now: Now,
+    tz: BusinessTimezone,
+    season: Annotated[str | None, Query(pattern=SEASON_ID_PATTERN)] = None,
+    limit: Limit = RANKING_DEFAULT_LIMIT,
+) -> RankingResponse:
+    window = current_season(now, tz) if season is None else season_by_id(season, tz)
+    top, total, by_user = service.season_ranking(session, window.id, limit=limit)
+    return _ranking(_season(window, now), top, total, by_user, user.id)
+
+
+@router.get(
+    "/rankings/all-time",
+    summary="Ranking histórico",
+    description="Suma de los puntos de Liga de todas las temporadas (R19).",
+    response_model=RankingResponse,
+    responses=error_responses(401, 422),
+)
+def get_all_time_ranking(
+    *, user: CurrentUser, session: DbSession, limit: Limit = RANKING_DEFAULT_LIMIT
+) -> RankingResponse:
+    top, total, by_user = service.all_time_ranking(session, limit=limit)
+    return _ranking(None, top, total, by_user, user.id)
+
+
+def _season(window: SeasonWindow, now: datetime) -> SeasonResponse:
+    if now < window.ends_at:
+        status = "open"
+    elif now < window.freezes_at:
+        status = "validating"
+    else:
+        status = "closed"
+    return SeasonResponse(
+        id=window.id,
+        starts_at=window.starts_at,
+        ends_at=window.ends_at,
+        freezes_at=window.freezes_at,
+        status=status,
+    )
+
+
+def _ranking(
+    season: SeasonResponse | None,
+    top: list[service.RankingRow],
+    total: int,
+    by_user: dict[uuid.UUID, service.RankingRow],
+    me_id: uuid.UUID,
+) -> RankingResponse:
+    mine = by_user.get(me_id)
+    return RankingResponse(
+        season=season,
+        entries=[_entry(row, me_id) for row in top],
+        total_players=total,
+        me=_entry(mine, me_id) if mine is not None else None,
+    )
+
+
+def _entry(row: service.RankingRow, me_id: uuid.UUID) -> RankingEntry:
+    return RankingEntry(
+        rank=row.rank,
+        username=row.username,
+        display_name=row.display_name,
+        avatar_url=row.avatar_url,
+        points=row.points,
+        participations=row.participations,
+        is_me=row.user_id == me_id,
+    )

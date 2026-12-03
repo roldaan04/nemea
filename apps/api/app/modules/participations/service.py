@@ -100,6 +100,9 @@ def create_participation(
         metric_kind=challenge.metric_kind,
         better=challenge.better,
         idempotency_key=idempotency_key,
+        # Reloj del servidor, como `started_at`: decide la temporada (R20) y el orden de
+        # «Mis retos».
+        created_at=now,
     )
     if data.mode == "league":
         week = league_week(now, business_timezone)
@@ -111,7 +114,7 @@ def create_participation(
 
     session.add(participation)
     session.commit()
-    # Relee con el reto cargado y los valores que pone la BD (`created_at`).
+    # Relee con el reto cargado.
     return get_participation(session, user_id, participation.id)
 
 
@@ -261,6 +264,9 @@ def to_response(
         metric_kind=participation.metric_kind,
         better="higher" if participation.better == "higher" else "lower",
         best_result=participation.best_result,
+        league_points=participation.score.points if participation.score else None,
+        league_rank=participation.score.rank if participation.score else None,
+        league_field_size=participation.score.field_size if participation.score else None,
         created_at=participation.created_at,
         completed_at=participation.completed_at,
         attempts=[
@@ -297,7 +303,11 @@ def _owned(user_id: uuid.UUID) -> Select[Participation]:
     return (
         select(Participation)
         .where(Participation.user_id == user_id)
-        .options(joinedload(Participation.challenge), selectinload(Participation.attempts))
+        .options(
+            joinedload(Participation.challenge),
+            selectinload(Participation.attempts),
+            selectinload(Participation.score),
+        )
     )
 
 

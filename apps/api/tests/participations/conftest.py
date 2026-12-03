@@ -10,14 +10,17 @@ from fastapi import FastAPI
 from sqlalchemy.orm import Session
 
 from app.modules.participations.router import get_now
+from app.modules.ranking.router import get_now as ranking_get_now
 from app.modules.review.models import StaffMember
+from app.modules.review.router import get_now as review_get_now
 from tests.auth_support import AuthHeaders
 from tests.participations.support import WEDNESDAY, add_profile
 
 
 @dataclass
 class Clock:
-    """Instante que ve la API (`get_now`). Los tests lo mueven para cruzar semanas."""
+    """Instante que ve la API (`get_now` de cada router). Los tests lo mueven para cruzar semanas
+    o temporadas."""
 
     now: datetime
 
@@ -25,7 +28,8 @@ class Clock:
 @pytest.fixture
 def clock(app: FastAPI) -> Clock:
     current = Clock(WEDNESDAY)
-    app.dependency_overrides[get_now] = lambda: current.now
+    for dependency in (get_now, review_get_now, ranking_get_now):
+        app.dependency_overrides[dependency] = lambda: current.now
     return current
 
 

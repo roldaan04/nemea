@@ -26,6 +26,7 @@ from app.modules.challenges.router import router as challenges_router
 from app.modules.health.router import router as health_router
 from app.modules.participations.router import router as participations_router
 from app.modules.profiles.router import router as profiles_router
+from app.modules.ranking.router import router as ranking_router
 from app.modules.review.router import router as review_router
 
 
@@ -99,4 +100,5 @@ def create_app(
     app.include_router(challenges_router)
     app.include_router(participations_router)
     app.include_router(review_router)
+    app.include_router(ranking_router)
     return app

@@ -7,11 +7,15 @@
   (R9) se recalcula en la misma transacción con los intentos validados.
 - Orden de bloqueo: el cerrojo del AUTOR del intento (`lock_user`) primero, como cualquier
   escritura sobre sus datos competitivos.
+- Validar un intento de Liga recalcula los puntos de todo su grupo (reto, semana) en la misma
+  transacción (Fase 5, `ranking.service.recompute_group`). Rechazar no cambia `best_result`, así
+  que no altera puntos.
 """
 
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload, selectinload
@@ -22,6 +26,7 @@ from app.modules.participations.attempts import validate_result_bounds
 from app.modules.participations.models import Attempt, Participation
 from app.modules.participations.policy import REVIEW_VIDEO_URL_TTL_SECONDS
 from app.modules.profiles.models import Profile
+from app.modules.ranking.service import recompute_group
 from app.modules.review.errors import (
     AttemptAlreadyReviewedError,
     AttemptNotReviewableError,
@@ -92,8 +97,11 @@ def validate_attempt(
     *,
     value: int | None,
     now: datetime,
+    business_timezone: ZoneInfo,
 ) -> ReviewResult:
     """Valida un intento (con el valor declarado o el corregido) y recalcula el mejor resultado.
+
+    Si es de Liga, recalcula también los puntos del grupo (R21).
 
     Raises:
         ReviewAttemptNotFoundError, CannotReviewOwnAttemptError, AttemptNotReviewableError,
@@ -114,6 +122,15 @@ def validate_attempt(
     attempt.reviewed_at = now
     attempt.reviewed_by = reviewer.user_id
     participation.best_result = _best_validated(participation)
+    session.flush()
+    if participation.mode == "league" and participation.league_week_start is not None:
+        recompute_group(
+            session,
+            participation.challenge_id,
+            participation.league_week_start,
+            now=now,
+            business_timezone=business_timezone,
+        )
     session.commit()
     return _result(attempt, participation)
 
