@@ -7,6 +7,9 @@ from typing import Any
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.modules.economy.ledger import Ledger
+from app.modules.economy.models import Wallet
+from app.modules.economy.rewards import open_wallet
 from app.modules.profiles.models import Profile
 
 # Miércoles 2 de diciembre de 2026, 12:00 en Madrid (11:00 UTC). Semana: lunes 30 de noviembre.
@@ -15,8 +18,15 @@ WEEK_START = date(2026, 11, 30)
 NEXT_MONDAY_UTC = datetime(2026, 12, 6, 23, tzinfo=UTC)  # lunes 7, 00:00 en Madrid
 
 
-def add_profile(session: Session, user_id: uuid.UUID | None = None) -> uuid.UUID:
-    """Perfil mínimo válido (las participaciones dependen de `profiles`)."""
+def add_profile(
+    session: Session, user_id: uuid.UUID | None = None, *, coins: int | None = 10_000
+) -> uuid.UUID:
+    """Perfil mínimo válido con monedero (las participaciones dependen de `profiles`).
+
+    Monedas de sobra por defecto (sin asiento): los tests que no son de economía no deben chocar
+    con el coste de los Libres. Con `coins=None` el monedero se abre como en producción
+    (`open_wallet`: bienvenida con su asiento), que es lo que usan los tests de economía.
+    """
     user_id = user_id or uuid.uuid4()
     session.add(
         Profile(
@@ -29,6 +39,13 @@ def add_profile(session: Session, user_id: uuid.UUID | None = None) -> uuid.UUID
             marketing_opt_in_updated_at=WEDNESDAY,
         )
     )
+    session.flush()
+    if coins is None:
+        ledger = Ledger()
+        open_wallet(session, ledger, user_id)
+        ledger.flush(session, now=WEDNESDAY)
+    else:
+        session.add(Wallet(user_id=user_id, coins=coins, diamonds=0, xp=0, league_bonus_coins=0))
     session.flush()
     return user_id
 

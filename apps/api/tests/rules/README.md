@@ -10,3 +10,10 @@ Un test por regla de la skill `nemea-producto`, nombrado por la regla:
 - Fase 4: R9 con intentos validados por un revisor.
 - Fase 5: R18 (solo Liga puntúa), R19 (ranking mensual e histórico), R20 (temporada mensual, día
   de margen y congelación) y R21 (tabla de puntos, empates y recálculo).
+- Fase 6: R10 (bienvenida y monedas semanales), R11 (bonus de Liga reservado), R12 (las monedas no
+  compran nada competitivo), R13 (coste de los Libres), R14 y R15 (diamantes solo por rendimiento
+  validado o logros), R22 (XP), R23 (niveles), R24 (récords) y R25 (logros). **R16** (tope diario
+  de diamantes en Libres) se decidió «sin tope» (#8): lo cubre
+  `test_r15_*::test_no_daily_cap_on_free_diamonds`. Para la economía se usa `newcomer`/
+  `make_newcomer` (monedero real con la bienvenida y su asiento); `player` tiene monedas de sobra
+  sin asiento para no interferir en el resto de reglas.

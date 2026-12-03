@@ -7,6 +7,7 @@ from sqlalchemy import engine_from_config, pool
 
 # Registran los modelos en Base.metadata (necesario para `--autogenerate`).
 import app.modules.challenges.models
+import app.modules.economy.models
 import app.modules.participations.models
 import app.modules.profiles.models
 import app.modules.ranking.models

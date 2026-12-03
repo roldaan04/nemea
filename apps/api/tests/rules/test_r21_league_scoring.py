@@ -107,7 +107,7 @@ def test_points_are_recalculated_when_others_are_validated_and_logged_in_the_led
     assert (after["league_points"], after["league_rank"], after["league_field_size"]) == (110, 2, 2)
     deltas = db_session.scalars(
         select(LedgerEntry.delta)
-        .where(LedgerEntry.participation_id == after["id"])
+        .where(LedgerEntry.participation_id == after["id"], LedgerEntry.asset == "ranking_points")
         .order_by(LedgerEntry.idempotency_key)
     ).all()
     assert list(deltas) == [120, -10]

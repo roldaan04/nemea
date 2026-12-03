@@ -1,8 +1,8 @@
 """Temporadas, puntos de Liga, libro de movimientos y clasificaciones congeladas (Fase 5).
 
-- `LedgerEntry`: libro **inmutable** de puntos de ranking (CLAUDE.md, regla 4). Un trigger de la
-  BD impide modificar o borrar asientos; solo admite anonimizarlos (`user_id` a NULL al borrar
-  la cuenta, RGPD).
+- `LedgerEntry`: libro **inmutable** de puntos de ranking y, desde la Fase 6, de monedas, bonus de
+  Liga, diamantes y XP (CLAUDE.md, regla 4). Un trigger de la BD impide modificar o borrar
+  asientos; solo admite anonimizarlos (`user_id` a NULL al borrar la cuenta, RGPD).
 - `ParticipationScore`: proyección de los puntos actuales de cada participación de Liga
   puntuada. Se actualiza en la misma transacción que el asiento.
 - `SeasonStanding`: clasificación final de una temporada cerrada (se escribe una vez).
@@ -25,6 +25,9 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
+
+LEDGER_ASSETS = ("ranking_points", "coins", "coins_league_bonus", "diamonds", "xp")
+_ASSETS_SQL = ", ".join(f"'{asset}'" for asset in LEDGER_ASSETS)
 
 
 class Season(Base):
@@ -69,8 +72,16 @@ class ParticipationScore(Base):
 class LedgerEntry(Base):
     __tablename__ = "ledger_entries"
     __table_args__ = (
-        CheckConstraint("asset IN ('ranking_points')", name="asset_valid"),
+        CheckConstraint(f"asset IN ({_ASSETS_SQL})", name="asset_valid"),
         CheckConstraint("delta <> 0", name="delta_not_zero"),
+        CheckConstraint(
+            "asset <> 'ranking_points' OR (season_id IS NOT NULL AND participation_id IS NOT NULL)",
+            name="ranking_points_have_season",
+        ),
+        CheckConstraint(
+            "asset <> 'coins_league_bonus' OR week_start IS NOT NULL",
+            name="league_bonus_has_week",
+        ),
         UniqueConstraint("idempotency_key", name="uq_ledger_entries_idempotency_key"),
         Index("ix_ledger_entries_user_season", "user_id", "season_id"),
     )
@@ -82,10 +93,12 @@ class LedgerEntry(Base):
     )
     asset: Mapped[str] = mapped_column(String(20))
     delta: Mapped[int] = mapped_column(Integer)
-    season_id: Mapped[str] = mapped_column(ForeignKey("seasons.id", ondelete="RESTRICT"))
+    season_id: Mapped[str | None] = mapped_column(ForeignKey("seasons.id", ondelete="RESTRICT"))
     reason: Mapped[str] = mapped_column(String(40))
     # Referencia sin FK: la participación puede borrarse con la cuenta y el asiento debe quedar.
-    participation_id: Mapped[uuid.UUID] = mapped_column()
+    participation_id: Mapped[uuid.UUID | None] = mapped_column()
+    # Semana de Liga del bonus reservado (`coins_league_bonus`, R11).
+    week_start: Mapped[date | None] = mapped_column(Date)
     idempotency_key: Mapped[str] = mapped_column(String(120))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

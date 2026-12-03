@@ -18,6 +18,8 @@ from app.core.auth import AuthenticatedUser
 from app.core.locks import lock_user
 from app.core.supabase_admin import SupabaseAdmin, SupabaseAdminError
 from app.core.supabase_storage import SupabaseStorage
+from app.modules.economy.ledger import Ledger
+from app.modules.economy.rewards import open_wallet
 from app.modules.profiles import policy
 from app.modules.profiles.errors import (
     AccountDeletedError,
@@ -124,6 +126,11 @@ def create_profile(
     )
     session.add(profile)
     try:
+        session.flush()
+        # Fase 6: monedero con las monedas de bienvenida, en la misma transacción (R10).
+        ledger = Ledger()
+        open_wallet(session, ledger, user.id)
+        ledger.flush(session, now=clock.now)
         session.commit()
     except IntegrityError as exc:
         session.rollback()

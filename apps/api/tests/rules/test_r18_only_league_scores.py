@@ -21,7 +21,12 @@ from tests.rules.conftest import Player
 def _scores(db_session: Session) -> tuple[int, int]:
     return (
         db_session.scalar(select(func.count()).select_from(ParticipationScore)) or 0,
-        db_session.scalar(select(func.count()).select_from(LedgerEntry)) or 0,
+        db_session.scalar(
+            select(func.count())
+            .select_from(LedgerEntry)
+            .where(LedgerEntry.asset == "ranking_points")
+        )
+        or 0,
     )
 
 

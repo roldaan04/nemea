@@ -23,6 +23,7 @@ from app.core.request_context import REQUEST_ID_HEADER, RequestContextMiddleware
 from app.core.supabase_admin import HttpSupabaseAdmin, SupabaseAdmin
 from app.core.supabase_storage import HttpSupabaseStorage, SupabaseStorage
 from app.modules.challenges.router import router as challenges_router
+from app.modules.economy.router import router as economy_router
 from app.modules.health.router import router as health_router
 from app.modules.participations.router import router as participations_router
 from app.modules.profiles.router import router as profiles_router
@@ -101,4 +102,5 @@ def create_app(
     app.include_router(participations_router)
     app.include_router(review_router)
     app.include_router(ranking_router)
+    app.include_router(economy_router)
     return app

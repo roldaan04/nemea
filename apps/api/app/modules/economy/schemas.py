@@ -1,0 +1,80 @@
+"""Contratos del monedero, la progresión y las celebraciones (Fase 6).
+
+Solo datos del usuario del token. `asset`, `reason` y `kind` se publican como `string` porque
+pueden crecer sin romper apps instaladas.
+"""
+
+import uuid
+from datetime import date, datetime
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class WalletResponse(BaseModel):
+    coins: int = Field(description="Monedas generales (R10, R13)")
+    diamonds: int = Field(description="Diamantes ganados por rendimiento (R14, R15)")
+    xp: int
+    level: int = Field(description="Nivel acumulativo (R23)")
+    level_xp: int = Field(description="XP con la que empieza el nivel actual")
+    next_level_xp: int = Field(description="XP con la que empieza el siguiente nivel")
+    league_bonus_total: int = Field(description="Bonus de Liga semanal (R11)")
+    league_bonus_remaining: int = Field(description="Bonus de Liga que queda esta semana")
+    league_week_start: date
+    league_bonus_resets_at: datetime = Field(description="Cuándo caduca y se renueva el bonus")
+
+
+class Movement(BaseModel):
+    id: uuid.UUID
+    asset: str = Field(description="`coins`, `coins_league_bonus`, `diamonds` o `xp`")
+    delta: int
+    reason: str = Field(
+        description="`welcome`, `weekly_activity`, `league_weekly_bonus`, `league_entry`, "
+        "`free_entry`, `participation_xp`, `league_position_xp`, `league_diamonds`, "
+        "`free_diamonds`, `achievement` o `season_end_xp`. Puede crecer."
+    )
+    created_at: datetime
+    challenge_title: str | None
+    season_id: str | None
+
+
+class MovementPage(BaseModel):
+    items: list[Movement]
+    next_cursor: str | None
+
+
+class AchievementResponse(BaseModel):
+    key: str
+    title: str
+    description: str
+    reward_xp: int
+    reward_diamonds: int
+    unlocked_at: datetime | None = Field(description="Nulo si aún no lo tienes")
+
+
+class AchievementList(BaseModel):
+    items: list[AchievementResponse]
+
+
+class RecordResponse(BaseModel):
+    challenge_id: uuid.UUID
+    challenge_title: str
+    unit_label: str | None
+    metric_kind: str
+    best_value: int = Field(description="Repeticiones o milisegundos (R24)")
+    achieved_at: datetime
+
+
+class RecordList(BaseModel):
+    items: list[RecordResponse]
+
+
+class CelebrationResponse(BaseModel):
+    id: uuid.UUID
+    kind: str = Field(description="`record`, `achievement`, `level_up` o `season_end`")
+    payload: dict[str, Any]
+    created_at: datetime
+
+
+class CelebrationList(BaseModel):
+    items: list[CelebrationResponse]

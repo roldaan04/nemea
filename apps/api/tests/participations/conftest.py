@@ -9,6 +9,7 @@ import pytest
 from fastapi import FastAPI
 from sqlalchemy.orm import Session
 
+from app.modules.economy.router import get_now as economy_get_now
 from app.modules.participations.router import get_now
 from app.modules.ranking.router import get_now as ranking_get_now
 from app.modules.review.models import StaffMember
@@ -28,7 +29,7 @@ class Clock:
 @pytest.fixture
 def clock(app: FastAPI) -> Clock:
     current = Clock(WEDNESDAY)
-    for dependency in (get_now, review_get_now, ranking_get_now):
+    for dependency in (get_now, review_get_now, ranking_get_now, economy_get_now):
         app.dependency_overrides[dependency] = lambda: current.now
     return current
 
@@ -46,6 +47,22 @@ def make_player(db_session: Session, auth_headers: AuthHeaders) -> Callable[[], 
         return Player(user_id, auth_headers(user_id))
 
     return build
+
+
+@pytest.fixture
+def make_newcomer(db_session: Session, auth_headers: AuthHeaders) -> Callable[[], Player]:
+    """Jugador recién registrado: monedero real con las monedas de bienvenida y su asiento."""
+
+    def build() -> Player:
+        user_id = add_profile(db_session, coins=None)
+        return Player(user_id, auth_headers(user_id))
+
+    return build
+
+
+@pytest.fixture
+def newcomer(make_newcomer: Callable[[], Player], clock: Clock) -> Player:
+    return make_newcomer()
 
 
 @pytest.fixture

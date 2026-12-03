@@ -1,6 +1,69 @@
 {
   "components": {
     "schemas": {
+      "AchievementList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AchievementResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AchievementList",
+        "type": "object"
+      },
+      "AchievementResponse": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "reward_diamonds": {
+            "title": "Reward Diamonds",
+            "type": "integer"
+          },
+          "reward_xp": {
+            "title": "Reward Xp",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unlocked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nulo si aún no lo tienes",
+            "title": "Unlocked At"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "description",
+          "reward_xp",
+          "reward_diamonds",
+          "unlocked_at"
+        ],
+        "title": "AchievementResponse",
+        "type": "object"
+      },
       "AttemptResponse": {
         "properties": {
           "abandoned_at": {
@@ -161,6 +224,54 @@
         "title": "AttemptResultCreate",
         "type": "object"
       },
+      "CelebrationList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CelebrationResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CelebrationList",
+        "type": "object"
+      },
+      "CelebrationResponse": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "`record`, `achievement`, `level_up` o `season_end`",
+            "title": "Kind",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "payload",
+          "created_at"
+        ],
+        "title": "CelebrationResponse",
+        "type": "object"
+      },
       "ChallengeAvailability": {
         "description": "Qué puede hacer el usuario con un reto. Lo decide la API; el móvil solo lo muestra.",
         "properties": {
@@ -169,11 +280,29 @@
             "title": "Challenge Id",
             "type": "string"
           },
+          "coins": {
+            "default": 0,
+            "description": "Tus monedas generales (pagan los Libres, R13)",
+            "title": "Coins",
+            "type": "integer"
+          },
+          "entry_cost_coins": {
+            "default": 0,
+            "description": "Coste de entrada del reto",
+            "title": "Entry Cost Coins",
+            "type": "integer"
+          },
           "free": {
             "$ref": "#/components/schemas/ModeAvailability"
           },
           "league": {
             "$ref": "#/components/schemas/ModeAvailability"
+          },
+          "league_bonus_remaining": {
+            "default": 0,
+            "description": "Bonus de Liga que te queda esta semana (paga la Liga, R11)",
+            "title": "League Bonus Remaining",
+            "type": "integer"
           },
           "league_resets_at": {
             "format": "date-time",
@@ -757,7 +886,7 @@
                 "type": "null"
               }
             ],
-            "description": "Liga: `challenge_unavailable`, `not_eligible`, `already_used_this_week` o `slots_exhausted`. Libre: `challenge_unavailable` o `participation_active`.",
+            "description": "Liga: `challenge_unavailable`, `not_eligible`, `already_used_this_week` o `slots_exhausted`. Libre: `challenge_unavailable`, `participation_active` o `insufficient_coins`. Puede crecer.",
             "title": "Reason"
           }
         },
@@ -766,6 +895,95 @@
           "reason"
         ],
         "title": "ModeAvailability",
+        "type": "object"
+      },
+      "Movement": {
+        "properties": {
+          "asset": {
+            "description": "`coins`, `coins_league_bonus`, `diamonds` o `xp`",
+            "title": "Asset",
+            "type": "string"
+          },
+          "challenge_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge Title"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "description": "`welcome`, `weekly_activity`, `league_weekly_bonus`, `league_entry`, `free_entry`, `participation_xp`, `league_position_xp`, `league_diamonds`, `free_diamonds`, `achievement` o `season_end_xp`. Puede crecer.",
+            "title": "Reason",
+            "type": "string"
+          },
+          "season_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season Id"
+          }
+        },
+        "required": [
+          "id",
+          "asset",
+          "delta",
+          "reason",
+          "created_at",
+          "challenge_title",
+          "season_id"
+        ],
+        "title": "Movement",
+        "type": "object"
+      },
+      "MovementPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Movement"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "MovementPage",
         "type": "object"
       },
       "ParticipationChallenge": {
@@ -952,6 +1170,12 @@
             "title": "Created At",
             "type": "string"
           },
+          "diamonds_earned": {
+            "default": 0,
+            "description": "Diamantes ganados (R15). En Liga pueden ajustarse hasta congelar.",
+            "title": "Diamonds Earned",
+            "type": "integer"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -1039,6 +1263,12 @@
             "description": "`active`, `completed` o `expired` (ADR 0004). Puede crecer.",
             "title": "State",
             "type": "string"
+          },
+          "xp_earned": {
+            "default": 0,
+            "description": "XP ganada con esta participación (R22)",
+            "title": "Xp Earned",
+            "type": "integer"
           }
         },
         "required": [
@@ -1339,6 +1569,70 @@
           "me"
         ],
         "title": "RankingResponse",
+        "type": "object"
+      },
+      "RecordList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecordResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RecordList",
+        "type": "object"
+      },
+      "RecordResponse": {
+        "properties": {
+          "achieved_at": {
+            "format": "date-time",
+            "title": "Achieved At",
+            "type": "string"
+          },
+          "best_value": {
+            "description": "Repeticiones o milisegundos (R24)",
+            "title": "Best Value",
+            "type": "integer"
+          },
+          "challenge_id": {
+            "format": "uuid",
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "challenge_title": {
+            "title": "Challenge Title",
+            "type": "string"
+          },
+          "metric_kind": {
+            "title": "Metric Kind",
+            "type": "string"
+          },
+          "unit_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Label"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "challenge_title",
+          "unit_label",
+          "metric_kind",
+          "best_value",
+          "achieved_at"
+        ],
+        "title": "RecordResponse",
         "type": "object"
       },
       "RejectAttempt": {
@@ -1661,6 +1955,74 @@
           "expires_in_seconds"
         ],
         "title": "VideoUploadResponse",
+        "type": "object"
+      },
+      "WalletResponse": {
+        "properties": {
+          "coins": {
+            "description": "Monedas generales (R10, R13)",
+            "title": "Coins",
+            "type": "integer"
+          },
+          "diamonds": {
+            "description": "Diamantes ganados por rendimiento (R14, R15)",
+            "title": "Diamonds",
+            "type": "integer"
+          },
+          "league_bonus_remaining": {
+            "description": "Bonus de Liga que queda esta semana",
+            "title": "League Bonus Remaining",
+            "type": "integer"
+          },
+          "league_bonus_resets_at": {
+            "description": "Cuándo caduca y se renueva el bonus",
+            "format": "date-time",
+            "title": "League Bonus Resets At",
+            "type": "string"
+          },
+          "league_bonus_total": {
+            "description": "Bonus de Liga semanal (R11)",
+            "title": "League Bonus Total",
+            "type": "integer"
+          },
+          "league_week_start": {
+            "format": "date",
+            "title": "League Week Start",
+            "type": "string"
+          },
+          "level": {
+            "description": "Nivel acumulativo (R23)",
+            "title": "Level",
+            "type": "integer"
+          },
+          "level_xp": {
+            "description": "XP con la que empieza el nivel actual",
+            "title": "Level Xp",
+            "type": "integer"
+          },
+          "next_level_xp": {
+            "description": "XP con la que empieza el siguiente nivel",
+            "title": "Next Level Xp",
+            "type": "integer"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "coins",
+          "diamonds",
+          "xp",
+          "level",
+          "level_xp",
+          "next_level_xp",
+          "league_bonus_total",
+          "league_bonus_remaining",
+          "league_week_start",
+          "league_bonus_resets_at"
+        ],
+        "title": "WalletResponse",
         "type": "object"
       }
     },
@@ -2954,6 +3316,172 @@
         ]
       }
     },
+    "/me/achievements": {
+      "get": {
+        "description": "Todos los logros, con la fecha en que desbloqueaste los tuyos (R25).",
+        "operationId": "list_achievements",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AchievementList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mis logros",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/me/celebrations": {
+      "get": {
+        "description": "Récords, logros, subidas de nivel y cierres de temporada que aún no has visto.",
+        "operationId": "list_celebrations",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CelebrationList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Celebraciones pendientes",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/me/celebrations/{celebration_id}/seen": {
+      "post": {
+        "description": "Idempotente.",
+        "operationId": "mark_celebration_seen",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "celebration_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Celebration Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Marcar celebración como vista",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
     "/me/profile": {
       "post": {
         "description": "Se llama tras verificar el email. Idempotente: repetirla con el mismo username devuelve 200 con el perfil existente. Valida edad mínima, aceptación de términos y username.",
@@ -3051,6 +3579,198 @@
         "summary": "Crear mi perfil",
         "tags": [
           "profiles"
+        ]
+      }
+    },
+    "/me/records": {
+      "get": {
+        "description": "Tu mejor resultado validado en cada reto, en Liga o Libre (R24).",
+        "operationId": "list_records",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mis récords",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/me/wallet": {
+      "get": {
+        "description": "Monedas, diamantes, XP y nivel, y el bonus de Liga que te queda esta semana.",
+        "operationId": "get_wallet",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mi monedero y nivel",
+        "tags": [
+          "economy"
+        ]
+      }
+    },
+    "/me/wallet/movements": {
+      "get": {
+        "description": "Asientos de monedas, bonus de Liga, diamantes y XP, los más recientes primero.",
+        "operationId": "list_movements",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovementPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Movimientos del monedero",
+        "tags": [
+          "economy"
         ]
       }
     },

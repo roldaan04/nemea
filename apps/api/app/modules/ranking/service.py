@@ -23,6 +23,9 @@ from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.modules.economy import achievements
+from app.modules.economy.ledger import Ledger
+from app.modules.economy.rewards import apply_league_rewards, reward_season_end
 from app.modules.participations.models import Participation
 from app.modules.profiles.models import Profile
 from app.modules.ranking.models import LedgerEntry, ParticipationScore, Season, SeasonStanding
@@ -47,10 +50,15 @@ def recompute_group(
     *,
     now: datetime,
     business_timezone: ZoneInfo,
-) -> None:
-    """Puntúa el grupo (reto, semana) y asienta los cambios. No hace commit.
+    ledger: Ledger,
+) -> set[uuid.UUID]:
+    """Puntúa el grupo (reto, semana) y asienta los cambios. No hace commit ni `flush` del libro.
 
-    Idempotente: si nada cambia, no escribe nada.
+    Desde la Fase 6 ajusta también los diamantes y la XP por puesto (`apply_league_rewards`) de
+    quien no tiene la temporada congelada; esos asientos quedan en `ledger`.
+
+    Idempotente: si nada cambia, no escribe nada. Devuelve los usuarios del podio actual (para
+    evaluar el logro «Primer podio»).
     """
     session.execute(
         text("SELECT pg_advisory_xact_lock(:ns, hashtext(:key))"),
@@ -70,7 +78,7 @@ def recompute_group(
         )
     )
     if not group:
-        return
+        return set()
     higher = group[0].better == "higher"
     ranks = competition_ranks([p.best_result or 0 for p in group], higher_is_better=higher)
     field_size = len(group)
@@ -96,6 +104,20 @@ def recompute_group(
             field_size=field_size,
             now=now,
         )
+        apply_league_rewards(
+            session,
+            ledger,
+            participation,
+            points=score_for(rank, field_size),
+            rank=rank,
+            field_size=field_size,
+            now=now,
+        )
+    return {
+        participation.user_id
+        for participation, rank in zip(group, ranks, strict=True)
+        if rank <= achievements.PODIUM_RANK
+    }
 
 
 def close_season(session: Session, season_id: str, *, now: datetime) -> int:
@@ -146,6 +168,18 @@ def close_season(session: Session, season_id: str, *, now: datetime) -> int:
             )
         )
     season.closed_at = now
+    # Fase 6: XP de fin de temporada y «Ganador de temporada» (R20, R22, R25).
+    ledger = Ledger()
+    reward_season_end(
+        session,
+        ledger,
+        season_id,
+        [(row.user_id, rank) for row, rank in zip(rows, ranks, strict=True)],
+        now=now,
+    )
+    ledger.flush(session, now=now)
+    winners = [row.user_id for row, rank in zip(rows, ranks, strict=True) if rank == 1]
+    achievements.evaluate(session, ledger, winners, now=now)
     session.commit()
     logger.info("season_closed", season_id=season_id, players=len(rows))
     return len(rows)

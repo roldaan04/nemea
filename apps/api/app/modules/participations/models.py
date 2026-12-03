@@ -32,6 +32,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.modules.challenges.models import Challenge
+from app.modules.economy.models import ParticipationReward
 from app.modules.ranking.models import ParticipationScore
 
 
@@ -99,6 +100,8 @@ class Participation(Base):
     )
     # Fase 5: puntos de Liga actuales (proyección). Nulo hasta que se puntúa.
     score: Mapped[ParticipationScore | None] = relationship(lazy="raise", viewonly=True)
+    # Fase 6: XP y diamantes ganados (proyección). Nulo hasta la primera validación.
+    reward: Mapped[ParticipationReward | None] = relationship(lazy="raise", viewonly=True)
 
 
 class Attempt(Base):

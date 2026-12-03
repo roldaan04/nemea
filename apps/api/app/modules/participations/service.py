@@ -20,6 +20,9 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from app.core.locks import lock_user
 from app.modules.challenges.errors import ChallengeNotFoundError
 from app.modules.challenges.models import Challenge
+from app.modules.economy.ledger import Ledger
+from app.modules.economy.models import Wallet
+from app.modules.economy.rewards import charge_entry, league_bonus_remaining
 from app.modules.participations.errors import (
     ChallengeNotLeagueEligibleError,
     FreeParticipationActiveError,
@@ -75,6 +78,7 @@ def create_participation(
         LeagueChallengeAlreadyUsedError: ese reto ya es de Liga esta semana.
         LeagueSlotsExhaustedError: los 3 huecos de la semana están usados (R2).
         FreeParticipationActiveError: ya hay una Libre abierta de ese reto (#10).
+        InsufficientCoinsError: Libre sin monedas suficientes (R13).
     """
     lock_user(session, user_id)
     get_profile(session, user_id)
@@ -92,6 +96,7 @@ def create_participation(
         raise ChallengeNotFoundError
 
     participation = Participation(
+        id=uuid.uuid4(),
         user_id=user_id,
         challenge_id=challenge.id,
         mode=data.mode,
@@ -104,15 +109,21 @@ def create_participation(
         # «Mis retos».
         created_at=now,
     )
+    week = league_week(now, business_timezone)
     if data.mode == "league":
-        week = league_week(now, business_timezone)
         participation.league_week_start = week.start
         participation.closes_at = week.ends_at
         participation.slot = _claim_slot(session, user_id, challenge, week)
     else:
         _ensure_no_open_free(session, user_id, challenge.id, now)
 
+    # Fase 6: la entrada se cobra en la misma transacción (Liga del bonus semanal; Libre de las
+    # monedas generales). Se comprueba antes de insertar: sin monedas no se crea nada.
+    ledger = Ledger()
+    charge_entry(session, ledger, participation, challenge, week.start)
     session.add(participation)
+    session.flush()
+    ledger.flush(session, now=now)
     session.commit()
     # Relee con el reto cargado.
     return get_participation(session, user_id, participation.id)
@@ -175,10 +186,15 @@ def get_availability(
     open_participations = [
         p for p in (used_here, open_free) if p is not None and state_of(p, now) == ACTIVE
     ]
+    wallet = session.get(Wallet, user_id)
+    coins = wallet.coins if wallet is not None else 0
     return ChallengeAvailability(
         challenge_id=challenge_id,
         league=_league_availability(challenge, used_here, len(league_this_week)),
-        free=_free_availability(challenge, open_free),
+        free=_free_availability(challenge, open_free, coins),
+        entry_cost_coins=challenge.entry_cost_coins or 0,
+        coins=coins,
+        league_bonus_remaining=league_bonus_remaining(wallet, week.start),
         league_slots_used=len(league_this_week),
         league_slots_total=LEAGUE_SLOTS_PER_WEEK,
         league_resets_at=week.ends_at,
@@ -267,6 +283,8 @@ def to_response(
         league_points=participation.score.points if participation.score else None,
         league_rank=participation.score.rank if participation.score else None,
         league_field_size=participation.score.field_size if participation.score else None,
+        xp_earned=_xp_earned(participation),
+        diamonds_earned=participation.reward.diamonds if participation.reward else 0,
         created_at=participation.created_at,
         completed_at=participation.completed_at,
         attempts=[
@@ -307,8 +325,14 @@ def _owned(user_id: uuid.UUID) -> Select[Participation]:
             joinedload(Participation.challenge),
             selectinload(Participation.attempts),
             selectinload(Participation.score),
+            selectinload(Participation.reward),
         )
     )
+
+
+def _xp_earned(participation: Participation) -> int:
+    reward = participation.reward
+    return reward.xp_base + reward.xp_position if reward is not None else 0
 
 
 def _is_active(now: datetime) -> ColumnElement[bool]:
@@ -381,9 +405,13 @@ def _league_availability(
     return ModeAvailability(available=reason is None, reason=reason)
 
 
-def _free_availability(challenge: Challenge, open_free: Participation | None) -> ModeAvailability:
+def _free_availability(
+    challenge: Challenge, open_free: Participation | None, coins: int
+) -> ModeAvailability:
     if challenge.status != "published":
         return ModeAvailability(available=False, reason="challenge_unavailable")
     if open_free is not None:
         return ModeAvailability(available=False, reason="participation_active")
+    if coins < (challenge.entry_cost_coins or 0):
+        return ModeAvailability(available=False, reason="insufficient_coins")
     return ModeAvailability(available=True, reason=None)

@@ -30,16 +30,22 @@ uv run python -m app.scripts.close_seasons
   los gana. Sí sigue contando en el grupo para los demás.
 - **Libro (CLAUDE.md, regla 4):** cada cambio de puntos es un asiento con `delta` y clave
   idempotente `league_score:{participation_id}:{n}`. La suma de asientos = puntos actuales. Un
-  trigger impide `UPDATE`/`DELETE`, salvo anonimizar `user_id` al borrar la cuenta.
+  trigger impide `UPDATE`/`DELETE`, salvo anonimizar `user_id` al borrar la cuenta. Desde la
+  Fase 6 el mismo libro guarda monedas, bonus de Liga, diamantes y XP (módulo `economy`); los
+  puntos son el activo `ranking_points`.
+- **Economía en el recálculo (Fase 6):** `recompute_group` recibe el `Ledger` de la transacción y
+  ajusta diamantes y XP por puesto de cada miembro no congelado (`economy.rewards`). Devuelve los
+  jugadores en el podio para evaluar logros. `close_season` añade la XP de fin de temporada y el
+  logro «Ganador de temporada».
 - **Privacidad:** los rankings solo exponen perfil público (usuario, nombre, avatar) y puntos;
   nunca resultados ni ids de otros usuarios. La fila propia llega en `me` aunque no esté en el top.
 
 ## Concurrencia
 Orden de cerrojos: usuario autor (`lock_user`, espacio 1001) → grupo (espacio 1002, clave
 `reto:semana`). Nunca se toma un cerrojo de usuario con el de grupo tomado. El cierre de temporada
-usa su propio cerrojo (espacio 1003). Test: `tests/ranking/test_ledger_and_recompute.py`.
+usa su propio cerrojo (espacio 1003). Los monederos se actualizan al final, en orden de
+`user_id` (`Ledger.flush`). Test: `tests/ranking/test_ledger_and_recompute.py`.
 
 ## Pendiente
 - Ranking de amigos: Fase 7 (aún no hay amistades).
-- XP de fin de temporada: Fase 6 (necesita libro de XP y niveles, decisión #9).
 - Borrar una cuenta no recalcula a los demás del grupo: sus puntos quedan como estaban.

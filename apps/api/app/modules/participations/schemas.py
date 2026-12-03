@@ -110,6 +110,10 @@ class ParticipationResponse(BaseModel):
     league_field_size: int | None = Field(
         default=None, description="Participantes validados en el grupo"
     )
+    xp_earned: int = Field(default=0, description="XP ganada con esta participación (R22)")
+    diamonds_earned: int = Field(
+        default=0, description="Diamantes ganados (R15). En Liga pueden ajustarse hasta congelar."
+    )
     created_at: datetime
     completed_at: datetime | None
     attempts: list[AttemptResponse] = Field(description="Intentos en orden")
@@ -144,7 +148,8 @@ class ModeAvailability(BaseModel):
     available: bool
     reason: str | None = Field(
         description="Liga: `challenge_unavailable`, `not_eligible`, `already_used_this_week` o "
-        "`slots_exhausted`. Libre: `challenge_unavailable` o `participation_active`."
+        "`slots_exhausted`. Libre: `challenge_unavailable`, `participation_active` o "
+        "`insufficient_coins`. Puede crecer."
     )
 
 
@@ -157,6 +162,11 @@ class ChallengeAvailability(BaseModel):
     league_slots_used: int
     league_slots_total: int
     league_resets_at: datetime
+    entry_cost_coins: int = Field(default=0, description="Coste de entrada del reto")
+    coins: int = Field(default=0, description="Tus monedas generales (pagan los Libres, R13)")
+    league_bonus_remaining: int = Field(
+        default=0, description="Bonus de Liga que te queda esta semana (paga la Liga, R11)"
+    )
     open_participations: list[ParticipationResponse] = Field(
         description="Participaciones abiertas del usuario en este reto, para «Continuar»"
     )
