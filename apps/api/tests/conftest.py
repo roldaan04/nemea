@@ -104,7 +104,8 @@ def committed_sessions(engine: Engine) -> Iterator[sessionmaker[Session]]:
                 "TRUNCATE activity_events, push_tokens, group_members, groups, "
                 "friend_invites, user_blocks, friendships, "
                 "celebrations, user_achievements, personal_records, "
-                "participation_rewards, wallets, ledger_entries, season_standings, "
+                "participation_rewards, wallets, week_settlements, ledger_entries, "
+                "season_standings, "
                 "participation_scores, seasons, "
                 "participations, staff_members, profiles, account_deletions, challenges CASCADE"
             )

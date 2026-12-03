@@ -27,11 +27,8 @@
             "title": "Key",
             "type": "string"
           },
-          "reward_diamonds": {
-            "title": "Reward Diamonds",
-            "type": "integer"
-          },
           "reward_xp": {
+            "description": "Los logros solo dan XP (R25, economy-v2)",
             "title": "Reward Xp",
             "type": "integer"
           },
@@ -58,7 +55,6 @@
           "title",
           "description",
           "reward_xp",
-          "reward_diamonds",
           "unlocked_at"
         ],
         "title": "AchievementResponse",
@@ -458,7 +454,7 @@
           },
           "coins": {
             "default": 0,
-            "description": "Tus monedas generales (pagan los Libres, R13)",
+            "description": "Tus monedas: pagan Liga y Libres (R11, R13)",
             "title": "Coins",
             "type": "integer"
           },
@@ -473,12 +469,6 @@
           },
           "league": {
             "$ref": "#/components/schemas/ModeAvailability"
-          },
-          "league_bonus_remaining": {
-            "default": 0,
-            "description": "Bonus de Liga que te queda esta semana (paga la Liga, R11)",
-            "title": "League Bonus Remaining",
-            "type": "integer"
           },
           "league_resets_at": {
             "format": "date-time",
@@ -1461,7 +1451,7 @@
                 "type": "null"
               }
             ],
-            "description": "Liga: `challenge_unavailable`, `not_eligible`, `already_used_this_week` o `slots_exhausted`. Libre: `challenge_unavailable`, `participation_active` o `insufficient_coins`. Puede crecer.",
+            "description": "Liga: `challenge_unavailable`, `not_eligible`, `already_used_this_week`, `slots_exhausted` o `insufficient_coins`. Libre: `challenge_unavailable`, `participation_active` o `insufficient_coins`. Puede crecer.",
             "title": "Reason"
           }
         },
@@ -1475,7 +1465,7 @@
       "Movement": {
         "properties": {
           "asset": {
-            "description": "`coins`, `coins_league_bonus`, `diamonds` o `xp`",
+            "description": "`coins`, `diamonds` o `xp` (y `coins_league_bonus` en movimientos antiguos)",
             "title": "Asset",
             "type": "string"
           },
@@ -1505,7 +1495,7 @@
             "type": "string"
           },
           "reason": {
-            "description": "`welcome`, `weekly_activity`, `league_weekly_bonus`, `league_entry`, `free_entry`, `participation_xp`, `league_position_xp`, `league_diamonds`, `free_diamonds`, `achievement` o `season_end_xp`. Puede crecer.",
+            "description": "`welcome`, `weekly_coins`, `weekly_activity`, `league_entry`, `free_entry`, `participation_xp`, `league_position_xp`, `league_diamonds`, `free_diamonds`, `achievement` o `season_end_xp` (y `league_weekly_bonus` en movimientos antiguos). Puede crecer.",
             "title": "Reason",
             "type": "string"
           },
@@ -1747,7 +1737,7 @@
           },
           "diamonds_earned": {
             "default": 0,
-            "description": "Diamantes ganados (R15). En Liga pueden ajustarse hasta congelar.",
+            "description": "Diamantes ganados (R15). Se reparten al cerrar la semana; después solo suben.",
             "title": "Diamonds Earned",
             "type": "integer"
           },
@@ -1821,6 +1811,25 @@
             ],
             "title": "Mode",
             "type": "string"
+          },
+          "rewards_settle_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cuándo se reparten diamantes y XP de puesto (cierre de la semana, lunes + 24 h). Nulo hasta que se valide algún intento.",
+            "title": "Rewards Settle At"
+          },
+          "rewards_settled": {
+            "default": false,
+            "description": "Ya se repartieron los diamantes y la XP de puesto",
+            "title": "Rewards Settled",
+            "type": "boolean"
           },
           "slot": {
             "anyOf": [
@@ -2617,22 +2626,6 @@
             "title": "Diamonds",
             "type": "integer"
           },
-          "league_bonus_remaining": {
-            "description": "Bonus de Liga que queda esta semana",
-            "title": "League Bonus Remaining",
-            "type": "integer"
-          },
-          "league_bonus_resets_at": {
-            "description": "Cuándo caduca y se renueva el bonus",
-            "format": "date-time",
-            "title": "League Bonus Resets At",
-            "type": "string"
-          },
-          "league_bonus_total": {
-            "description": "Bonus de Liga semanal (R11)",
-            "title": "League Bonus Total",
-            "type": "integer"
-          },
           "league_week_start": {
             "format": "date",
             "title": "League Week Start",
@@ -2653,6 +2646,17 @@
             "title": "Next Level Xp",
             "type": "integer"
           },
+          "weekly_coins": {
+            "description": "Monedas que se suman cada semana de Liga (R11, economy-v2); cubren la Liga",
+            "title": "Weekly Coins",
+            "type": "integer"
+          },
+          "weekly_coins_next_at": {
+            "description": "Cuándo llegan las próximas monedas semanales (lunes 00:00, hora de Madrid)",
+            "format": "date-time",
+            "title": "Weekly Coins Next At",
+            "type": "string"
+          },
           "xp": {
             "title": "Xp",
             "type": "integer"
@@ -2665,10 +2669,9 @@
           "level",
           "level_xp",
           "next_level_xp",
-          "league_bonus_total",
-          "league_bonus_remaining",
+          "weekly_coins",
           "league_week_start",
-          "league_bonus_resets_at"
+          "weekly_coins_next_at"
         ],
         "title": "WalletResponse",
         "type": "object"

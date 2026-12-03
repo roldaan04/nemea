@@ -10,9 +10,10 @@ from sqlalchemy.orm import Session
 
 from tests.auth_support import AuthHeaders
 from tests.challenges.factories import add_challenge
-from tests.economy.support import validated_entry, wallet
+from tests.economy.support import settle, validated_entry, wallet
 from tests.participations.conftest import Player
 from tests.participations.support import add_profile
+from tests.ranking.support import participation
 
 
 def test_coins_do_not_change_what_a_result_earns(
@@ -28,6 +29,9 @@ def test_coins_do_not_change_what_a_result_earns(
 
     rich_entry = validated_entry(client, rich, reviewer, challenge.id, 25)
     poor_entry = validated_entry(client, poor, reviewer, challenge.id, 25)
+    settle(db_session)
+    rich_entry = participation(client, rich, rich_entry["id"])
+    poor_entry = participation(client, poor, poor_entry["id"])
 
     fields = ("league_points", "league_rank", "xp_earned", "diamonds_earned")
     assert (

@@ -18,6 +18,7 @@ from sqlalchemy import (
     Integer,
     String,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -35,7 +36,6 @@ class Wallet(Base):
         CheckConstraint("coins >= 0", name="coins_non_negative"),
         CheckConstraint("diamonds >= 0", name="diamonds_non_negative"),
         CheckConstraint("xp >= 0", name="xp_non_negative"),
-        CheckConstraint("league_bonus_coins >= 0", name="league_bonus_non_negative"),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -44,9 +44,9 @@ class Wallet(Base):
     coins: Mapped[int] = mapped_column(Integer, default=0)
     diamonds: Mapped[int] = mapped_column(Integer, default=0)
     xp: Mapped[int] = mapped_column(Integer, default=0)
-    # Bonus de Liga de la semana `league_bonus_week` (R11). Otra semana = bonus caducado.
-    league_bonus_week: Mapped[date | None] = mapped_column(Date)
-    league_bonus_coins: Mapped[int] = mapped_column(Integer, default=0)
+    # Última semana de Liga (lunes) con sus monedas semanales abonadas (R11, economy-v2). Nulo:
+    # ninguna aún; se abonan desde la semana en que se creó el perfil.
+    weekly_coins_through: Mapped[date | None] = mapped_column(Date)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
@@ -59,6 +59,11 @@ class ParticipationReward(Base):
     __table_args__ = (
         CheckConstraint("xp_base >= 0 AND xp_position >= 0", name="xp_non_negative"),
         CheckConstraint("diamonds >= 0", name="diamonds_non_negative"),
+        Index(
+            "ix_participation_rewards_unsettled",
+            "settles_at",
+            postgresql_where=text("settled_at IS NULL"),
+        ),
     )
 
     participation_id: Mapped[uuid.UUID] = mapped_column(
@@ -68,7 +73,21 @@ class ParticipationReward(Base):
     xp_base: Mapped[int] = mapped_column(Integer, default=0)
     xp_position: Mapped[int] = mapped_column(Integer, default=0)
     diamonds: Mapped[int] = mapped_column(Integer, default=0)
+    # Cierre de la semana de la participación (economy-v2): diamantes y XP de puesto se reparten
+    # entonces (`settled_at`). Después solo pueden subir.
+    settles_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class WeekSettlement(Base):
+    """Semana de Liga ya cerrada: sus diamantes y XP de puesto están repartidos (economy-v2)."""
+
+    __tablename__ = "week_settlements"
+
+    week_start: Mapped[date] = mapped_column(Date, primary_key=True)
+    settled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    participations: Mapped[int] = mapped_column(Integer)
 
 
 class PersonalRecord(Base):

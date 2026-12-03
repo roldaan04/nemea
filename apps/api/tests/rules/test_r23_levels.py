@@ -1,6 +1,7 @@
 """Regla R23 + decisión #9: niveles acumulativos derivados de la XP.
 
-El nivel `n` exige `100 · n · (n − 1) / 2` XP. Subir de nivel deja una celebración.
+El nivel `n` exige `100 · n · (n − 1) / 2` XP. Subir de nivel deja UNA celebración con el nivel de
+partida, el de llegada y la XP ganada (aunque se suban varios de golpe).
 """
 
 import pytest
@@ -48,13 +49,29 @@ def test_crossing_a_threshold_leaves_a_level_up_celebration(
     validated_entry(client, newcomer, reviewer, add_challenge(db_session).id, 10)
 
     body = wallet(client, newcomer)
-    # 50 base + 50 por puesto + logros «Primer reto» (50) y «Primer podio» (100).
+    # 50 base + logros «Primer reto» (50) y «Primer podio» (100). El puesto llega al cerrar.
     assert (body["xp"], body["level"], body["level_xp"], body["next_level_xp"]) == (
-        250,
+        200,
         2,
         100,
         300,
     )
     celebrations = client.get("/me/celebrations", headers=newcomer.headers).json()["items"]
     level_ups = [c["payload"] for c in celebrations if c["kind"] == "level_up"]
-    assert level_ups == [{"level": 2}]
+    # Toda la XP de la validación, también la base asentada antes que los logros.
+    assert level_ups == [{"from_level": 1, "level": 2, "xp_gained": 200}]
+
+
+def test_jumping_several_levels_is_one_celebration_from_the_old_level(
+    client: TestClient, db_session: Session, newcomer: Player, reviewer: Player
+) -> None:
+    """Sin ver la primera subida, otra validación la amplía: «del 1 al 3» con toda la XP."""
+    validated_entry(client, newcomer, reviewer, add_challenge(db_session).id, 10)  # 200 XP
+    validated_entry(client, newcomer, reviewer, add_challenge(db_session).id, 10)  # +50 base
+
+    assert wallet(client, newcomer)["level"] == 2
+    validated_entry(client, newcomer, reviewer, add_challenge(db_session).id, 10)  # 300 → nivel 3
+
+    celebrations = client.get("/me/celebrations", headers=newcomer.headers).json()["items"]
+    level_ups = [c["payload"] for c in celebrations if c["kind"] == "level_up"]
+    assert level_ups == [{"from_level": 1, "level": 3, "xp_gained": 300}]

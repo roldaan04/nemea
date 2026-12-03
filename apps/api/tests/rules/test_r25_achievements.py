@@ -1,4 +1,6 @@
-"""Regla R25: logros como datos. Se ganan una vez, no se pierden, y dan su recompensa por el libro.
+"""Regla R25: logros como datos. Se ganan una vez, no se pierden, y dan su XP por el libro.
+
+Desde la economía v2 (ADR 0009) los logros dan SOLO XP: los diamantes nacen del rendimiento (R15).
 
 Catálogo aceptado el 2026-12-03 (`app/modules/economy/achievements.py`). «Ganador de temporada»
 se prueba en `tests/economy/test_season_end.py`.
@@ -14,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.modules.economy.achievements import ACHIEVEMENTS
 from app.modules.ranking.models import LedgerEntry
 from tests.challenges.factories import add_challenge
-from tests.economy.support import assert_wallet_matches_ledger, validated_entry, wallet
+from tests.economy.support import assert_wallet_matches_ledger, settle, validated_entry, wallet
 from tests.participations.support import WEDNESDAY
 from tests.ranking.support import participation
 from tests.rules.conftest import Clock, Player
@@ -50,7 +52,7 @@ def test_first_challenge_and_first_podium_reward_once(
             )
         )
     )
-    assert rewards == [("diamonds", 25), ("xp", 50), ("xp", 100)]
+    assert rewards == [("xp", 50), ("xp", 100)]  # sin diamantes
     assert_wallet_matches_ledger(db_session, newcomer.id)
 
 
@@ -83,16 +85,21 @@ def test_best_result_achievements_need_their_challenge(
     assert "ball_500" in _unlocked(client, newcomer)
 
 
-def test_hundred_diamonds_chains_from_other_rewards(
+def test_hundred_diamonds_unlocks_at_the_weekly_close(
     client: TestClient, db_session: Session, newcomer: Player, reviewer: Player
 ) -> None:
-    validated_entry(client, newcomer, reviewer, add_challenge(db_session).id, 10)  # 50 + 25 💎
-    assert "diamonds_100" not in _unlocked(client, newcomer)
+    validated_entry(client, newcomer, reviewer, add_challenge(db_session).id, 10)  # 50 💎
+    validated_entry(client, newcomer, reviewer, add_challenge(db_session).id, 10)  # 50 💎
+    assert "diamonds_100" not in _unlocked(client, newcomer)  # aún sin repartir
 
-    validated_entry(client, newcomer, reviewer, add_challenge(db_session).id, 10)  # +50 💎
+    settle(db_session)
 
-    assert wallet(client, newcomer)["diamonds"] >= 100
+    assert wallet(client, newcomer)["diamonds"] == 100
     assert "diamonds_100" in _unlocked(client, newcomer)
+
+
+def test_achievements_only_give_xp() -> None:
+    assert all(not hasattr(a, "reward_diamonds") for a in ACHIEVEMENTS)
 
 
 def test_four_consecutive_league_weeks(

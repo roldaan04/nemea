@@ -1,19 +1,29 @@
 """Utilidades de tests de economía: monedero vía API, movimientos y coherencia libro ↔ saldo."""
 
 import uuid
-from datetime import timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.modules.economy.models import Wallet
+from app.modules.economy.settlement import settle_due_weeks
 from app.modules.ranking.models import LedgerEntry
 from tests.participations.conftest import Player
 from tests.participations.support import WEDNESDAY, last_attempt_id, play_attempt, start, validate
 
 NEXT_WEDNESDAY = WEDNESDAY + timedelta(days=7)
+# Cierre de la semana de `WEDNESDAY` (lunes 7 de diciembre 00:00 en Madrid + 24 h).
+WEEK_CLOSES_AT = datetime(2026, 12, 7, 23, tzinfo=UTC)
+MADRID = ZoneInfo("Europe/Madrid")
+
+
+def settle(session: Session, now: datetime = WEEK_CLOSES_AT) -> list[date]:
+    """Cierra las semanas ya cerrables (como `app.scripts.settle_weeks`)."""
+    return settle_due_weeks(session, now=now, business_timezone=MADRID)
 
 
 def wallet(client: TestClient, player: Player) -> dict[str, Any]:
@@ -71,12 +81,3 @@ def assert_wallet_matches_ledger(session: Session, user_id: uuid.UUID) -> None:
             )
         )
         assert getattr(current, asset) == total, asset
-    if current.league_bonus_week is not None:
-        bonus = session.scalar(
-            select(func.coalesce(func.sum(LedgerEntry.delta), 0)).where(
-                LedgerEntry.user_id == user_id,
-                LedgerEntry.asset == "coins_league_bonus",
-                LedgerEntry.week_start == current.league_bonus_week,
-            )
-        )
-        assert current.league_bonus_coins == bonus

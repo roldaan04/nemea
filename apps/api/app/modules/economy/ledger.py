@@ -1,4 +1,4 @@
-"""Asientos de monedas, bonus de Liga, diamantes y XP con su saldo (CLAUDE.md, regla 4).
+"""Asientos de monedas, diamantes y XP con su saldo (CLAUDE.md, regla 4).
 
 `Ledger` acumula los asientos de una transacción y `flush` los escribe juntos:
 
@@ -8,7 +8,8 @@
    transacción que toca monederos lo hace al final y en el mismo orden, así que dos
    transacciones nunca se esperan en ciclo (sin interbloqueos), aunque una toque monederos de
    varios jugadores (recálculo de un grupo, cierre de temporada).
-3. Si la XP cruza un umbral de nivel, deja una celebración `level_up` (R23).
+3. Si la XP cruza uno o varios umbrales de nivel, deja una celebración `level_up` (R23). Si ya
+   había una sin ver, la amplía: una sola animación «del nivel 1 al 3» con toda la XP ganada.
 
 Nunca hace commit: va en la transacción de quien lo usa.
 """
@@ -18,7 +19,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from sqlalchemy import case, func, select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -27,7 +28,9 @@ from app.modules.economy.models import Celebration, Wallet
 from app.modules.ranking.models import LedgerEntry
 
 WALLET_ASSETS = ("coins", "diamonds", "xp")
-LEAGUE_BONUS_ASSET = "coins_league_bonus"
+# Bonus de Liga reservado de la economía v1 (ADR 0007). Ya no se escribe, pero sus asientos siguen
+# en el libro y en los movimientos como historial.
+LEGACY_LEAGUE_BONUS_ASSET = "coins_league_bonus"
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,15 +100,6 @@ def _apply_to_wallet(
     values: dict[str, object] = {
         asset: getattr(Wallet, asset) + delta for asset, delta in totals.items() if delta
     }
-    bonus_entries = [e for e in entries if e.asset == LEAGUE_BONUS_ASSET]
-    if bonus_entries:
-        week = bonus_entries[-1].week_start
-        delta = sum(e.delta for e in bonus_entries if e.week_start == week)
-        # Otra semana: el bonus anterior caducó (R11) y se empieza de cero.
-        values["league_bonus_coins"] = case(
-            (Wallet.league_bonus_week == week, Wallet.league_bonus_coins + delta), else_=delta
-        )
-        values["league_bonus_week"] = week
     if not values:
         return
     values["updated_at"] = now
@@ -114,16 +108,78 @@ def _apply_to_wallet(
     )
     if xp_after is None:
         raise LookupError(f"Monedero inexistente: {user_id}")
-    xp_before = xp_after - totals["xp"]
-    if level_for(xp_after) > level_for(xp_before):
-        session.add(
-            Celebration(
-                user_id=user_id,
-                kind="level_up",
-                payload={"level": level_for(xp_after)},
-                created_at=now,
-            )
+    xp_gained = totals["xp"]
+    level_before, level_after = level_for(xp_after - xp_gained), level_for(xp_after)
+    if level_after > level_before or xp_gained > 0:
+        _celebrate_level_up(session, user_id, (level_before, level_after), xp_gained, now)
+
+
+def _celebrate_level_up(
+    session: Session,
+    user_id: uuid.UUID,
+    levels: tuple[int, int],
+    xp_gained: int,
+    now: datetime,
+) -> None:
+    """Una sola celebración por subida (R23): si hay otra sin ver, se amplía hasta el nivel nuevo
+    y suma la XP (también la que llega sin subir, p. ej. un logro tras la validación).
+
+    `payload`: `from_level` (de dónde se parte), `level` (al que se llega) y `xp_gained`.
+    """
+    level_before, level_after = levels
+    pending = session.scalar(
+        select(Celebration)
+        .where(
+            Celebration.user_id == user_id,
+            Celebration.kind == "level_up",
+            Celebration.seen_at.is_(None),
         )
+        .order_by(Celebration.created_at.desc())
+        .limit(1)
+        .with_for_update()
+    )
+    if pending is not None:
+        previous = pending.payload
+        # Las celebraciones de la v1 no traían `from_level`: partían del nivel anterior.
+        from_level = int(previous.get("from_level", int(previous["level"]) - 1))
+        gained = (
+            _xp_in_transaction(session, user_id, now)
+            if pending.created_at == now
+            else int(previous.get("xp_gained", 0)) + max(xp_gained, 0)
+        )
+        pending.payload = {
+            "from_level": from_level,
+            "level": max(level_after, int(previous["level"])),
+            "xp_gained": gained,
+        }
+        return
+    if level_after <= level_before:
+        return
+    session.add(
+        Celebration(
+            user_id=user_id,
+            kind="level_up",
+            payload={
+                "from_level": level_before,
+                "level": level_after,
+                "xp_gained": _xp_in_transaction(session, user_id, now),
+            },
+            created_at=now,
+        )
+    )
+
+
+def _xp_in_transaction(session: Session, user_id: uuid.UUID, now: datetime) -> int:
+    """XP asentada al usuario en esta transacción: todos sus asientos llevan el mismo `now`, así
+    que incluye la de `flush` anteriores (p. ej. la XP base antes de los logros)."""
+    total = session.scalar(
+        select(func.coalesce(func.sum(LedgerEntry.delta), 0)).where(
+            LedgerEntry.user_id == user_id,
+            LedgerEntry.asset == "xp",
+            LedgerEntry.created_at == now,
+        )
+    )
+    return int(total or 0)
 
 
 def next_sequence(session: Session, participation_id: uuid.UUID, reason: str) -> int:

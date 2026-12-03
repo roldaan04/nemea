@@ -41,21 +41,6 @@ def test_zero_deltas_are_not_written(db_session: Session) -> None:
     assert ledger.flush(db_session, now=WEDNESDAY) == []
 
 
-def test_a_new_week_resets_the_league_bonus(db_session: Session) -> None:
-    user_id = add_profile(db_session, coins=None)
-    ledger = Ledger()
-    ledger.add(PendingEntry(user_id, "coins_league_bonus", 450, "b", "b1", week_start=WEEK))
-    ledger.add(PendingEntry(user_id, "coins_league_bonus", -100, "e", "e1", week_start=WEEK))
-    ledger.flush(db_session, now=WEDNESDAY)
-    next_week = date(2026, 12, 7)
-    ledger.add(PendingEntry(user_id, "coins_league_bonus", 450, "b", "b2", week_start=next_week))
-    ledger.flush(db_session, now=WEDNESDAY)
-
-    wallet = db_session.get(Wallet, user_id, populate_existing=True)
-    assert wallet is not None
-    assert (wallet.league_bonus_week, wallet.league_bonus_coins) == (next_week, 450)
-
-
 def test_entries_for_a_user_without_wallet_fail_loudly(db_session: Session) -> None:
     user_id = add_profile(db_session)
     db_session.execute(delete(Wallet).where(Wallet.user_id == user_id))
@@ -65,7 +50,7 @@ def test_entries_for_a_user_without_wallet_fail_loudly(db_session: Session) -> N
         ledger.flush(db_session, now=WEDNESDAY)
 
 
-def test_crossing_two_levels_leaves_one_celebration_with_the_new_level(
+def test_crossing_two_levels_leaves_one_celebration_from_the_old_level(
     db_session: Session,
 ) -> None:
     user_id = add_profile(db_session, coins=None)
@@ -77,7 +62,32 @@ def test_crossing_two_levels_leaves_one_celebration_with_the_new_level(
     payloads = list(
         db_session.scalars(select(Celebration.payload).where(Celebration.user_id == user_id))
     )
-    assert payloads == [{"level": 4}]
+    assert payloads == [{"from_level": 1, "level": 4, "xp_gained": 650}]
+
+
+def test_an_unseen_level_up_grows_instead_of_stacking(db_session: Session) -> None:
+    """Dos subidas sin ver la primera: una sola celebración «del 1 al 3» con toda la XP."""
+    user_id = add_profile(db_session, coins=None)
+    for key, xp in (("a", 120), ("b", 30), ("c", 200)):  # 120 → nivel 2; 350 → nivel 3
+        ledger = Ledger()
+        ledger.add(PendingEntry(user_id, "xp", xp, "participation_xp", f"{key}:{user_id}"))
+        ledger.flush(db_session, now=WEDNESDAY)
+        db_session.flush()
+
+    payloads = list(
+        db_session.scalars(select(Celebration.payload).where(Celebration.user_id == user_id))
+    )
+    assert payloads == [{"from_level": 1, "level": 3, "xp_gained": 350}]
+
+
+def test_xp_without_level_up_and_nothing_pending_celebrates_nothing(db_session: Session) -> None:
+    user_id = add_profile(db_session, coins=None)
+    ledger = Ledger()
+    ledger.add(PendingEntry(user_id, "xp", 50, "participation_xp", f"x:{user_id}"))
+    ledger.flush(db_session, now=WEDNESDAY)
+    db_session.flush()
+
+    assert db_session.scalar(select(func.count()).select_from(Celebration)) == 0
 
 
 def test_simultaneous_validations_keep_every_wallet_consistent(

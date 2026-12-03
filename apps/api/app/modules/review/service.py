@@ -29,7 +29,6 @@ from app.modules.notifications import competitive
 from app.modules.participations.attempts import validate_result_bounds
 from app.modules.participations.models import Attempt, Participation
 from app.modules.participations.policy import REVIEW_VIDEO_URL_TTL_SECONDS
-from app.modules.participations.week import league_week
 from app.modules.profiles.models import Profile
 from app.modules.ranking.seasons import season_of
 from app.modules.ranking.service import recompute_group
@@ -139,13 +138,7 @@ def validate_attempt(
     # Fase 6: recompensas (R15, R22, R24), puntos y recompensas del grupo, y logros (R25), todo en
     # esta transacción. Las recompensas solo nacen aquí, en la transición a `validated`.
     ledger = Ledger()
-    reward_validation(
-        session,
-        ledger,
-        participation,
-        week_start=league_week(now, business_timezone).start,
-        now=now,
-    )
+    reward_validation(session, ledger, participation, now=now, business_timezone=business_timezone)
     podium: set[uuid.UUID] = set()
     if league_week_start is not None:
         podium = recompute_group(

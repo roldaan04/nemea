@@ -1,8 +1,9 @@
-"""Regla R10 + decisión del 2026-12-03: monedas generales.
+"""Regla R10 + decisiones del 2026-12-03: monedas que se ganan.
 
 - 500 monedas de bienvenida al crear el perfil, con su asiento.
 - 50 monedas por cada semana de Liga en la que te validan al menos un intento (Liga o Libre),
   una sola vez por semana.
+- Las monedas semanales (450, R11) se prueban en `test_r11_weekly_coins.py`.
 """
 
 import uuid
@@ -33,11 +34,13 @@ def test_creating_a_profile_grants_the_welcome_coins_once(
     headers = auth_headers(user_id)
     assert create(client, headers).status_code == 201
 
-    body = client.get("/me/wallet", headers=headers).json()
-    assert (body["coins"], body["diamonds"], body["xp"], body["level"]) == (500, 0, 0, 1)
     assert create(client, headers).status_code == 200  # repetición idempotente: sin otra bienvenida
     entries = db_session.query(LedgerEntry).filter_by(user_id=user_id).all()
     assert [(e.asset, e.delta, e.reason) for e in entries] == [("coins", 500, "welcome")]
+
+    body = client.get("/me/wallet", headers=headers).json()
+    # 500 de bienvenida + 450 de la semana en curso (R11).
+    assert (body["coins"], body["diamonds"], body["xp"], body["level"]) == (950, 0, 0, 1)
     assert_wallet_matches_ledger(db_session, user_id)
 
 
@@ -53,17 +56,15 @@ def test_weekly_activity_coins_once_per_week_with_a_validation(
 
     validated_entry(client, newcomer, reviewer, challenges[0].id, 10)
     validated_entry(client, newcomer, reviewer, challenges[1].id, 10)
-    assert wallet(client, newcomer)["coins"] == 550  # solo una vez en la misma semana
+    # 500 + 450 − 2 entradas de 100 + 50 de actividad (solo una vez en la misma semana).
+    assert wallet(client, newcomer)["coins"] == 800
 
     clock.now = NEXT_WEDNESDAY
     validated_entry(client, newcomer, reviewer, challenges[2].id, 10)
 
-    assert wallet(client, newcomer)["coins"] == 600
-    assert reasons(client, newcomer, "coins") == [
-        ("weekly_activity", 50),
-        ("weekly_activity", 50),
-        ("welcome", 500),
-    ]
+    assert wallet(client, newcomer)["coins"] == 800 + 450 - 100 + 50
+    activity = [r for r in reasons(client, newcomer, "coins") if r[0] == "weekly_activity"]
+    assert activity == [("weekly_activity", 50), ("weekly_activity", 50)]
     assert_wallet_matches_ledger(db_session, newcomer.id)
 
 
@@ -82,7 +83,7 @@ def test_no_activity_coins_without_a_validated_attempt(
         == 200
     )
 
-    assert wallet(client, newcomer)["coins"] == 500
+    assert wallet(client, newcomer)["coins"] == 500 + 450 - 100  # solo la entrada
 
 
 def test_free_validations_also_count_as_activity(
@@ -96,4 +97,4 @@ def test_free_validations_also_count_as_activity(
 
     validated_entry(client, athlete, reviewer, challenge.id, 10, mode="free")
 
-    assert wallet(client, athlete)["coins"] == 500 - 100 + 50
+    assert wallet(client, athlete)["coins"] == 500 + 450 - 100 + 50

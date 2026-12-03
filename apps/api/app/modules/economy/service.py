@@ -13,12 +13,12 @@ from sqlalchemy.orm import Session
 from app.modules.challenges.models import Challenge
 from app.modules.economy.achievements import ACHIEVEMENTS
 from app.modules.economy.errors import CelebrationNotFoundError
-from app.modules.economy.ledger import LEAGUE_BONUS_ASSET, WALLET_ASSETS
+from app.modules.economy.ledger import LEGACY_LEAGUE_BONUS_ASSET, WALLET_ASSETS
 from app.modules.economy.levels import progress_for
 from app.modules.economy.models import Celebration, PersonalRecord, UserAchievement, Wallet
 from app.modules.economy.pagination import MovementCursor, decode_cursor, encode_cursor
 from app.modules.economy.policy import CURRENT_ECONOMY
-from app.modules.economy.rewards import league_bonus_remaining
+from app.modules.economy.rewards import sync_weekly_coins
 from app.modules.economy.schemas import (
     AchievementList,
     AchievementResponse,
@@ -35,20 +35,22 @@ from app.modules.participations.week import league_week
 from app.modules.profiles.service import get_profile
 from app.modules.ranking.models import LedgerEntry
 
-VISIBLE_ASSETS = (*WALLET_ASSETS, LEAGUE_BONUS_ASSET)
+VISIBLE_ASSETS = (*WALLET_ASSETS, LEGACY_LEAGUE_BONUS_ASSET)
 CELEBRATIONS_LIMIT = 20
 
 
 def get_wallet(
     session: Session, user_id: uuid.UUID, *, now: datetime, business_timezone: ZoneInfo
 ) -> WalletResponse:
-    """Saldos, nivel y bonus de Liga de la semana.
+    """Saldos y nivel. Antes abona las monedas semanales pendientes (R11 v2; hace commit).
 
     Raises:
         ProfileNotFoundError: el usuario no tiene perfil.
     """
     get_profile(session, user_id)
-    wallet = session.get(Wallet, user_id)
+    if sync_weekly_coins(session, user_id, now=now, business_timezone=business_timezone):
+        session.commit()
+    wallet = session.get(Wallet, user_id, populate_existing=True)
     week = league_week(now, business_timezone)
     xp = wallet.xp if wallet is not None else 0
     progress = progress_for(xp)
@@ -59,10 +61,9 @@ def get_wallet(
         level=progress.level,
         level_xp=progress.level_xp,
         next_level_xp=progress.next_level_xp,
-        league_bonus_total=CURRENT_ECONOMY.league_weekly_bonus,
-        league_bonus_remaining=league_bonus_remaining(wallet, week.start),
+        weekly_coins=CURRENT_ECONOMY.weekly_coins,
         league_week_start=week.start,
-        league_bonus_resets_at=week.ends_at,
+        weekly_coins_next_at=week.ends_at,
     )
 
 
@@ -127,7 +128,6 @@ def list_achievements(session: Session, user_id: uuid.UUID) -> AchievementList:
                 title=a.title,
                 description=a.description,
                 reward_xp=a.reward_xp,
-                reward_diamonds=a.reward_diamonds,
                 unlocked_at=unlocked.get(a.key),
             )
             for a in ACHIEVEMENTS

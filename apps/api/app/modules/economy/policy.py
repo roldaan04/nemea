@@ -1,22 +1,32 @@
-"""Parámetros de la economía y la progresión (Fase 6, ADR 0007): configuración versionada.
+"""Parámetros de la economía y la progresión: configuración versionada.
 
-Las cifras son provisionales de producto (decisiones #7, #8 y #9, 2026-12-03). Cambiarlas es crear
-una versión nueva; los asientos ya escritos no se reescriben.
+`economy-v1` (Fase 6, ADR 0007) tenía un bonus de Liga reservado. `economy-v2` (ADR 0009,
+2026-12-03) lo sustituye por monedas semanales en el saldo general, cobra la Liga de ese saldo y
+reparte diamantes y XP de puesto al cerrar la semana. Cambiar cifras es crear una versión nueva; los
+asientos ya escritos no se reescriben.
 """
 
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Final
 
 
 @dataclass(frozen=True, slots=True)
 class EconomyConfig:
     version: str
-    # Monedas generales (R10): bienvenida al crear el perfil y 50 por semana con alguna validación.
+    # Monedas (R10): bienvenida al crear el perfil y 50 por semana con alguna validación.
     welcome_coins: int
     weekly_activity_coins: int
-    # R11 + decisión #7: bonus semanal reservado para la Liga; cubre los 3 retos más caros.
-    # Lo que sobra caduca al acabar la semana de Liga y nunca paga Libres.
-    league_weekly_bonus: int
+    # R11 (v2): monedas semanales que se suman al saldo general cada semana de Liga, siempre (se
+    # abonan las semanas pendientes al volver). Cubren los 3 retos de Liga más caros: competir es
+    # gratis aunque las monedas se puedan comprar (Fase 8).
+    weekly_coins: int
+    # R15 (v2): los diamantes y la XP de puesto se reparten al cerrar la semana de Liga, este tiempo
+    # después del lunes 00:00 (margen para validar). Después solo pueden subir.
+    settlement_delay: timedelta
+    # R16 (v2): tope semanal de diamantes de retos Libres por persona (los Libres se pagan con
+    # monedas, que serán comprables: limita convertir dinero en diamantes).
+    free_weekly_diamond_cap: int
     # R22: XP base por cada participación con algún intento validado (Liga o Libre).
     xp_base: int
     # R22: bonus por puesto en Liga (1.º, 2.º, 3.º) y por percentil (`rank / n` ≤ umbral).
@@ -29,11 +39,13 @@ class EconomyConfig:
     season_xp_rest: int
 
 
-ECONOMY_V1: Final = EconomyConfig(
-    version="economy-v1",
+ECONOMY_V2: Final = EconomyConfig(
+    version="economy-v2",
     welcome_coins=500,
     weekly_activity_coins=50,
-    league_weekly_bonus=450,
+    weekly_coins=450,
+    settlement_delay=timedelta(hours=24),
+    free_weekly_diamond_cap=200,
     xp_base=50,
     xp_podium=(50, 35, 25),
     xp_percentile_bands=((0.10, 15), (0.50, 5)),
@@ -42,7 +54,7 @@ ECONOMY_V1: Final = EconomyConfig(
     season_xp_bands=((0.10, 300), (0.50, 150)),
     season_xp_rest=50,
 )
-CURRENT_ECONOMY: Final = ECONOMY_V1
+CURRENT_ECONOMY: Final = ECONOMY_V2
 
 
 def league_position_xp(rank: int, n: int, config: EconomyConfig = CURRENT_ECONOMY) -> int:

@@ -1,8 +1,8 @@
 """Regla R22 + decisión #9: XP.
 
 - 50 XP base por participación con algún intento validado (Liga o Libre), una vez.
-- Liga: bonus por puesto (1.º +50, 2.º +35, 3.º +25, top 10 % +15, top 50 % +5), ajustable hasta
-  congelar la temporada.
+- Liga: bonus por puesto (1.º +50, 2.º +35, 3.º +25, top 10 % +15, top 50 % +5), con el puesto
+  final del grupo al cerrar la semana (economy-v2, ADR 0009), como los diamantes.
 - Fin de temporada: 1.º 1.000, top 3 500, top 10 % 300, top 50 % 150, resto 50 (ver
   `tests/economy/test_season_end.py`).
 """
@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.modules.economy.policy import league_position_xp, season_end_xp
 from tests.challenges.factories import add_challenge
-from tests.economy.support import assert_wallet_matches_ledger, validated_entry
+from tests.economy.support import assert_wallet_matches_ledger, settle, validated_entry
 from tests.participations.support import last_attempt_id, play_attempt, start, validate
 from tests.ranking.support import participation
 from tests.rules.conftest import Player
@@ -54,7 +54,7 @@ def test_base_xp_once_per_participation_even_with_two_validations(
     assert_wallet_matches_ledger(db_session, newcomer.id)
 
 
-def test_league_xp_adds_the_position_bonus_and_follows_the_group(
+def test_league_position_xp_uses_the_final_standings(
     client: TestClient,
     db_session: Session,
     make_newcomer: Callable[[], Player],
@@ -64,8 +64,9 @@ def test_league_xp_adds_the_position_bonus_and_follows_the_group(
     first, second = make_newcomer(), make_newcomer()
 
     entry = validated_entry(client, first, reviewer, challenge.id, 10)
-    assert entry["xp_earned"] == 50 + 50
+    assert entry["xp_earned"] == 50  # la base, ya; el puesto, al cerrar la semana
 
     validated_entry(client, second, reviewer, challenge.id, 20)
+    settle(db_session)
     assert participation(client, first, entry["id"])["xp_earned"] == 50 + 35
     assert_wallet_matches_ledger(db_session, first.id)

@@ -14,6 +14,7 @@ from app.modules.profiles.models import Profile
 
 # Miércoles 2 de diciembre de 2026, 12:00 en Madrid (11:00 UTC). Semana: lunes 30 de noviembre.
 WEDNESDAY = datetime(2026, 12, 2, 11, tzinfo=UTC)
+THIS_WEEK = date(2026, 11, 30)  # lunes de la semana de `WEDNESDAY`
 WEEK_START = date(2026, 11, 30)
 NEXT_MONDAY_UTC = datetime(2026, 12, 6, 23, tzinfo=UTC)  # lunes 7, 00:00 en Madrid
 
@@ -45,13 +46,23 @@ def add_profile(
         open_wallet(session, ledger, user_id)
         ledger.flush(session, now=WEDNESDAY)
     else:
-        session.add(Wallet(user_id=user_id, coins=coins, diamonds=0, xp=0, league_bonus_coins=0))
+        # Saldo fijo para el test: las monedas semanales de esta semana se dan por abonadas.
+        session.add(
+            Wallet(user_id=user_id, coins=coins, diamonds=0, xp=0, weekly_coins_through=THIS_WEEK)
+        )
     session.flush()
     return user_id
 
 
 def new_key() -> str:
     return uuid.uuid4().hex
+
+
+def availability(client: TestClient, headers: dict[str, str], challenge_id: uuid.UUID) -> Any:
+    """`GET /challenges/{id}/availability`; devuelve el cuerpo."""
+    response = client.get(f"/challenges/{challenge_id}/availability", headers=headers)
+    assert response.status_code == 200, response.json()
+    return response.json()
 
 
 def start(

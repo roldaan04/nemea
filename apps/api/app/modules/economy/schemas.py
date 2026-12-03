@@ -18,20 +18,26 @@ class WalletResponse(BaseModel):
     level: int = Field(description="Nivel acumulativo (R23)")
     level_xp: int = Field(description="XP con la que empieza el nivel actual")
     next_level_xp: int = Field(description="XP con la que empieza el siguiente nivel")
-    league_bonus_total: int = Field(description="Bonus de Liga semanal (R11)")
-    league_bonus_remaining: int = Field(description="Bonus de Liga que queda esta semana")
+    weekly_coins: int = Field(
+        description="Monedas que se suman cada semana de Liga (R11, economy-v2); cubren la Liga"
+    )
     league_week_start: date
-    league_bonus_resets_at: datetime = Field(description="Cuándo caduca y se renueva el bonus")
+    weekly_coins_next_at: datetime = Field(
+        description="Cuándo llegan las próximas monedas semanales (lunes 00:00, hora de Madrid)"
+    )
 
 
 class Movement(BaseModel):
     id: uuid.UUID
-    asset: str = Field(description="`coins`, `coins_league_bonus`, `diamonds` o `xp`")
+    asset: str = Field(
+        description="`coins`, `diamonds` o `xp` (y `coins_league_bonus` en movimientos antiguos)"
+    )
     delta: int
     reason: str = Field(
-        description="`welcome`, `weekly_activity`, `league_weekly_bonus`, `league_entry`, "
-        "`free_entry`, `participation_xp`, `league_position_xp`, `league_diamonds`, "
-        "`free_diamonds`, `achievement` o `season_end_xp`. Puede crecer."
+        description="`welcome`, `weekly_coins`, `weekly_activity`, `league_entry`, `free_entry`, "
+        "`participation_xp`, `league_position_xp`, `league_diamonds`, `free_diamonds`, "
+        "`achievement` o `season_end_xp` (y `league_weekly_bonus` en movimientos antiguos). "
+        "Puede crecer."
     )
     created_at: datetime
     challenge_title: str | None
@@ -47,8 +53,7 @@ class AchievementResponse(BaseModel):
     key: str
     title: str
     description: str
-    reward_xp: int
-    reward_diamonds: int
+    reward_xp: int = Field(description="Los logros solo dan XP (R25, economy-v2)")
     unlocked_at: datetime | None = Field(description="Nulo si aún no lo tienes")
 
 

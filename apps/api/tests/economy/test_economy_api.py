@@ -16,7 +16,7 @@ from app.modules.profiles import service as profiles_service
 from app.modules.ranking.models import LedgerEntry
 from tests.auth_support import AuthHeaders
 from tests.challenges.factories import add_challenge
-from tests.economy.support import movements, validated_entry, wallet
+from tests.economy.support import movements, settle, validated_entry, wallet
 from tests.participations.conftest import Player
 from tests.participations.support import WEDNESDAY, start
 from tests.ranking.committed_support import (
@@ -39,9 +39,9 @@ class TestWallet:
 
     def test_newcomer_balances(self, client: TestClient, newcomer: Player) -> None:
         body = wallet(client, newcomer)
-        assert body["coins"] == 500
+        assert body["coins"] == 500 + 450  # bienvenida + monedas de la semana
         assert body["league_week_start"] == "2026-11-30"
-        assert body["league_bonus_resets_at"] == "2026-12-06T23:00:00Z"
+        assert body["weekly_coins_next_at"] == "2026-12-06T23:00:00Z"
 
 
 class TestMovements:
@@ -152,7 +152,15 @@ def test_participation_reports_what_it_earned(
     assert (pending["xp_earned"], pending["diamonds_earned"]) == (0, 0)
 
     done = validated_entry(client, newcomer, reviewer, add_challenge(db_session).id, 10)
-    assert (done["xp_earned"], done["diamonds_earned"]) == (100, 50)
+    assert (done["xp_earned"], done["diamonds_earned"], done["rewards_settled"]) == (50, 0, False)
+
+    settle(db_session)
+    closed = client.get(f"/participations/{done['id']}", headers=newcomer.headers).json()
+    assert (closed["xp_earned"], closed["diamonds_earned"], closed["rewards_settled"]) == (
+        100,
+        50,
+        True,
+    )
 
 
 def test_deleting_the_account_removes_projections_and_anonymizes_entries(

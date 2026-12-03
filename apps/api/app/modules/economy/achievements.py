@@ -41,7 +41,6 @@ class Achievement:
     threshold: int = 1
     challenge_slug: str | None = None
     reward_xp: int = 0
-    reward_diamonds: int = 0
 
 
 ACHIEVEMENTS: Final[tuple[Achievement, ...]] = (
@@ -66,7 +65,6 @@ ACHIEVEMENTS: Final[tuple[Achievement, ...]] = (
         description="Quedas entre los 3 primeros de tu grupo en un reto de Liga.",
         condition="league_podium",
         reward_xp=100,
-        reward_diamonds=25,
     ),
     Achievement(
         key="ball_500",
@@ -100,7 +98,6 @@ ACHIEVEMENTS: Final[tuple[Achievement, ...]] = (
         description="Terminas una temporada en el 1.er puesto.",
         condition="season_winner",
         reward_xp=500,
-        reward_diamonds=100,
     ),
 )
 ACHIEVEMENTS_BY_KEY: Final = {achievement.key: achievement for achievement in ACHIEVEMENTS}
@@ -141,9 +138,9 @@ def unlock(
     )
     if inserted is None:
         return False
+    # R25 (economy-v2): los logros solo dan XP; los diamantes salen solo del rendimiento (R15).
     key = f"achievement:{achievement.key}:{user_id}"
-    for asset, amount in (("xp", achievement.reward_xp), ("diamonds", achievement.reward_diamonds)):
-        ledger.add(PendingEntry(user_id, asset, amount, "achievement", f"{key}:{asset}"))
+    ledger.add(PendingEntry(user_id, "xp", achievement.reward_xp, "achievement", f"{key}:xp"))
     session.add(
         Celebration(
             user_id=user_id,
@@ -152,7 +149,6 @@ def unlock(
                 "key": achievement.key,
                 "title": achievement.title,
                 "reward_xp": achievement.reward_xp,
-                "reward_diamonds": achievement.reward_diamonds,
             },
             created_at=now,
         )
