@@ -74,7 +74,7 @@ export function StartChallengeFooter({ challenge }: StartChallengeFooterProps) {
         <>
           <Button label="Comenzar reto" onPress={() => undefined} disabled fullWidth />
           <AppText variant="caption" color="textMuted" style={styles.centered}>
-            {challenge.league_eligible ? leagueReason(data) : freeReason(data.free.reason)}
+            {challenge.league_eligible ? leagueReason(data) : freeReason(data.free.reason, data)}
           </AppText>
         </>
       ) : null}

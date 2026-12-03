@@ -15,6 +15,10 @@ import { ProfileScreen } from './ProfileScreen';
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 jest.mock('@/features/auth/authService', () => ({ signOut: jest.fn(async () => undefined) }));
+// La progresión se prueba en `features/wallet`; aquí solo importa que no bloquee el perfil.
+jest.mock('@/features/wallet/components/ProgressionSection', () => ({
+  ProgressionSection: () => null,
+}));
 jest.mock('../api', () => ({
   useMe: jest.fn(),
   useCreateProfile: jest.fn(),

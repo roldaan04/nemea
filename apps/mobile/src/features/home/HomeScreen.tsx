@@ -4,6 +4,7 @@ import { useChallengeHighlights } from '@/features/challenges/api';
 import { toLeagueWeek } from '@/features/league/types';
 import { useLeagueWeek } from '@/features/participations/api';
 import { useMe } from '@/features/profile/api';
+import { useWallet } from '@/features/wallet/api';
 import { failedWithoutData } from '@/shared/api/queryState';
 
 import { HomeView } from './HomeView';
@@ -16,6 +17,8 @@ export function HomeScreen() {
   const leagueWeek = useLeagueWeek();
   // La puerta de navegación solo muestra Inicio con el perfil ya cargado (estado `ready`).
   const me = useMe();
+  const wallet = useWallet();
+  const openWallet = () => router.push('/wallet');
   const browseChallenges = () => router.navigate('/challenges');
   const openChallenge = (id: string) =>
     router.push({ pathname: '/challenges/[id]', params: { id } });
@@ -33,6 +36,9 @@ export function HomeScreen() {
         featured: highlights.data.featured,
         recommended: highlights.data.recommended,
         league: leagueWeek.data ? toLeagueWeek(leagueWeek.data) : null,
+        balances: wallet.data
+          ? { coins: wallet.data.coins, diamonds: wallet.data.diamonds, level: wallet.data.level }
+          : null,
       },
     };
   }
@@ -44,11 +50,13 @@ export function HomeScreen() {
       onOpenChallenge={openChallenge}
       onBrowseChallenges={browseChallenges}
       onOpenParticipation={openParticipation}
+      onOpenWallet={openWallet}
       refresh={{
         refreshing: highlights.isRefetching,
         onRefresh: () => {
           void highlights.refetch();
           void leagueWeek.refetch();
+          void wallet.refetch();
         },
       }}
     />

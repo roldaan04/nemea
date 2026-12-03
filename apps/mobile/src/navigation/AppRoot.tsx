@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { signOut } from '@/features/auth/authService';
 import { startAuthSync } from '@/features/auth/authSync';
+import { CelebrationHost } from '@/features/wallet/components/CelebrationHost';
 import { connectQueryManagers, createQueryClient } from '@/shared/api/queryClient';
 import { ErrorState, OfflineBanner, Screen } from '@/shared/components';
 import { colors } from '@/shared/theme';
@@ -67,28 +68,33 @@ export function RootNavigator() {
   // Entrada válida para el estado actual: a ella redirige cualquier ruta protegida.
   const entry = ENTRY_ROUTE[gate];
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-      <Stack.Protected guard={gate === 'signedOut'} redirectTo={entry}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-      <Stack.Protected guard={gate === 'needsProfile'} redirectTo={entry}>
-        <Stack.Screen name="(setup)" />
-      </Stack.Protected>
-      <Stack.Protected guard={gate === 'ready'} redirectTo={entry}>
-        <Stack.Screen name="(tabs)" />
-        {/* Detalle de reto: pantalla de pila sobre las tabs (foto a sangre y CTA fijo, sin tab bar). */}
-        <Stack.Screen name="challenges/[id]" />
-        <Stack.Screen name="participations/[id]/index" />
-        {/* Grabación del intento: pantalla completa, sin gesto atrás (la X pide confirmación). */}
-        <Stack.Screen
-          name="participations/[id]/record"
-          options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
-        />
-      </Stack.Protected>
-      <Stack.Screen name="legal/terms" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="legal/privacy" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="auth/callback" />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        <Stack.Protected guard={gate === 'signedOut'} redirectTo={entry}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Protected guard={gate === 'needsProfile'} redirectTo={entry}>
+          <Stack.Screen name="(setup)" />
+        </Stack.Protected>
+        <Stack.Protected guard={gate === 'ready'} redirectTo={entry}>
+          <Stack.Screen name="(tabs)" />
+          {/* Detalle de reto: pantalla de pila sobre las tabs (foto a sangre y CTA fijo, sin tab bar). */}
+          <Stack.Screen name="challenges/[id]" />
+          <Stack.Screen name="participations/[id]/index" />
+          <Stack.Screen name="wallet" />
+          {/* Grabación del intento: pantalla completa, sin gesto atrás (la X pide confirmación). */}
+          <Stack.Screen
+            name="participations/[id]/record"
+            options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+          />
+        </Stack.Protected>
+        <Stack.Screen name="legal/terms" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="legal/privacy" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="auth/callback" />
+      </Stack>
+      {/* Récords, logros, niveles y cierres de temporada pendientes (Fase 6). */}
+      <CelebrationHost enabled={gate === 'ready'} />
+    </>
   );
 }
 

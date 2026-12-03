@@ -13,6 +13,7 @@ function renderHome(state: HomeState, overrides: Partial<HomeViewProps> = {}) {
     onOpenChallenge: jest.fn(),
     onBrowseChallenges: jest.fn(),
     onOpenParticipation: jest.fn(),
+    onOpenWallet: jest.fn(),
     ...overrides,
   };
   return { handlers, rendered: render(<HomeView state={state} {...handlers} />) };
@@ -30,6 +31,7 @@ const data: HomeData = {
   featured: [triples, sprint],
   recommended: [juggling],
   league: null,
+  balances: null,
 };
 
 describe('HomeView', () => {
@@ -114,10 +116,31 @@ describe('HomeView', () => {
     });
   });
 
+  it('cabecera con nivel y saldos que abren el monedero', async () => {
+    const user = userEvent.setup();
+    const { handlers, rendered } = renderHome({
+      status: 'success',
+      data: { ...data, balances: { coins: 1240, diamonds: 75, level: 4 } },
+    });
+    await rendered;
+
+    expect(screen.getByText('Nivel 4')).toBeOnTheScreen();
+    await user.press(
+      screen.getByRole('button', { name: /Monedero: 1\.240.monedas, 75.diamantes/ }),
+    );
+    expect(handlers.onOpenWallet).toHaveBeenCalledTimes(1);
+  });
+
+  it('sin monedero cargado, la cabecera no inventa saldos', async () => {
+    await renderHome({ status: 'success', data }).rendered;
+
+    expect(screen.queryByRole('button', { name: /Monedero/ })).toBeNull();
+  });
+
   it('catálogo vacío: mensaje en lugar de secciones vacías', async () => {
     await renderHome({
       status: 'success',
-      data: { displayName: 'David', featured: [], recommended: [], league: null },
+      data: { displayName: 'David', featured: [], recommended: [], league: null, balances: null },
     }).rendered;
 
     expect(screen.getByRole('header', { name: 'Los retos están en camino' })).toBeOnTheScreen();
@@ -132,12 +155,13 @@ it('«tirar para actualizar» vuelve a pedir los datos de Inicio', async () => {
     <HomeView
       state={{
         status: 'success',
-        data: { displayName: 'David', featured: [], recommended: [], league: null },
+        data: { displayName: 'David', featured: [], recommended: [], league: null, balances: null },
       }}
       onRetry={jest.fn()}
       onOpenChallenge={jest.fn()}
       onBrowseChallenges={jest.fn()}
       onOpenParticipation={jest.fn()}
+      onOpenWallet={jest.fn()}
       refresh={{ refreshing: false, onRefresh }}
     />,
   );

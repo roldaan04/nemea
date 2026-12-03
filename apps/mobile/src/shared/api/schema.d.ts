@@ -292,6 +292,66 @@ export interface paths {
     patch: operations['update_me'];
     trace?: never;
   };
+  '/me/achievements': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Mis logros
+     * @description Todos los logros, con la fecha en que desbloqueaste los tuyos (R25).
+     */
+    get: operations['list_achievements'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/me/celebrations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Celebraciones pendientes
+     * @description Récords, logros, subidas de nivel y cierres de temporada que aún no has visto.
+     */
+    get: operations['list_celebrations'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/me/celebrations/{celebration_id}/seen': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marcar celebración como vista
+     * @description Idempotente.
+     */
+    post: operations['mark_celebration_seen'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/me/profile': {
     parameters: {
       query?: never;
@@ -306,6 +366,66 @@ export interface paths {
      * @description Se llama tras verificar el email. Idempotente: repetirla con el mismo username devuelve 200 con el perfil existente. Valida edad mínima, aceptación de términos y username.
      */
     post: operations['create_my_profile'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/me/records': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Mis récords
+     * @description Tu mejor resultado validado en cada reto, en Liga o Libre (R24).
+     */
+    get: operations['list_records'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/me/wallet': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Mi monedero y nivel
+     * @description Monedas, diamantes, XP y nivel, y el bonus de Liga que te queda esta semana.
+     */
+    get: operations['get_wallet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/me/wallet/movements': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Movimientos del monedero
+     * @description Asientos de monedas, bonus de Liga, diamantes y XP, los más recientes primero.
+     */
+    get: operations['list_movements'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -457,6 +577,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AchievementList */
+    AchievementList: {
+      /** Items */
+      items: components['schemas']['AchievementResponse'][];
+    };
+    /** AchievementResponse */
+    AchievementResponse: {
+      /** Description */
+      description: string;
+      /** Key */
+      key: string;
+      /** Reward Diamonds */
+      reward_diamonds: number;
+      /** Reward Xp */
+      reward_xp: number;
+      /** Title */
+      title: string;
+      /**
+       * Unlocked At
+       * @description Nulo si aún no lo tienes
+       */
+      unlocked_at: string | null;
+    };
     /** AttemptResponse */
     AttemptResponse: {
       /** Abandoned At */
@@ -518,6 +661,33 @@ export interface components {
       /** @description Vídeo ya subido con la URL firmada (Fase 4) */
       video: components['schemas']['VideoConfirmation'];
     };
+    /** CelebrationList */
+    CelebrationList: {
+      /** Items */
+      items: components['schemas']['CelebrationResponse'][];
+    };
+    /** CelebrationResponse */
+    CelebrationResponse: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Kind
+       * @description `record`, `achievement`, `level_up` o `season_end`
+       */
+      kind: string;
+      /** Payload */
+      payload: {
+        [key: string]: unknown;
+      };
+    };
     /**
      * ChallengeAvailability
      * @description Qué puede hacer el usuario con un reto. Lo decide la API; el móvil solo lo muestra.
@@ -528,8 +698,26 @@ export interface components {
        * Format: uuid
        */
       challenge_id: string;
+      /**
+       * Coins
+       * @description Tus monedas generales (pagan los Libres, R13)
+       * @default 0
+       */
+      coins: number;
+      /**
+       * Entry Cost Coins
+       * @description Coste de entrada del reto
+       * @default 0
+       */
+      entry_cost_coins: number;
       free: components['schemas']['ModeAvailability'];
       league: components['schemas']['ModeAvailability'];
+      /**
+       * League Bonus Remaining
+       * @description Bonus de Liga que te queda esta semana (paga la Liga, R11)
+       * @default 0
+       */
+      league_bonus_remaining: number;
       /**
        * League Resets At
        * Format: date-time
@@ -830,9 +1018,45 @@ export interface components {
       available: boolean;
       /**
        * Reason
-       * @description Liga: `challenge_unavailable`, `not_eligible`, `already_used_this_week` o `slots_exhausted`. Libre: `challenge_unavailable` o `participation_active`.
+       * @description Liga: `challenge_unavailable`, `not_eligible`, `already_used_this_week` o `slots_exhausted`. Libre: `challenge_unavailable`, `participation_active` o `insufficient_coins`. Puede crecer.
        */
       reason: string | null;
+    };
+    /** Movement */
+    Movement: {
+      /**
+       * Asset
+       * @description `coins`, `coins_league_bonus`, `diamonds` o `xp`
+       */
+      asset: string;
+      /** Challenge Title */
+      challenge_title: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Delta */
+      delta: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Reason
+       * @description `welcome`, `weekly_activity`, `league_weekly_bonus`, `league_entry`, `free_entry`, `participation_xp`, `league_position_xp`, `league_diamonds`, `free_diamonds`, `achievement` o `season_end_xp`. Puede crecer.
+       */
+      reason: string;
+      /** Season Id */
+      season_id: string | null;
+    };
+    /** MovementPage */
+    MovementPage: {
+      /** Items */
+      items: components['schemas']['Movement'][];
+      /** Next Cursor */
+      next_cursor: string | null;
     };
     /**
      * ParticipationChallenge
@@ -918,6 +1142,12 @@ export interface components {
        */
       created_at: string;
       /**
+       * Diamonds Earned
+       * @description Diamantes ganados (R15). En Liga pueden ajustarse hasta congelar.
+       * @default 0
+       */
+      diamonds_earned: number;
+      /**
        * Id
        * Format: uuid
        */
@@ -964,6 +1194,12 @@ export interface components {
        * @description `active`, `completed` o `expired` (ADR 0004). Puede crecer.
        */
       state: string;
+      /**
+       * Xp Earned
+       * @description XP ganada con esta participación (R22)
+       * @default 0
+       */
+      xp_earned: number;
     };
     /** PendingAttempt */
     PendingAttempt: {
@@ -1079,6 +1315,35 @@ export interface components {
       season: components['schemas']['SeasonResponse'] | null;
       /** Total Players */
       total_players: number;
+    };
+    /** RecordList */
+    RecordList: {
+      /** Items */
+      items: components['schemas']['RecordResponse'][];
+    };
+    /** RecordResponse */
+    RecordResponse: {
+      /**
+       * Achieved At
+       * Format: date-time
+       */
+      achieved_at: string;
+      /**
+       * Best Value
+       * @description Repeticiones o milisegundos (R24)
+       */
+      best_value: number;
+      /**
+       * Challenge Id
+       * Format: uuid
+       */
+      challenge_id: string;
+      /** Challenge Title */
+      challenge_title: string;
+      /** Metric Kind */
+      metric_kind: string;
+      /** Unit Label */
+      unit_label: string | null;
     };
     /** RejectAttempt */
     RejectAttempt: {
@@ -1221,6 +1486,57 @@ export interface components {
       method: 'PUT';
       /** Upload Url */
       upload_url: string;
+    };
+    /** WalletResponse */
+    WalletResponse: {
+      /**
+       * Coins
+       * @description Monedas generales (R10, R13)
+       */
+      coins: number;
+      /**
+       * Diamonds
+       * @description Diamantes ganados por rendimiento (R14, R15)
+       */
+      diamonds: number;
+      /**
+       * League Bonus Remaining
+       * @description Bonus de Liga que queda esta semana
+       */
+      league_bonus_remaining: number;
+      /**
+       * League Bonus Resets At
+       * Format: date-time
+       * @description Cuándo caduca y se renueva el bonus
+       */
+      league_bonus_resets_at: string;
+      /**
+       * League Bonus Total
+       * @description Bonus de Liga semanal (R11)
+       */
+      league_bonus_total: number;
+      /**
+       * League Week Start
+       * Format: date
+       */
+      league_week_start: string;
+      /**
+       * Level
+       * @description Nivel acumulativo (R23)
+       */
+      level: number;
+      /**
+       * Level Xp
+       * @description XP con la que empieza el nivel actual
+       */
+      level_xp: number;
+      /**
+       * Next Level Xp
+       * @description XP con la que empieza el siguiente nivel
+       */
+      next_level_xp: number;
+      /** Xp */
+      xp: number;
     };
   };
   responses: never;
@@ -2192,6 +2508,138 @@ export interface operations {
       };
     };
   };
+  list_achievements: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AchievementList'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_celebrations: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CelebrationList'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  mark_celebration_seen: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        celebration_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   create_my_profile: {
     parameters: {
       query?: never;
@@ -2259,6 +2707,141 @@ export interface operations {
       };
       /** @description Demasiadas peticiones */
       429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_records: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RecordList'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_wallet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WalletResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_movements: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MovementPage'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
         headers: {
           [name: string]: unknown;
         };

@@ -42,6 +42,8 @@ export function participation(overrides: Partial<Participation> = {}): Participa
     league_points: null,
     league_rank: null,
     league_field_size: null,
+    xp_earned: 0,
+    diamonds_earned: 0,
     created_at: '2026-12-02T10:00:00Z',
     completed_at: null,
     attempts: [],
@@ -81,6 +83,9 @@ export function availability(
     league_slots_total: 3,
     league_resets_at: '2026-12-06T23:00:00Z',
     open_participations: [],
+    entry_cost_coins: 100,
+    coins: 500,
+    league_bonus_remaining: 450,
     ...overrides,
   };
 }

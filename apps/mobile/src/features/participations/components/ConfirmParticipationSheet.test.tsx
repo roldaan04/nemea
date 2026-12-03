@@ -61,6 +61,35 @@ describe('ConfirmParticipationSheet', () => {
     ).toBeOnTheScreen();
   });
 
+  it('la Liga se paga con el bonus semanal; el Libre con tus monedas', async () => {
+    await render(<ConfirmParticipationSheet {...props()} />);
+
+    expect(
+      screen.getByText(
+        /Entrada: 100.monedas del bonus de Liga \(te quedan 450\); tus monedas no se tocan\./,
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(/Entrada: 100.monedas \(tienes 500\)\./)).toBeOnTheScreen();
+  });
+
+  it('sin monedas suficientes el Libre se desactiva y explica cuánto falta', async () => {
+    await render(
+      <ConfirmParticipationSheet
+        {...props({
+          availability: availability({
+            entry_cost_coins: 150,
+            coins: 40,
+            free: { available: false, reason: 'insufficient_coins' },
+          }),
+        })}
+      />,
+    );
+
+    const free = screen.getByRole('radio', { name: 'Libre' });
+    expect(free).toBeDisabled();
+    expect(screen.getByText(/Necesitas 150.monedas y tienes 40\./)).toBeOnTheScreen();
+  });
+
   it('la misma intención reutiliza su clave en reintentos y dobles toques', async () => {
     const user = userEvent.setup();
     await render(<ConfirmParticipationSheet {...props()} />);

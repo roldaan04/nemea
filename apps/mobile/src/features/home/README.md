@@ -14,8 +14,8 @@ visible, retos destacados, «Tus retos de Liga x/3» y retos recomendados, todo 
 
 - El móvil no decide nada de negocio: qué retos se destacan y recomiendan lo decide la API
   (`GET /challenges/highlights`), sin repetir retos entre ambas listas.
-- **Nada de datos inventados:** nivel y saldos (`BalancePill`) no se muestran hasta que la API los
-  tenga (Fases 5 y 6). La Liga (`LeagueSection`) llega de `GET /league/week`; si esa consulta carga
+- **Nada de datos inventados:** nivel y saldos (`BalancePill`, pulsable → `/wallet`) llegan de
+  `GET /me/wallet`; mientras carga o si falla, la cabecera solo saluda. La Liga (`LeagueSection`) llega de `GET /league/week`; si esa consulta carga
   o falla, la sección no se pinta y el resto de Inicio sigue funcionando.
 - Un solo CTA primario visible: la flecha turquesa del reto destacado.
 

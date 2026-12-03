@@ -125,6 +125,23 @@ describe('ParticipationScreen', () => {
     expect(screen.getByTestId('league-standing')).toHaveTextContent(/^Vas 2\.º de 4/);
   });
 
+  it('muestra la XP y los diamantes ganados', async () => {
+    given({ data: participation({ best_result: 30, xp_earned: 100, diamonds_earned: 47 }) });
+
+    await render(<ParticipationScreen />);
+
+    expect(screen.getByLabelText('Has ganado 100 de experiencia')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/Has ganado 47.diamantes/)).toBeOnTheScreen();
+  });
+
+  it('sin recompensas aún, no muestra el bloque', async () => {
+    given({ data: participation() });
+
+    await render(<ParticipationScreen />);
+
+    expect(screen.queryByTestId('participation-rewards')).toBeNull();
+  });
+
   it('en Libre no hay puntos de Liga', async () => {
     given({ data: participation({ mode: 'free', slot: null, league_week_start: null }) });
 

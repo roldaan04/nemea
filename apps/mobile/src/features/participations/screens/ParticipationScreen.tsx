@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Medal, Repeat, SearchX, Trophy } from 'lucide-react-native';
+import { ArrowLeft, Gem, Medal, Repeat, SearchX, Star, Trophy } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,7 +8,7 @@ import { failedWithoutData } from '@/shared/api/queryState';
 import { AppText, Chip, EmptyState, ErrorState, Skeleton, StatTile } from '@/shared/components';
 import { colors, iconSize, radius, screenPadding, sizes, space, typography } from '@/shared/theme';
 import { formatWeekday } from '@/shared/util/date';
-import { formatNumber } from '@/shared/util/format';
+import { formatNumber, pluralize } from '@/shared/util/format';
 import { isUuid } from '@/shared/util/uuid';
 
 import { useParticipation } from '../api';
@@ -129,6 +129,24 @@ function ParticipationView({
           <AppText variant="label" color="textMuted" testID="league-standing">
             {leagueStandingLabel(participation)}
           </AppText>
+        ) : null}
+        {participation.xp_earned > 0 || participation.diamonds_earned > 0 ? (
+          <View style={styles.tiles} testID="participation-rewards">
+            <StatTile
+              icon={Star}
+              iconColor="xp"
+              value={`+${formatNumber(participation.xp_earned)}`}
+              label="XP ganada"
+              accessibilityLabel={`Has ganado ${participation.xp_earned} de experiencia`}
+            />
+            <StatTile
+              icon={Gem}
+              iconColor="diamonds"
+              value={`+${formatNumber(participation.diamonds_earned)}`}
+              label="Diamantes"
+              accessibilityLabel={`Has ganado ${pluralize(participation.diamonds_earned, 'diamante', 'diamantes')}`}
+            />
+          </View>
         ) : null}
         {participation.attempts.map((attempt) => (
           <AppText key={attempt.id} color="textMuted">

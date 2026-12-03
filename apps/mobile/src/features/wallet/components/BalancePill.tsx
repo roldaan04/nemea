@@ -9,7 +9,7 @@ export type BalancePillProps = { coins: number; diamonds: number };
 
 /**
  * Saldos de monedas y diamantes en la cabecera de Inicio. Solo muestra lo que envía el backend.
- * Será pulsable (→ monedero) cuando exista esa pantalla (Fase 6).
+ * Quien lo usa decide si es pulsable (Inicio lo envuelve en un botón hacia el monedero).
  */
 export function BalancePill({ coins, diamonds }: BalancePillProps) {
   return (

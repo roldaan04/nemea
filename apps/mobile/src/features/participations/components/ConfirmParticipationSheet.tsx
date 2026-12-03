@@ -9,6 +9,7 @@ import { isApiError } from '@/shared/api/errors';
 import { AppText, Button } from '@/shared/components';
 import { borderWidth, colors, radius, screenPadding, space } from '@/shared/theme';
 import { formatWeekday } from '@/shared/util/date';
+import { formatNumber, pluralize } from '@/shared/util/format';
 
 import { useCreateParticipation } from '../api';
 import { useIntentKey } from '../idempotency';
@@ -71,7 +72,8 @@ function SheetBody({
             title="Reto de Liga"
             description={
               `Puntúa para el ranking. Consume 1 de tus ${availability.league_slots_total} ` +
-              `huecos semanales y no se puede deshacer. Te quedan ${remaining}.`
+              `huecos semanales y no se puede deshacer. Te quedan ${remaining}. ` +
+              leagueCostLine(availability)
             }
             unavailableReason={league.available ? null : leagueReason(availability)}
             selected={mode === 'league'}
@@ -79,8 +81,11 @@ function SheetBody({
           />
           <ModeOption
             title="Libre"
-            description="No puntúa para el ranking y no gasta huecos: juégalo cuando quieras."
-            unavailableReason={free.available ? null : freeReason(free.reason)}
+            description={
+              'No puntúa para el ranking y no gasta huecos: juégalo cuando quieras. ' +
+              freeCostLine(availability)
+            }
+            unavailableReason={free.available ? null : freeReason(free.reason, availability)}
             selected={mode === 'free'}
             onSelect={() => setMode('free')}
           />
@@ -162,8 +167,36 @@ export function leagueReason(availability: ChallengeAvailability): string {
   }
 }
 
-export function freeReason(reason: string | null | undefined): string {
+/** Coste de Liga: sale del bonus semanal reservado, nunca de tus monedas (R11). */
+export function leagueCostLine(availability: ChallengeAvailability): string {
+  const cost = availability.entry_cost_coins;
+  if (cost <= 0) return 'Entrada gratuita.';
+  return (
+    `Entrada: ${pluralize(cost, 'moneda', 'monedas')} del bonus de Liga ` +
+    `(te quedan ${formatNumber(availability.league_bonus_remaining)}); tus monedas no se tocan.`
+  );
+}
+
+/** Coste de Libre: sale de tus monedas (R13). */
+export function freeCostLine(availability: ChallengeAvailability): string {
+  const cost = availability.entry_cost_coins;
+  if (cost <= 0) return 'Entrada gratuita.';
+  return (
+    `Entrada: ${pluralize(cost, 'moneda', 'monedas')} ` +
+    `(tienes ${formatNumber(availability.coins)}).`
+  );
+}
+
+export function freeReason(
+  reason: string | null | undefined,
+  availability?: Pick<ChallengeAvailability, 'entry_cost_coins' | 'coins'>,
+): string {
   switch (reason) {
+    case 'insufficient_coins':
+      return availability
+        ? `Necesitas ${pluralize(availability.entry_cost_coins, 'moneda', 'monedas')} y tienes ` +
+            `${formatNumber(availability.coins)}. Las ganas validando retos cada semana.`
+        : 'No tienes monedas suficientes para jugarlo en Libre.';
     case 'participation_active':
       return 'Ya lo tienes en marcha en Libre: termínalo antes de empezar otro.';
     case 'challenge_unavailable':

@@ -10,6 +10,10 @@ import { HomeScreen } from './HomeScreen';
 jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: jest.fn(), push: jest.fn() }) }));
 jest.mock('@/features/challenges/api', () => ({ useChallengeHighlights: jest.fn() }));
 jest.mock('@/features/profile/api', () => ({ useMe: jest.fn() }));
+// El monedero es secundario en Inicio: sin datos, la cabecera no muestra saldos.
+jest.mock('@/features/wallet/api', () => ({
+  useWallet: () => ({ data: undefined, isPending: true, refetch: jest.fn() }),
+}));
 // La semana de Liga es secundaria en Inicio: sin datos, la sección no se pinta.
 jest.mock('@/features/participations/api', () => ({
   useLeagueWeek: () => ({ data: undefined, isPending: true, refetch: jest.fn() }),

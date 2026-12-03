@@ -3,6 +3,7 @@ import { FileText, LogOut, Pencil, ShieldCheck } from 'lucide-react-native';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { signOut } from '@/features/auth/authService';
+import { ProgressionSection } from '@/features/wallet/components/ProgressionSection';
 import { failedWithoutData } from '@/shared/api/queryState';
 import { AppText, Avatar, Button, ErrorState, Screen, Skeleton } from '@/shared/components';
 import { sizes, space, typography } from '@/shared/theme';
@@ -10,8 +11,8 @@ import { sizes, space, typography } from '@/shared/theme';
 import { useDeleteAccount, useMe } from '../api';
 
 /**
- * Perfil propio: identidad, edición, textos legales, cerrar sesión y eliminar cuenta. Nivel,
- * XP, logros y récords llegan en sus fases (no viven en `profiles`).
+ * Perfil propio: identidad, edición, progresión (nivel, logros, récords y monedero), textos
+ * legales, cerrar sesión y eliminar cuenta.
  */
 export function ProfileScreen() {
   const router = useRouter();
@@ -89,6 +90,8 @@ export function ProfileScreen() {
         onPress={() => router.push('/profile/edit')}
         fullWidth
       />
+
+      <ProgressionSection />
 
       <View style={styles.section}>
         <AppText variant="h3" accessibilityRole="header">

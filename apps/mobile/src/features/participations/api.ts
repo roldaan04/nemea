@@ -6,6 +6,7 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 
+import { invalidateWallet } from '@/features/wallet/api';
 import { api, apiRequest } from '@/shared/api/client';
 
 import type {
@@ -106,6 +107,8 @@ export function applyParticipation(queryClient: QueryClient, participation: Part
     queryKey: participationKeys.availability(participation.challenge.id),
   });
   void queryClient.invalidateQueries({ queryKey: ['participations', 'list'] });
+  // Entrar en un reto cobra la entrada; una validación da XP, diamantes y celebraciones.
+  invalidateWallet(queryClient);
 }
 
 export type CreateParticipationInput = {
