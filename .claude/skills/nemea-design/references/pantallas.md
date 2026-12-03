@@ -54,10 +54,15 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 - SegmentedTabs: Mensual · Histórico · Amigos.
 - Podium + lista RankRow; fila del usuario resaltada y sticky. Cabecera con temporada actual y días restantes.
 - Vacío temporada recién empezada: «La temporada acaba de empezar. Tus 3 retos de Liga cuentan desde ya.»
-- Fase 5 (implementado): Mensual · Histórico · Amigos («El ranking de amigos llega pronto» hasta la Fase 7). Cabecera «Temporada Diciembre de 2026 · Quedan N días» o «Día de margen: se validan los últimos intentos». Podio (con empates, puesto real) + RankRow; si no estás en el top recibido (50), tu fila queda fija abajo. Vacío sin cifras de huecos: «Tus retos de Liga cuentan desde ya…» + «Ver retos». La participación de Liga muestra «Puntos de Liga» y «Vas 2.º de 5 en este reto esta semana…».
+- Fase 5 (implementado): Mensual · Histórico · Amigos (desde la Fase 7, ranking real del círculo; con solo tú, «Compite con los tuyos» + «Invitar amigos»; `?tab=friends` lo abre desde un aviso). Cabecera «Temporada Diciembre de 2026 · Quedan N días» o «Día de margen: se validan los últimos intentos». Podio (con empates, puesto real) + RankRow; si no estás en el top recibido (50), tu fila queda fija abajo. Vacío sin cifras de huecos: «Tus retos de Liga cuentan desde ya…» + «Ver retos». La participación de Liga muestra «Puntos de Liga» y «Vas 2.º de 5 en este reto esta semana…».
 
 ## 7. Amigos y grupos (`(tabs)/friends`)
 - Lista de amigos, invitar (deep link), grupos privados, ranking del grupo, chat de grupo (fase posterior), actividad ("Jorge te ha superado por 8 puntos").
+- Fase 7 (hecho): SegmentedTabs **Amigos · Grupos · Actividad** (`Actividad · N` con no leídos; la tab muestra distintivo «1…9, 9+» y lo anuncia «N sin leer»).
+  - Amigos: tarjeta de invitación (compartir enlace, copiar código «ABCD-2345», nuevo código), «Añadir por nombre de usuario» (exacto, sin buscador), solicitudes («Te quieren de rival» / «Esperando respuesta») y lista de amigos → perfil (`users/[id]`: nivel, puntos, récords validados; quitar y bloquear con confirmación; nunca vídeos). Enlace a bloqueados (`blocks`).
+  - Grupos: «Crear grupo» (x/3), lista y unirse con código. Grupo (`groups/[id]`): «N de 50 miembros», ranking Mensual/Histórico, invitación, miembros (el creador expulsa, regenera código y borra; todos pueden salir). `join/[code]` muestra vista previa y «Unirme al grupo» («Grupo completo» desactivado).
+  - Actividad: feed con icono por tipo (los no leídos con borde y punto, no solo color) y «Activar avisos» solo en builds con push. Abrir el feed marca todo como leído.
+- Pieza compartible (R29, desde la participación con resultado validado): tarjeta con wordmark, reto, cifra `display` tabular, nombre y eslogan; «Compartir imagen» y «Compartir texto con enlace».
 
 ## 8. Perfil (`(tabs)/profile`)
 - Fase 1: avatar (iniciales), nombre visible, @username y email; «Editar perfil» (username una vez cada 30 días, nombre visible, comunicaciones); Términos y Privacidad; «Cerrar sesión»; «Eliminar cuenta» (botón destructivo, doble confirmación).
@@ -72,3 +77,4 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 
 ## 10. Notificaciones
 - Competitivas: superado, a X puntos del top 3, récord batido, temporada termina en 2 días, se reinician tus huecos de Liga.
+- Fase 7 (hecho): solicitud de amistad, amistad aceptada, alta en tu grupo, «te han superado» y «han batido tu récord», en el feed y por push. El resto de tipos y las preferencias, pendientes (#31).

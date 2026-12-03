@@ -13,8 +13,9 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 
 ## Legal y tiendas
 14. Viabilidad de la marca NEMEA (clases 9/41/42) y dominio definitivo antes de assets públicos.
+    - **Fase 7 (2026-12-03):** los enlaces de invitación usan el esquema `nemea://`; los enlaces universales (https) esperan al dominio definitivo.
     - **Provisional (2026-11-04):** bundle id iOS y package Android `com.tuadministrativo.nemea`, scheme `nemea`, centralizados en `apps/mobile/src/shared/brand.ts`. Cerrar antes de la primera subida a tiendas (Fase 9): cambiarlos después crea una app nueva.
-15. Tratamiento de menores más allá de la edad mínima (vídeos de personas, ranking público, chat de grupo). La edad mínima ya está decidida (ver «Decidido»).
+15. Tratamiento de menores más allá de la edad mínima (vídeos de personas, ranking público, chat de grupo). La edad mínima ya está decidida (ver «Decidido»). El chat de grupo queda aplazado hasta resolver esto (Fase 7, ADR 0008).
 16. RGPD pendiente: base legal para vídeos, consentimiento de anuncios (UMP en UE, ATT en iOS, Fase 8) y política de privacidad definitiva. El consentimiento del registro ya está decidido (ver «Decidido»).
 17. Compras: monedas y Premium deben ir por IAP de Apple/Google; ¿RevenueCat o integración directa?
 18. Premios reales con diamantes (fase futura): revisar normativa de sorteos/juego para evitar que se considere apuesta.
@@ -25,6 +26,8 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 28. **Vida máxima del token** (M10): la API acepta un `exp` lejano si Supabase lo firma (verificado con 10 años). Supabase controla `exp` (15 min en el panel); un tope propio (p. ej. `exp - iat ≤ 1 h`) sería defensa en profundidad.
 29. **Marca y convenciones** (M11): el término `nemea` está fijo en `apps/api/app/modules/profiles/reserved.py`, fuera de `brand.ts` (renombrar la marca cuesta dos cambios, no uno). El commit `b0f54b4` está en español, contra la convención.
 30. **Perfiles huérfanos tras un borrado incompleto o desde el panel de Supabase** (ADR 0002 §5): el perfil queda en la BD sin usuario en Auth. **Resuelto en parte (2026-12-03):** su username se libera solo cuando alguien lo pide (el perfil huérfano se borra entonces). Sigue pendiente una limpieza global (manual o job) para los huérfanos cuyo nombre nadie pide: siguen apareciendo en los rankings. Mientras tanto, borra las cuentas de prueba desde la app («Eliminar cuenta»), no desde el panel de Supabase.
+
+31. **Preferencias de avisos** (Fase 7): hoy todos los tipos de aviso van al feed y, con permiso, por push. Falta decidir si se pueden silenciar por tipo y si hay horas de silencio (p. ej. 22:00–9:00 en hora de Madrid) antes de abrir la app al público.
 
 ## Diseño
 20. Colores de estado (success/warning/danger) propuestos en `tokens.ts`: validar en pantallas reales.
@@ -61,3 +64,8 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 - **#9 · XP y niveles (2026-12-03, cifras provisionales):** 50 XP por participación validada; Liga +50/+35/+25 podio, +15 top 10 %, +5 top 50 %; fin de temporada 1.000/500/300/150/50; nivel `n` = `100·n·(n−1)/2` XP. Logros: Primer reto 50 XP, 4 semanas seguidas 200 XP, Primer podio 100 XP + 25 💎, 500 toques 150 XP, 10 triples 150 XP, 100 diamantes 50 XP, Ganador de temporada 500 XP + 100 💎.
 - **#10 · Récords (2026-12-03):** cuentan Liga y Libre; mejorar un récord muestra «Nuevo récord».
 - **#27 · Monedero sin uso (2026-12-03):** resuelto; `BalancePill` vuelve a Inicio con datos reales.
+- **Social (2026-12-03, ADR 0008):** amistad mutua con solicitud, por `@usuario` exacto (sin buscador) o enlace de invitación. Un amigo ve puntos, nivel y récords validados, nunca vídeos. Se puede quitar y bloquear.
+- **Grupos privados (2026-12-03):** cualquiera crea hasta 3, de hasta 50 miembros; se entra por enlace o código; el dueño expulsa y regenera el código; ranking mensual e histórico. Sin chat (#15).
+- **Avisos (2026-12-03):** feed en la app + push de Expo (solicitudes, altas en grupo, «te han superado», récord batido). Preferencias y horas de silencio, pendientes (#31).
+- **Enlaces (2026-12-03):** esquema `nemea://` ya; el texto compartido incluye también el código. Universales con el dominio (#14).
+

@@ -142,3 +142,63 @@ Bloque 3 y de empezar el 4.
 - [ ] **Récord:** valida un resultado mejor en el mismo reto (Libre) → celebración «Nuevo récord».
 - [ ] **Sin monedas:** con una cuenta que no llegue al coste de un Libre, la opción aparece
       desactivada con «Necesitas N monedas y tienes M».
+
+## 7. Fase 7 · Social y viralidad (añadido el 2026-12-03)
+
+Necesitas **dos cuentas** (A y B), cada una en un móvil o alternando sesión en el mismo.
+
+### Preparación
+- [ ] `cd apps/api && uv run alembic upgrade head` contra la BD de Supabase (migración 0009: tablas
+      sociales, avisos y tokens push).
+- [ ] Reinstala dependencias del móvil (`npm install`): se añadieron `expo-clipboard`,
+      `expo-device`, `expo-notifications`, `expo-sharing` y `react-native-view-shot`.
+
+### Amigos (funciona en Expo Go)
+- [ ] **A** abre la pestaña **Amigos**: tarjeta de invitación con su código («ABCD-2345»). «Copiar
+      código» dice «Copiado»; «Compartir invitación» abre la hoja del sistema con el texto, el enlace
+      `nemea://invite/…` y el código.
+- [ ] **B** escribe `@usuario_de_A` en «Añadir por nombre de usuario» → «Solicitud enviada a @…».
+      Un nombre inexistente da un error claro.
+- [ ] **A** ve el distintivo en la tab Amigos y la solicitud en «Te quieren de rival» → «Aceptar».
+      **B** recibe el aviso «… ha aceptado» en Actividad.
+- [ ] Toca a tu amigo: perfil con nivel, puntos y récords validados; **ningún vídeo**.
+- [ ] **Ranking › Amigos** muestra a los dos con sus puntos de Liga (los mismos que en Mensual).
+- [ ] **Enlace:** con B sin sesión, abre `nemea://invite/<código de A>` (p. ej. desde una nota o
+      `npx uri-scheme open nemea://invite/<código> --android`). Tras entrar, la app abre la
+      invitación sola.
+- [ ] **Quitar** y **Bloquear** piden confirmación. Bloqueado, B no puede enviar solicitud a A;
+      A lo desbloquea desde «Bloqueados».
+
+### Grupos
+- [ ] **A** crea un grupo («Crear grupo», 1/3). Comparte el enlace `nemea://join/…` o el código.
+- [ ] **B** abre el enlace o escribe el código en Grupos: vista previa «Creado por @… · 1 de 50
+      miembros» → «Unirme al grupo». A recibe «… se ha unido».
+- [ ] El ranking del grupo cambia entre Mensual e Histórico. A (dueño) ve «Nuevo código»,
+      «Expulsar» y «Borrar grupo»; B solo «Compartir invitación» y «Salir del grupo».
+- [ ] A regenera el código: el antiguo da «Código no válido».
+
+### Avisos competitivos
+- [ ] Con A y B amigos y B por delante en puntos, valida (`app.scripts.review`) un intento de Liga de
+      A que le haga superar a B → B recibe «Te han superado» y, al tocarlo, se abre Ranking › Amigos.
+- [ ] Valida un récord de A mejor que el de B en el mismo reto → B recibe «Han batido tu récord».
+
+### Compartir resultado (R29)
+- [ ] En una participación con resultado validado aparece «Compartir resultado»: vista previa de la
+      tarjeta; «Compartir imagen» abre la hoja con el PNG y «Compartir texto con enlace» el texto con
+      `nemea://challenges/…`. Sin resultado validado, el botón no aparece.
+
+### Push (solo build de desarrollo, no Expo Go)
+- [ ] `npm i -g eas-cli`, `eas login` y, en `apps/mobile`, `eas init` (crea el proyecto en Expo).
+      Copia el id en `apps/mobile/.env` como `EAS_PROJECT_ID=…`.
+- [ ] Android: crea un proyecto de Firebase, sube la clave de cuenta de servicio de FCM v1 con
+      `eas credentials` (Android › Push Notifications). iOS: cuenta de Apple Developer; EAS genera la
+      clave APNs.
+- [ ] En `apps/mobile`: `npx expo install expo-dev-client` y `eas build:configure` (crea `eas.json`
+      con el perfil `development`). Aún no están en el repo: las builds de EAS son de la Fase 9;
+      si los añades, haz un commit `chore(mobile):` aparte.
+- [ ] `eas build --profile development --platform android` (o `ios`), instala la build y arranca con
+      `npx expo start --dev-client`.
+- [ ] En Amigos › Actividad, «Activar avisos» pide el permiso. Con la app en segundo plano, una
+      solicitud de amistad llega como notificación y al tocarla abre Amigos.
+- [ ] Si un envío falla, `uv run python -m app.scripts.send_notifications` lo reintenta.
+- [ ] Al cerrar sesión, ese móvil deja de recibir avisos de la cuenta.

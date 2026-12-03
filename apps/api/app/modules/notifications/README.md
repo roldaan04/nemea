@@ -36,6 +36,6 @@ Configuración: `PUSH_NOTIFICATIONS_ENABLED` (por defecto `true`) y `EXPO_PUSH_A
 
 ## Deuda conocida
 - No se consultan los *receipts* de Expo (entrega real por APNs/FCM), solo los tickets.
-- Sin preferencias por tipo de aviso ni horas de silencio: pendiente de decidir (#30).
+- Sin preferencias por tipo de aviso ni horas de silencio: pendiente de decidir (#31).
 - `BackgroundTasks` corre en el mismo proceso: si el volumen crece, un cron con el script basta
   antes de pensar en colas.

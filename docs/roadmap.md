@@ -54,7 +54,7 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [x] `score_for()` con tabla versionada `r21-v1` e interpolación (tests de límites R21); recálculo por grupo al validar, con libro inmutable (trigger) y proyección.
 - [x] Ranking mensual e histórico (`/rankings/*`, `/seasons/current`), cierre de temporada idempotente (`app.scripts.close_seasons`). Tests R18–R21, concurrencia e inmutabilidad.
 - [x] Móvil: pestaña Ranking (Mensual · Histórico · Amigos «llega pronto»), podio, fila propia fija, puntos de Liga en la participación.
-- [ ] Ranking de amigos → Fase 7. (XP de cierre de temporada: hecho en la Fase 6.)
+- [x] Ranking de amigos: hecho en la Fase 7. (XP de cierre de temporada: hecho en la Fase 6.)
 - [ ] Prueba manual con Supabase real de la Fase 5 (ver `docs/supabase/prueba-manual-fases-1-3.md`).
 - [ ] Programar `close_seasons` (cron del despliegue, Fase 9).
 
@@ -66,9 +66,16 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [x] Móvil: monedero, nivel y saldos en Inicio, progresión en Perfil, coste en la confirmación, recompensas en la participación y celebraciones (háptica, «reducir movimiento»).
 - [ ] Prueba manual con Supabase real de la Fase 6 (ver `docs/supabase/prueba-manual-fases-1-3.md` §6).
 
-## Fase 7 · Social y viralidad
-- [ ] Amigos, invitaciones, grupos privados con ranking. Deep links (expo-linking + universal links).
-- [ ] ShareCard (view-shot) + compartir. Notificaciones push competitivas (expo-notifications).
+## Fase 7 · Social y viralidad ✅ (2026-12-03)
+- [x] Amistad mutua con solicitud (por @usuario exacto o invitación personal), perfil competitivo de un amigo sin vídeos, quitar y bloquear. ADR 0008.
+- [x] Grupos privados (3 por persona, 50 miembros, sin chat) con ranking mensual e histórico; entrar por enlace o código, expulsar, regenerar código, traspaso al salir. Tests R19 y R28, concurrencia.
+- [x] Avisos con patrón outbox: feed en la app + push de Expo (solicitudes, «te han superado», récord batido). `app.scripts.send_notifications` reintenta.
+- [x] Enlaces `nemea://` (invitación, grupo, reto) con código para escribir a mano; el enlace abierto sin sesión se abre al entrar.
+- [x] Móvil: pestaña Amigos (Amigos · Grupos · Actividad, distintivo de no leídos), ranking de amigos, pantallas de grupo y perfil, pieza compartible de resultado (R29).
+- [ ] Aplicar la migración 0009 en Supabase y prueba manual de la Fase 7 (ver `docs/supabase/prueba-manual-fases-1-3.md` §7).
+- [ ] Push en dispositivo: build de desarrollo de EAS con `EAS_PROJECT_ID` y credenciales FCM/APNs.
+- [ ] Enlaces universales (https) cuando haya dominio (#14). Preferencias de avisos y horas de silencio (#31).
+- [ ] Programar `send_notifications` (cron del despliegue, Fase 9).
 
 ## Fase 8 · Monetización
 - [ ] IAP de monedas y suscripción Premium con verificación en servidor.

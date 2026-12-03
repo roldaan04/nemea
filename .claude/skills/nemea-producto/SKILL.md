@@ -41,7 +41,7 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 
 ### Ranking y temporadas
 - R18. El ranking competitivo se basa **exclusivamente** en puntos de Retos de Liga validados. Diamantes, XP, monedas y Premium no influyen.
-- R19. Rankings: mensual (temporada), histórico (acumulado), amigos/grupo privado (mismos puntos de Liga). Amigos llega en la Fase 7.
+- R19. Rankings: mensual (temporada), histórico (acumulado), amigos/grupo privado (mismos puntos de Liga). Amigos y grupos: hechos en la Fase 7 (ADR 0008).
 - R20. Temporada = 1 mes natural en hora de Madrid; la participación cuenta para la temporada en que se crea. El día 1 del mes siguiente es margen para validar; el día 2 a las 00:00 se congela (sus puntos ya no cambian) y se guarda la clasificación final. XP de fin de temporada al cerrarla (Fase 6). El historial queda visible (decisiones #1 y #12, ADR 0006).
 - R21. Puntuación provisional por participación de Liga, por puesto dentro del grupo **mismo reto + misma semana de Liga** con intentos validados (#4). Se recalcula con cada validación hasta congelar la temporada. Empates: comparten puesto y puntos (#5). Podio fijo aunque haya pocos participantes (#6):
 
@@ -80,8 +80,8 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 - R27. Ligas privadas (Premium) pueden dar recompensas internas (XP, diamantes, cosméticos, títulos) pero **no alteran el ranking global**.
 
 ### Social
-- R28. Grupos privados con ranking interno (mismos puntos de Liga), chat, comparativa, avisos de cambio de posición.
-- R29. Cada resultado validado puede convertirse en pieza compartible con deep link al reto («Jorge ha conseguido 217 toques. ¿Quieres superarle?»).
+- R28. Grupos privados con ranking interno (mismos puntos de Liga), comparativa y avisos de cambio de posición. Fase 7: 3 grupos por persona, 50 miembros, entrada por enlace o código. **Chat aplazado** (moderación y menores, #15).
+- R29. Cada resultado validado puede convertirse en pieza compartible con deep link al reto («Jorge ha conseguido 217 toques. ¿Quieres superarle?»). Solo resultados **validados**; el texto lleva enlace `nemea://` y, en invitaciones, también el código (WhatsApp no hace pulsables los esquemas propios).
 
 ## Validación y antitrampas
 - Flujo: reservar intento en API → grabar desde cámara → URL de subida firmada → subir directo a Storage → confirmar en API (tamaño, tipo, duración) → `pending` → validación (admin en fase 1; detección automática es aspiración futura) → `validated|rejected` → puntos/recompensas.
