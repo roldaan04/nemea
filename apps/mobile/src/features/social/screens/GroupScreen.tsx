@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { LogOut, Trash2, UserMinus, UsersRound } from 'lucide-react-native';
+import { LogOut, Trash2, UserMinus, UserPlus, UsersRound } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -28,6 +28,7 @@ import {
 } from '../api';
 import { CircleRanking, type CircleRankingState } from '../components/CircleRanking';
 import { InviteCard } from '../components/InviteCard';
+import { InviteFriendsSheet } from '../components/InviteFriendsSheet';
 import { UserRow } from '../components/UserRow';
 import { confirmAction } from '../confirm';
 import { groupInviteMessage } from '../links';
@@ -92,6 +93,7 @@ function GroupContent({
   onRefresh: () => void;
 }) {
   const [scope, setScope] = useState<CircleScope>('season');
+  const [inviting, setInviting] = useState(false);
   const ranking = useGroupRanking(group.id, scope);
   const rotate = useRotateGroupCode(group.id);
   const kick = useRemoveGroupMember(group.id);
@@ -155,6 +157,13 @@ function GroupContent({
         onRotate={group.is_owner ? () => rotate.mutate() : undefined}
         rotating={rotate.isPending}
       />
+      <Button
+        label="Invitar amigos"
+        icon={UserPlus}
+        variant="secondary"
+        onPress={() => setInviting(true)}
+        fullWidth
+      />
       <SectionHeader title="Miembros" />
       <View style={styles.list}>
         {group.members.map((member) => (
@@ -188,6 +197,7 @@ function GroupContent({
           <Button label="Borrar grupo" icon={Trash2} variant="destructive" onPress={askDelete} />
         ) : null}
       </View>
+      {inviting ? <InviteFriendsSheet group={group} onClose={() => setInviting(false)} /> : null}
     </Screen>
   );
 }

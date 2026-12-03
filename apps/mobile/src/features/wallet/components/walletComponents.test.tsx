@@ -1,9 +1,10 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { act, render, screen, userEvent } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
 
 import { achievement, celebration, record, wallet } from '../__fixtures__/wallet';
 import { AchievementsGrid } from './AchievementsGrid';
 import { CelebrationModal } from './CelebrationHost';
+import { LEVEL_STEP_MS, LevelJumpCounter } from './LevelJumpCounter';
 import { levelFraction, LevelProgress } from './LevelProgress';
 import { RecordsList } from './RecordsList';
 
@@ -56,6 +57,36 @@ describe('RecordsList', () => {
   });
 });
 
+// El contador se oculta al lector de pantalla (la tarjeta ya lo anuncia).
+const HIDDEN = { includeHiddenElements: true };
+
+describe('LevelJumpCounter', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('sube del 1 al 3 paso a paso y enseña la XP ganada', async () => {
+    await render(
+      <LevelJumpCounter jump={{ fromLevel: 1, toLevel: 3, xpGained: 300 }} reduceMotion={false} />,
+    );
+
+    expect(screen.getByText('Nivel 1', HIDDEN)).toBeOnTheScreen();
+    expect(screen.getByText('+300 XP', HIDDEN)).toBeOnTheScreen();
+    await act(() => jest.advanceTimersByTime(LEVEL_STEP_MS));
+    expect(screen.getByText('Nivel 2', HIDDEN)).toBeOnTheScreen();
+    await act(() => jest.advanceTimersByTime(LEVEL_STEP_MS * 5));
+    expect(screen.getByText('Nivel 3', HIDDEN)).toBeOnTheScreen();
+  });
+
+  it('con «reducir movimiento» muestra el nivel final sin animar', async () => {
+    await render(
+      <LevelJumpCounter jump={{ fromLevel: 1, toLevel: 3, xpGained: null }} reduceMotion />,
+    );
+
+    expect(screen.getByText('Nivel 3', HIDDEN)).toBeOnTheScreen();
+    expect(screen.queryByText(/XP/, HIDDEN)).toBeNull();
+  });
+});
+
 describe('CelebrationModal', () => {
   it('celebra con háptica y se cierra con el botón', async () => {
     const user = userEvent.setup();
@@ -63,7 +94,9 @@ describe('CelebrationModal', () => {
     await render(<CelebrationModal celebration={celebration()} onClose={onClose} />);
 
     expect(
-      screen.getByLabelText('Nivel 3. Sigue sumando XP con cada reto validado.'),
+      screen.getByLabelText(
+        'Nivel 3. Del nivel 1 al 3 con +300 XP. Sigue sumando XP con cada reto validado.',
+      ),
     ).toBeOnTheScreen();
     expect(Haptics.notificationAsync).toHaveBeenCalledWith('success');
     await user.press(screen.getByRole('button', { name: '¡Vamos!' }));

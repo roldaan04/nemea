@@ -14,6 +14,7 @@ export type GroupList = components['schemas']['GroupList'];
 export type GroupDetail = components['schemas']['GroupDetail'];
 export type GroupMember = components['schemas']['GroupMemberItem'];
 export type GroupInvitePreview = components['schemas']['GroupInvitePreview'];
+export type GroupInvitesResult = components['schemas']['GroupInvitesResult'];
 
 /** Segmentos de la pestaña Amigos (pantallas.md §7). */
 export type FriendsTab = 'friends' | 'groups' | 'activity';

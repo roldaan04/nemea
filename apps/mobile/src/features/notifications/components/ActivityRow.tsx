@@ -12,6 +12,7 @@ const KIND_ICON: Record<string, { icon: LucideIcon; color: TextColor }> = {
   friend_request: { icon: UserPlus, color: 'primary' },
   friend_accepted: { icon: UserPlus, color: 'primary' },
   group_joined: { icon: UsersRound, color: 'primary' },
+  group_invite: { icon: UserPlus, color: 'primary' },
   overtaken: { icon: Crown, color: 'ranking' },
   record_beaten: { icon: Medal, color: 'ranking' },
 };

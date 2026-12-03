@@ -12,6 +12,7 @@ import type {
   FriendshipResult,
   GroupDetail,
   GroupInvitePreview,
+  GroupInvitesResult,
   GroupList,
   InviteCode,
 } from './types';
@@ -275,5 +276,18 @@ export function useRotateGroupCode(groupId: string) {
         }),
       ),
     onSuccess: (group) => queryClient.setQueryData(socialKeys.group(groupId), group),
+  });
+}
+
+/** Avisa a amigos para que entren al grupo (un aviso por persona y código; lo filtra la API). */
+export function useInviteToGroup(groupId: string) {
+  return useMutation({
+    mutationFn: (userIds: string[]) =>
+      apiRequest<GroupInvitesResult>(() =>
+        api().POST('/groups/{group_id}/invites', {
+          params: { path: { group_id: groupId } },
+          body: { user_ids: userIds },
+        }),
+      ),
   });
 }

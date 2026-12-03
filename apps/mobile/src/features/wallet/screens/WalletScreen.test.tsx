@@ -26,7 +26,7 @@ const query = (overrides: Record<string, unknown>) =>
   }) as never;
 
 describe('WalletScreen', () => {
-  it('saldos, bonus de Liga y movimientos', async () => {
+  it('saldos, monedas semanales y movimientos', async () => {
     jest.mocked(useWallet).mockReturnValue(query({ data: wallet() }));
     jest.mocked(useMovements).mockReturnValue(
       query({
@@ -34,7 +34,7 @@ describe('WalletScreen', () => {
           movement(),
           movement({
             id: '30000000-0000-4000-8000-000000000002',
-            asset: 'coins_league_bonus',
+            asset: 'coins',
             delta: -150,
             reason: 'league_entry',
             challenge_title: 'Triples seguidos',
@@ -47,7 +47,7 @@ describe('WalletScreen', () => {
 
     expect(screen.getByRole('header', { name: 'Monedero' })).toBeOnTheScreen();
     expect(screen.getByLabelText(/1\.240.monedas/)).toBeOnTheScreen();
-    expect(screen.getByLabelText(/Bonus de Liga: te quedan 300 de 450/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/Monedas semanales: recibes 450 cada lunes/)).toBeOnTheScreen();
     expect(screen.getByLabelText(/Entrada de Liga, Triples seguidos/)).toBeOnTheScreen();
   });
 

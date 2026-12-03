@@ -11,7 +11,10 @@ export type UserRowProps = {
   user: UserSummary;
   /** Texto bajo el nombre; por defecto, `@usuario`. */
   detail?: string;
-  /** Acciones a la derecha (botones). Si hay `onPress` y no hay acciones, se muestra un chevron. */
+  /**
+   * Acciones a la derecha (botones). Sin acciones, `onPress` hace pulsable toda la fila (con
+   * chevron); con acciones, solo la parte de avatar y nombre, para no pisar los botones.
+   */
   actions?: ReactNode;
   onPress?: () => void;
   testID?: string;
@@ -19,7 +22,8 @@ export type UserRowProps = {
 
 /** Fila de persona: avatar · nombre · detalle · acciones. */
 export function UserRow({ user, detail, actions, onPress, testID }: UserRowProps) {
-  const content = (
+  const label = `${user.display_name}, @${user.username}`;
+  const identity = (
     <>
       <Avatar name={user.display_name} size="sm" />
       <View style={styles.text}>
@@ -30,7 +34,6 @@ export function UserRow({ user, detail, actions, onPress, testID }: UserRowProps
           {detail ?? `@${user.username}`}
         </AppText>
       </View>
-      {actions ?? (onPress ? <ChevronRight size={iconSize.md} color={colors.textMuted} /> : null)}
     </>
   );
   if (onPress && !actions) {
@@ -38,17 +41,31 @@ export function UserRow({ user, detail, actions, onPress, testID }: UserRowProps
       <Pressable
         testID={testID}
         accessibilityRole="button"
-        accessibilityLabel={`${user.display_name}, @${user.username}`}
+        accessibilityLabel={label}
         onPress={onPress}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
-        {content}
+        {identity}
+        <ChevronRight size={iconSize.md} color={colors.textMuted} />
       </Pressable>
     );
   }
   return (
     <View testID={testID} style={styles.row}>
-      {content}
+      {onPress ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityHint="Abre su perfil"
+          onPress={onPress}
+          style={({ pressed }) => [styles.identity, pressed && styles.pressed]}
+        >
+          {identity}
+        </Pressable>
+      ) : (
+        identity
+      )}
+      {actions}
     </View>
   );
 }
@@ -67,5 +84,12 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   pressed: { opacity: interaction.pressedOpacity },
+  identity: {
+    flex: 1,
+    minHeight: sizes.touchMin,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
+  },
   text: { flex: 1 },
 });

@@ -1,3 +1,4 @@
+import { formatWeekday } from '@/shared/util/date';
 import { formatNumber, NBSP } from '@/shared/util/format';
 
 import type { Attempt, Participation } from './types';
@@ -83,4 +84,21 @@ export function leagueStandingLabel(
     return 'Vas 1.º en este reto esta semana. Si otros te superan, tus puntos bajarán.';
   }
   return `Vas ${formatNumber(rank)}.º de ${formatNumber(field)} en este reto esta semana. Tus puntos pueden cambiar hasta que cierre la temporada.`;
+}
+
+/**
+ * Cuándo llegan las recompensas que dependen de la clasificación final de la semana (R15): los
+ * diamantes y, en Liga, la XP por puesto. `null` si ya se repartieron o aún no hay nada validado.
+ */
+export function rewardsPendingLabel(
+  participation: Pick<
+    Participation,
+    'mode' | 'best_result' | 'rewards_settled' | 'rewards_settle_at'
+  >,
+): string | null {
+  const { best_result: best, rewards_settled: settled, rewards_settle_at: at } = participation;
+  if (settled || best === null || at == null) return null;
+  const what =
+    participation.mode === 'league' ? 'Los diamantes y la XP por puesto' : 'Los diamantes';
+  return `${what} se reparten al cerrar la semana, el ${formatWeekday(at)}, con la clasificación final.`;
 }

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ArrowLeft, Coins, Gem, Star, Trophy } from 'lucide-react-native';
+import { ArrowLeft, CalendarClock, Coins, Gem, Star } from 'lucide-react-native';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,7 +16,7 @@ import { MovementRow } from '../components/MovementRow';
 import type { Wallet } from '../types';
 
 /**
- * Monedero: saldos, nivel, bonus de Liga de la semana y movimientos legibles (pantallas.md).
+ * Monedero: saldos, nivel, monedas semanales y movimientos legibles (pantallas.md, ADR 0009).
  * Todo lo calcula el backend; aquí solo se muestra.
  */
 export function WalletScreen() {
@@ -141,25 +141,24 @@ function WalletSummary({ wallet, back }: { wallet: Wallet; back: ReactNode }) {
       </View>
       <LevelProgress wallet={wallet} />
       <View
-        style={styles.bonus}
+        style={styles.weekly}
         accessible
         accessibilityRole="text"
         accessibilityLabel={
-          `Bonus de Liga: te quedan ${wallet.league_bonus_remaining} de ${wallet.league_bonus_total} ` +
-          `monedas esta semana. Se renueva el ${formatWeekday(wallet.league_bonus_resets_at)}.`
+          `Monedas semanales: recibes ${wallet.weekly_coins} cada lunes. ` +
+          `Las próximas llegan el ${formatWeekday(wallet.weekly_coins_next_at)}.`
         }
       >
-        <View style={styles.bonusHeader}>
-          <Trophy size={iconSize.md} color={colors.ranking} />
-          <AppText variant="h3">Bonus de Liga</AppText>
+        <View style={styles.weeklyHeader}>
+          <CalendarClock size={iconSize.md} color={colors.coins} />
+          <AppText variant="h3">Monedas semanales</AppText>
           <AppText variant="bodyStrong" color="coins" tabular style={styles.right}>
-            {formatNumber(wallet.league_bonus_remaining)} /{' '}
-            {formatNumber(wallet.league_bonus_total)}
+            +{formatNumber(wallet.weekly_coins)}
           </AppText>
         </View>
         <AppText variant="label" color="textMuted">
-          Paga tus entradas de Liga sin tocar tus monedas. Lo que sobre caduca y se renueva el{' '}
-          {formatWeekday(wallet.league_bonus_resets_at)}.
+          Llegan cada lunes a tu saldo y cubren tus 3 retos de Liga. Las próximas, el{' '}
+          {formatWeekday(wallet.weekly_coins_next_at)}.
         </AppText>
       </View>
       <AppText variant="h3" accessibilityRole="header">
@@ -181,12 +180,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tiles: { flexDirection: 'row', gap: space[2] },
-  bonus: {
+  weekly: {
     gap: space[2],
     padding: space[4],
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
   },
-  bonusHeader: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  weeklyHeader: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   right: { marginLeft: 'auto' },
 });

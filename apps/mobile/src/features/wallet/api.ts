@@ -32,7 +32,7 @@ export function invalidateWallet(queryClient: QueryClient) {
 
 export const fetchWallet = () => apiRequest<Wallet>(() => api().GET('/me/wallet'));
 
-/** Monedas, diamantes, XP/nivel y bonus de Liga de la semana. */
+/** Monedas, diamantes, XP/nivel y monedas semanales. */
 export function useWallet() {
   return useQuery({ queryKey: walletKeys.wallet(), queryFn: fetchWallet });
 }

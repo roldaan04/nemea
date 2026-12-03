@@ -37,7 +37,7 @@ describe('celebraciones', () => {
     expect(content.body).toBe(`En 100 m: 13,50${NBSP}s. Ahora a por el siguiente.`);
   });
 
-  it('logro con sus recompensas', () => {
+  it('logro: solo XP, aunque un payload antiguo traiga diamantes', () => {
     const content = celebrationContent(
       celebration({
         kind: 'achievement',
@@ -47,8 +47,23 @@ describe('celebraciones', () => {
     expect(content).toEqual({
       kind: 'achievement',
       title: 'Primer podio',
-      body: `Logro desbloqueado: +100 XP y +25${NBSP}diamantes.`,
+      body: 'Logro desbloqueado: +100 XP.',
     });
+  });
+
+  it('subida de varios niveles: un solo aviso con el salto entero y la XP ganada', () => {
+    const content = celebrationContent(celebration());
+    expect(content.title).toBe('Nivel 3');
+    expect(content.body).toBe(
+      'Del nivel 1 al 3 con +300 XP. Sigue sumando XP con cada reto validado.',
+    );
+    expect(content.levelJump).toEqual({ fromLevel: 1, toLevel: 3, xpGained: 300 });
+  });
+
+  it('subida de nivel antigua sin from_level: se asume un nivel', () => {
+    const content = celebrationContent(celebration({ payload: { level: 4 } }));
+    expect(content.body).toBe('Subes al nivel 4. Sigue sumando XP con cada reto validado.');
+    expect(content.levelJump).toEqual({ fromLevel: 3, toLevel: 4, xpGained: null });
   });
 
   it('fin de temporada con puesto y XP', () => {

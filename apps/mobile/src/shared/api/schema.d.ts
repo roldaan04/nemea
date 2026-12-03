@@ -342,8 +342,8 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Perfil de un amigo
-     * @description Nivel, puntos de la temporada actual e históricos y récords validados. Nunca vídeos.
+     * Perfil de un amigo o de quien te ha pedido amistad
+     * @description Nivel, puntos de la temporada actual e históricos y récords validados. Nunca vídeos. También para quien te ha enviado una solicitud pendiente (`relationship`), para que decidas si aceptas; una solicitud que tú has enviado no da acceso.
      */
     get: operations['get_friend_profile'];
     put?: never;
@@ -443,6 +443,26 @@ export interface paths {
     put?: never;
     /** Regenerar el código del grupo */
     post: operations['rotate_group_code'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/groups/{group_id}/invites': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Invitar a amigos al grupo
+     * @description Cada amigo recibe un aviso con el enlace del grupo para entrar con «Unirme». Solo amigos que aún no son miembros; un aviso por persona y código.
+     */
+    post: operations['invite_to_group'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1050,9 +1070,10 @@ export interface components {
       description: string;
       /** Key */
       key: string;
-      /** Reward Diamonds */
-      reward_diamonds: number;
-      /** Reward Xp */
+      /**
+       * Reward Xp
+       * @description Los logros solo dan XP (R25, economy-v2)
+       */
       reward_xp: number;
       /** Title */
       title: string;
@@ -1237,7 +1258,7 @@ export interface components {
       challenge_id: string;
       /**
        * Coins
-       * @description Tus monedas generales (pagan los Libres, R13)
+       * @description Tus monedas: pagan Liga y Libres (R11, R13)
        * @default 0
        */
       coins: number;
@@ -1249,12 +1270,6 @@ export interface components {
       entry_cost_coins: number;
       free: components['schemas']['ModeAvailability'];
       league: components['schemas']['ModeAvailability'];
-      /**
-       * League Bonus Remaining
-       * @description Bonus de Liga que te queda esta semana (paga la Liga, R11)
-       * @default 0
-       */
-      league_bonus_remaining: number;
       /**
        * League Resets At
        * Format: date-time
@@ -1492,6 +1507,12 @@ export interface components {
        * @description Récords validados, en orden del catálogo
        */
       records: components['schemas']['RecordResponse'][];
+      /**
+       * Relationship
+       * @description `incoming_request`: aún no sois amigos; te ha enviado una solicitud pendiente
+       * @enum {string}
+       */
+      relationship: 'friend' | 'incoming_request';
       /** Season Id */
       season_id: string;
       /** Season Points */
@@ -1584,6 +1605,22 @@ export interface components {
       /** Name */
       name: string;
       owner: components['schemas']['UserSummary'];
+    };
+    /** GroupInvitesCreate */
+    GroupInvitesCreate: {
+      /**
+       * User Ids
+       * @description Amigos a los que avisar
+       */
+      user_ids: string[];
+    };
+    /** GroupInvitesResult */
+    GroupInvitesResult: {
+      /**
+       * Invited
+       * @description A quién se ha avisado ahora. No incluye a quien ya era miembro, ya tenía el aviso con este código o no es tu amigo.
+       */
+      invited: string[];
     };
     /** GroupList */
     GroupList: {
@@ -1736,7 +1773,7 @@ export interface components {
       available: boolean;
       /**
        * Reason
-       * @description Liga: `challenge_unavailable`, `not_eligible`, `already_used_this_week` o `slots_exhausted`. Libre: `challenge_unavailable`, `participation_active` o `insufficient_coins`. Puede crecer.
+       * @description Liga: `challenge_unavailable`, `not_eligible`, `already_used_this_week`, `slots_exhausted` o `insufficient_coins`. Libre: `challenge_unavailable`, `participation_active` o `insufficient_coins`. Puede crecer.
        */
       reason: string | null;
     };
@@ -1744,7 +1781,7 @@ export interface components {
     Movement: {
       /**
        * Asset
-       * @description `coins`, `coins_league_bonus`, `diamonds` o `xp`
+       * @description `coins`, `diamonds` o `xp` (y `coins_league_bonus` en movimientos antiguos)
        */
       asset: string;
       /** Challenge Title */
@@ -1763,7 +1800,7 @@ export interface components {
       id: string;
       /**
        * Reason
-       * @description `welcome`, `weekly_activity`, `league_weekly_bonus`, `league_entry`, `free_entry`, `participation_xp`, `league_position_xp`, `league_diamonds`, `free_diamonds`, `achievement` o `season_end_xp`. Puede crecer.
+       * @description `welcome`, `weekly_coins`, `weekly_activity`, `league_entry`, `free_entry`, `participation_xp`, `league_position_xp`, `league_diamonds`, `free_diamonds`, `achievement` o `season_end_xp` (y `league_weekly_bonus` en movimientos antiguos). Puede crecer.
        */
       reason: string;
       /** Season Id */
@@ -1861,7 +1898,7 @@ export interface components {
       created_at: string;
       /**
        * Diamonds Earned
-       * @description Diamantes ganados (R15). En Liga pueden ajustarse hasta congelar.
+       * @description Diamantes ganados (R15). Se reparten al cerrar la semana; después solo suben.
        * @default 0
        */
       diamonds_earned: number;
@@ -1902,6 +1939,17 @@ export interface components {
        * @enum {string}
        */
       mode: 'league' | 'free';
+      /**
+       * Rewards Settle At
+       * @description Cuándo se reparten diamantes y XP de puesto (cierre de la semana, lunes + 24 h). Nulo hasta que se valide algún intento.
+       */
+      rewards_settle_at?: string | null;
+      /**
+       * Rewards Settled
+       * @description Ya se repartieron los diamantes y la XP de puesto
+       * @default false
+       */
+      rewards_settled: boolean;
       /**
        * Slot
        * @description Hueco de Liga (1–3); nulo en Libres
@@ -2247,22 +2295,6 @@ export interface components {
        */
       diamonds: number;
       /**
-       * League Bonus Remaining
-       * @description Bonus de Liga que queda esta semana
-       */
-      league_bonus_remaining: number;
-      /**
-       * League Bonus Resets At
-       * Format: date-time
-       * @description Cuándo caduca y se renueva el bonus
-       */
-      league_bonus_resets_at: string;
-      /**
-       * League Bonus Total
-       * @description Bonus de Liga semanal (R11)
-       */
-      league_bonus_total: number;
-      /**
        * League Week Start
        * Format: date
        */
@@ -2282,6 +2314,17 @@ export interface components {
        * @description XP con la que empieza el siguiente nivel
        */
       next_level_xp: number;
+      /**
+       * Weekly Coins
+       * @description Monedas que se suman cada semana de Liga (R11, economy-v2); cubren la Liga
+       */
+      weekly_coins: number;
+      /**
+       * Weekly Coins Next At
+       * Format: date-time
+       * @description Cuándo llegan las próximas monedas semanales (lunes 00:00, hora de Madrid)
+       */
+      weekly_coins_next_at: string;
       /** Xp */
       xp: number;
     };
@@ -4056,6 +4099,77 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+      /** @description Demasiadas peticiones */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  invite_to_group: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        group_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GroupInvitesCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GroupInvitesResult'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Demasiadas peticiones */

@@ -10,6 +10,7 @@ import { colors, iconSize, motion, radius, screenPadding, space } from '@/shared
 import { useCelebrations, useMarkCelebrationSeen } from '../api';
 import { celebrationContent, type CelebrationContent } from '../format';
 import type { Celebration } from '../types';
+import { LevelJumpCounter } from './LevelJumpCounter';
 
 const VISUALS: Readonly<
   Record<CelebrationContent['kind'], { icon: LucideIcon; color: TextColor }>
@@ -24,7 +25,8 @@ const VISUALS: Readonly<
 /**
  * Muestra, de una en una, las celebraciones pendientes que guarda el backend (récord, logro,
  * nivel, fin de temporada): es el único sitio con animación especial y háptica `success`
- * (nemea-design §7). Con «reducir movimiento», solo fundido. Al cerrarla se marca como vista.
+ * (nemea-design §7). Una subida de varios niveles llega como UNA celebración y se anima el salto
+ * entero con la XP ganada. Con «reducir movimiento», solo fundido. Al cerrarla se marca como vista.
  */
 export function CelebrationHost({ enabled }: { enabled: boolean }) {
   const celebrations = useCelebrations(enabled);
@@ -80,9 +82,13 @@ export function CelebrationModal({
           <Animated.View style={[styles.badge, { transform: [{ scale }] }]}>
             <Icon size={iconSize.xl} color={colors[color]} />
           </Animated.View>
-          <AppText variant="h1" style={styles.center}>
-            {content.title}
-          </AppText>
+          {content.levelJump ? (
+            <LevelJumpCounter jump={content.levelJump} reduceMotion={reduceMotion} />
+          ) : (
+            <AppText variant="h1" style={styles.center}>
+              {content.title}
+            </AppText>
+          )}
           <AppText color="textMuted" style={styles.center}>
             {content.body}
           </AppText>

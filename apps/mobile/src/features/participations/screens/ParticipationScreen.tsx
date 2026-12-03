@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Gem, Medal, Repeat, SearchX, Share2, Star, Trophy } from 'lucide-react-native';
+import { ArrowLeft, Medal, Repeat, SearchX, Share2, Trophy } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,11 +19,12 @@ import {
 } from '@/shared/components';
 import { colors, iconSize, radius, screenPadding, sizes, space, typography } from '@/shared/theme';
 import { formatWeekday } from '@/shared/util/date';
-import { formatNumber, pluralize } from '@/shared/util/format';
+import { formatNumber } from '@/shared/util/format';
 import { isUuid } from '@/shared/util/uuid';
 
 import { useParticipation } from '../api';
 import { AttemptActions } from '../components/AttemptActions';
+import { ParticipationRewards } from '../components/ParticipationRewards';
 import {
   attemptOutcomeLabel,
   attemptsUsedLabel,
@@ -145,24 +146,7 @@ function ParticipationView({
             {leagueStandingLabel(participation)}
           </AppText>
         ) : null}
-        {participation.xp_earned > 0 || participation.diamonds_earned > 0 ? (
-          <View style={styles.tiles} testID="participation-rewards">
-            <StatTile
-              icon={Star}
-              iconColor="xp"
-              value={`+${formatNumber(participation.xp_earned)}`}
-              label="XP ganada"
-              accessibilityLabel={`Has ganado ${participation.xp_earned} de experiencia`}
-            />
-            <StatTile
-              icon={Gem}
-              iconColor="diamonds"
-              value={`+${formatNumber(participation.diamonds_earned)}`}
-              label="Diamantes"
-              accessibilityLabel={`Has ganado ${pluralize(participation.diamonds_earned, 'diamante', 'diamantes')}`}
-            />
-          </View>
-        ) : null}
+        <ParticipationRewards participation={participation} />
         {participation.attempts.map((attempt) => (
           <AppText key={attempt.id} color="textMuted">
             {`Intento ${attempt.number} · ${attemptOutcomeLabel(

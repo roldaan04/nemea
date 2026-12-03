@@ -6,7 +6,8 @@ import type { Celebration, Movement } from './types';
 const REASON_LABELS: Readonly<Record<string, string>> = {
   welcome: 'Bienvenida',
   weekly_activity: 'Actividad semanal',
-  league_weekly_bonus: 'Bonus de Liga semanal',
+  weekly_coins: 'Monedas semanales',
+  league_weekly_bonus: 'Bonus de Liga semanal (antiguo)',
   league_entry: 'Entrada de Liga',
   free_entry: 'Entrada Libre',
   participation_xp: 'Reto validado',
@@ -53,15 +54,45 @@ export function movementAmountLabel(movement: Pick<Movement, 'asset' | 'delta'>)
   return `${sign}${pluralize(Math.abs(movement.delta), singular, plural)}`;
 }
 
+export type LevelJump = { fromLevel: number; toLevel: number; xpGained: number | null };
+
 export type CelebrationContent = {
   kind: 'record' | 'achievement' | 'level_up' | 'season_end' | 'other';
   title: string;
   body: string;
+  /** Solo `level_up`: de qué nivel a cuál se sube, para animar el salto entero. */
+  levelJump?: LevelJump;
 };
 
 const asNumber = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) ? value : null;
 const asText = (value: unknown): string | null => (typeof value === 'string' ? value : null);
+
+function levelUpContent(payload: Celebration['payload']): CelebrationContent {
+  const level = asNumber(payload.level);
+  if (level === null) {
+    return {
+      kind: 'level_up',
+      title: 'Subes de nivel',
+      body: 'Sigue sumando XP con cada reto validado.',
+    };
+  }
+  // Una celebración guardada antes de la v2 no trae `from_level`: se asume un solo nivel.
+  const reported = asNumber(payload.from_level);
+  const fromLevel = reported !== null && reported < level ? reported : level - 1;
+  const xpGained = asNumber(payload.xp_gained);
+  const xp = xpGained ? ` con +${formatNumber(xpGained)} XP` : '';
+  const jump =
+    level - fromLevel > 1
+      ? `Del nivel ${formatNumber(fromLevel)} al ${formatNumber(level)}${xp}.`
+      : `Subes al nivel ${formatNumber(level)}${xp}.`;
+  return {
+    kind: 'level_up',
+    title: `Nivel ${formatNumber(level)}`,
+    body: `${jump} Sigue sumando XP con cada reto validado.`,
+    levelJump: { fromLevel, toLevel: level, xpGained },
+  };
+}
 
 /**
  * Texto de una celebración a partir de su `payload` (JSON libre de la API). Se valida campo a
@@ -82,31 +113,16 @@ export function celebrationContent(celebration: Celebration): CelebrationContent
       };
     }
     case 'achievement': {
-      const rewards = [
-        asNumber(payload.reward_xp)
-          ? `+${formatNumber(asNumber(payload.reward_xp) ?? 0)} XP`
-          : null,
-        asNumber(payload.reward_diamonds)
-          ? `+${pluralize(asNumber(payload.reward_diamonds) ?? 0, 'diamante', 'diamantes')}`
-          : null,
-      ].filter((item): item is string => item !== null);
+      // Los logros solo dan XP (economía v2, ADR 0009).
+      const xp = asNumber(payload.reward_xp);
       return {
         kind: 'achievement',
         title: asText(payload.title) ?? 'Logro desbloqueado',
-        body:
-          rewards.length > 0
-            ? `Logro desbloqueado: ${rewards.join(' y ')}.`
-            : 'Logro desbloqueado.',
+        body: xp ? `Logro desbloqueado: +${formatNumber(xp)} XP.` : 'Logro desbloqueado.',
       };
     }
-    case 'level_up': {
-      const level = asNumber(payload.level);
-      return {
-        kind: 'level_up',
-        title: level === null ? 'Subes de nivel' : `Nivel ${formatNumber(level)}`,
-        body: 'Sigue sumando XP con cada reto validado.',
-      };
-    }
+    case 'level_up':
+      return levelUpContent(payload);
     case 'season_end': {
       const rank = asNumber(payload.rank);
       const players = asNumber(payload.players);

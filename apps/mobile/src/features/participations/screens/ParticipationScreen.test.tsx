@@ -137,12 +137,38 @@ describe('ParticipationScreen', () => {
   });
 
   it('muestra la XP y los diamantes ganados', async () => {
-    given({ data: participation({ best_result: 30, xp_earned: 100, diamonds_earned: 47 }) });
+    given({
+      data: participation({
+        best_result: 30,
+        xp_earned: 100,
+        diamonds_earned: 47,
+        rewards_settle_at: '2026-12-07T23:00:00Z',
+        rewards_settled: true,
+      }),
+    });
 
     await render(<ParticipationScreen />);
 
     expect(screen.getByLabelText('Has ganado 100 de experiencia')).toBeOnTheScreen();
     expect(screen.getByLabelText(/Has ganado 47.diamantes/)).toBeOnTheScreen();
+  });
+
+  it('validado pero sin cerrar la semana: dice cuándo llegan los diamantes', async () => {
+    given({
+      data: participation({
+        best_result: 30,
+        xp_earned: 50,
+        rewards_settle_at: '2026-12-07T23:00:00Z',
+        rewards_settled: false,
+      }),
+    });
+
+    await render(<ParticipationScreen />);
+
+    expect(screen.getByLabelText('Diamantes: aún por repartir')).toBeOnTheScreen();
+    expect(screen.getByTestId('rewards-pending')).toHaveTextContent(
+      'Los diamantes y la XP por puesto se reparten al cerrar la semana, el martes, con la clasificación final.',
+    );
   });
 
   it('sin recompensas aún, no muestra el bloque', async () => {

@@ -9,10 +9,9 @@ export function wallet(overrides: Partial<Wallet> = {}): Wallet {
     level: 2,
     level_xp: 100,
     next_level_xp: 300,
-    league_bonus_total: 450,
-    league_bonus_remaining: 300,
+    weekly_coins: 450,
     league_week_start: '2026-11-30',
-    league_bonus_resets_at: '2026-12-06T23:00:00Z',
+    weekly_coins_next_at: '2026-12-06T23:00:00Z',
     ...overrides,
   };
 }
@@ -36,7 +35,6 @@ export function achievement(overrides: Partial<Achievement> = {}): Achievement {
     title: 'Primer reto',
     description: 'Te validan tu primer reto.',
     reward_xp: 50,
-    reward_diamonds: 0,
     unlocked_at: null,
     ...overrides,
   };
@@ -58,7 +56,7 @@ export function celebration(overrides: Partial<Celebration> = {}): Celebration {
   return {
     id: '40000000-0000-4000-8000-000000000001',
     kind: 'level_up',
-    payload: { level: 3 },
+    payload: { from_level: 1, level: 3, xp_gained: 300 },
     created_at: '2026-12-02T11:00:00Z',
     ...overrides,
   };

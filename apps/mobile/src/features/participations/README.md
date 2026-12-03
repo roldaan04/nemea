@@ -4,16 +4,16 @@
 y la pantalla de cada participación. El backend decide huecos, disponibilidad y estados (ADR
 0004); el móvil solo los muestra.
 
-| Archivo                                                        | Papel                                                                                                                                                       |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `api.ts`                                                       | `useLeagueWeek`, `useChallengeAvailability`, `useMyParticipations` (paginado), `useParticipation`, `useCreateParticipation` y `applyParticipation` (caché). |
-| `idempotency.ts`                                               | `useIntentKey`: una clave por intención (al abrir la confirmación), reutilizada en reintentos y dobles toques.                                              |
-| `format.ts`                                                    | Resultado legible (`30 triples`, `11,95 s`) y etiquetas tolerantes de estados.                                                                              |
-| `components/ConfirmParticipationSheet.tsx`                     | Liga o Libre, con la regla irreversible explicada, coste (Liga del bonus, Libre de tus monedas), motivos de bloqueo, calentamiento y seguridad.             |
-| `components/StartChallengeFooter.tsx`                          | Acción del detalle: «Continuar intento», «Continuar reto», «Comenzar reto» o bloqueo explicado.                                                             |
-| `components/ParticipationCard.tsx`, `MyParticipationsList.tsx` | «Mis retos», con «Continuar intento» si hay uno en curso.                                                                                                   |
-| `screens/ParticipationScreen.tsx`                              | `/participations/[id]`: estado, intentos con su validación, mejor validado y «Empezar/Continuar intento».                                                   |
-| `__fixtures__/participations.ts`                               | Datos de ejemplo con la forma del contrato. Solo para tests.                                                                                                |
+| Archivo                                                        | Papel                                                                                                                                                                                         |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api.ts`                                                       | `useLeagueWeek`, `useChallengeAvailability`, `useMyParticipations` (paginado), `useParticipation`, `useCreateParticipation` y `applyParticipation` (caché).                                   |
+| `idempotency.ts`                                               | `useIntentKey`: una clave por intención (al abrir la confirmación), reutilizada en reintentos y dobles toques.                                                                                |
+| `format.ts`                                                    | Resultado legible (`30 triples`, `11,95 s`) y etiquetas tolerantes de estados.                                                                                                                |
+| `components/ConfirmParticipationSheet.tsx`                     | Liga o Libre, con la regla irreversible explicada, coste (ambas de tus monedas; sin saldo, `insufficient_coins`), motivos de bloqueo, calentamiento y seguridad.                              |
+| `components/StartChallengeFooter.tsx`                          | Acción del detalle: «Continuar intento», «Continuar reto», «Comenzar reto» o bloqueo explicado.                                                                                               |
+| `components/ParticipationCard.tsx`, `MyParticipationsList.tsx` | «Mis retos», con «Continuar intento» si hay uno en curso.                                                                                                                                     |
+| `screens/ParticipationScreen.tsx`                              | `/participations/[id]`: estado, intentos con su validación, mejor validado, recompensas (`ParticipationRewards`: diamantes y XP de puesto al cerrar la semana) y «Empezar/Continuar intento». |
+| `__fixtures__/participations.ts`                               | Datos de ejemplo con la forma del contrato. Solo para tests.                                                                                                                                  |
 
 **Reglas que refleja (las aplica la API):**
 

@@ -73,7 +73,7 @@ function SheetBody({
             description={
               `Puntúa para el ranking. Consume 1 de tus ${availability.league_slots_total} ` +
               `huecos semanales y no se puede deshacer. Te quedan ${remaining}. ` +
-              leagueCostLine(availability)
+              entryCostLine(availability)
             }
             unavailableReason={league.available ? null : leagueReason(availability)}
             selected={mode === 'league'}
@@ -83,7 +83,7 @@ function SheetBody({
             title="Libre"
             description={
               'No puntúa para el ranking y no gasta huecos: juégalo cuando quieras. ' +
-              freeCostLine(availability)
+              entryCostLine(availability)
             }
             unavailableReason={free.available ? null : freeReason(free.reason, availability)}
             selected={mode === 'free'}
@@ -162,23 +162,21 @@ export function leagueReason(availability: ChallengeAvailability): string {
       return 'Este reto es solo libre: no puntúa para el ranking.';
     case 'challenge_unavailable':
       return 'Este reto ya no admite participaciones nuevas.';
+    case 'insufficient_coins':
+      return (
+        `Necesitas ${pluralize(availability.entry_cost_coins, 'moneda', 'monedas')} y tienes ` +
+        `${formatNumber(availability.coins)}. Cada lunes recibes monedas nuevas.`
+      );
     default:
       return 'No está disponible como Liga ahora mismo.';
   }
 }
 
-/** Coste de Liga: sale del bonus semanal reservado, nunca de tus monedas (R11). */
-export function leagueCostLine(availability: ChallengeAvailability): string {
-  const cost = availability.entry_cost_coins;
-  if (cost <= 0) return 'Entrada gratuita.';
-  return (
-    `Entrada: ${pluralize(cost, 'moneda', 'monedas')} del bonus de Liga ` +
-    `(te quedan ${formatNumber(availability.league_bonus_remaining)}); tus monedas no se tocan.`
-  );
-}
-
-/** Coste de Libre: sale de tus monedas (R13). */
-export function freeCostLine(availability: ChallengeAvailability): string {
+/**
+ * Coste de una entrada, de Liga (R11) o Libre (R13): ambas se pagan de tus monedas. Las
+ * monedas semanales cubren de sobra tus 3 entradas de Liga.
+ */
+export function entryCostLine(availability: ChallengeAvailability): string {
   const cost = availability.entry_cost_coins;
   if (cost <= 0) return 'Entrada gratuita.';
   return (

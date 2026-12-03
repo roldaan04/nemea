@@ -31,6 +31,8 @@ jest.mock('../api', () => ({
   useRemoveGroupMember: jest.fn(),
   useLeaveGroup: jest.fn(),
   useDeleteGroup: jest.fn(),
+  useFriends: jest.fn(() => ({ isPending: true })),
+  useInviteToGroup: jest.fn(() => ({ isSuccess: false, isError: false, isPending: false })),
 }));
 
 const OWNER = user();
@@ -121,6 +123,16 @@ describe('GroupScreen (R28)', () => {
     expect(screen.queryByRole('button', { name: 'Nuevo código' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Borrar grupo' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Expulsar' })).toBeNull();
+  });
+
+  it('cualquier miembro puede abrir «Invitar amigos»', async () => {
+    const u = userEvent.setup();
+    givenGroup({ data: detail({ is_owner: false }) });
+    await render(<GroupScreen />);
+
+    await u.press(screen.getByRole('button', { name: 'Invitar amigos' }));
+
+    expect(screen.getByRole('header', { name: 'Invitar amigos' })).toBeOnTheScreen();
   });
 
   it('el ranking pide el periodo elegido', async () => {

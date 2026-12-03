@@ -9,8 +9,18 @@ import type { FriendRequests } from '../types';
 
 import { UserRow } from './UserRow';
 
-/** Solicitudes recibidas (aceptar/rechazar) y enviadas (cancelar). No pinta nada si no hay. */
-export function RequestsSection({ requests }: { requests: FriendRequests }) {
+/**
+ * Solicitudes recibidas (aceptar/rechazar, y ver el perfil de quien la envía) y enviadas
+ * (cancelar). No pinta nada si no hay.
+ */
+export function RequestsSection({
+  requests,
+  onOpen,
+}: {
+  requests: FriendRequests;
+  /** Abre el perfil de quien te ha pedido amistad (la API lo permite mientras esté pendiente). */
+  onOpen: (userId: string) => void;
+}) {
   const accept = useAcceptFriendRequest();
   const drop = useDropFriendRequest();
   if (requests.incoming.length === 0 && requests.outgoing.length === 0) return null;
@@ -24,6 +34,7 @@ export function RequestsSection({ requests }: { requests: FriendRequests }) {
             <UserRow
               key={user.user_id}
               user={user}
+              onPress={() => onOpen(user.user_id)}
               actions={
                 <View style={styles.actions}>
                   <Button

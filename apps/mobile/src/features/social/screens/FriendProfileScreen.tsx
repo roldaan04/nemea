@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ban, ChartColumn, Star, Trophy, UserMinus, UserX } from 'lucide-react-native';
+import { Ban, ChartColumn, Check, Star, Trophy, UserMinus, UserX, X } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { RecordsList } from '@/features/wallet/components/RecordsList';
@@ -19,11 +19,20 @@ import {
 import { space } from '@/shared/theme';
 import { formatNumber } from '@/shared/util/format';
 
-import { useBlockUser, useFriendProfile, useRemoveFriend } from '../api';
+import {
+  useAcceptFriendRequest,
+  useBlockUser,
+  useDropFriendRequest,
+  useFriendProfile,
+  useRemoveFriend,
+} from '../api';
 import { confirmAction } from '../confirm';
 import { useGoBack } from '../navigation';
 
-/** Perfil de un amigo: nivel, puntos y récords validados; nunca vídeos (ADR 0008). */
+/**
+ * Perfil de un amigo, o de quien te ha pedido amistad (para decidir si aceptas): nivel, puntos y
+ * récords validados; nunca vídeos (ADR 0008).
+ */
 export function FriendProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const goBack = useGoBack();
@@ -31,6 +40,8 @@ export function FriendProfileScreen() {
   const profile = useFriendProfile(id);
   const remove = useRemoveFriend();
   const block = useBlockUser();
+  const accept = useAcceptFriendRequest();
+  const decline = useDropFriendRequest();
 
   if (profile.isPending) {
     return (
@@ -48,8 +59,8 @@ export function FriendProfileScreen() {
       <Screen onBack={goBack}>
         <EmptyState
           icon={UserX}
-          title="Ya no sois amigos"
-          message="Solo puedes ver el perfil competitivo de tus amigos."
+          title="No podéis ver vuestros perfiles"
+          message="Solo ves el perfil competitivo de tus amigos y de quien te pide amistad."
           action={{ label: 'Ver mis amigos', onPress: () => router.replace('/friends') }}
         />
       </Screen>
@@ -66,7 +77,8 @@ export function FriendProfileScreen() {
     );
   }
 
-  const { user, level, season_points, all_time_points, records } = profile.data;
+  const { user, level, season_points, all_time_points, records, relationship } = profile.data;
+  const isRequest = relationship === 'incoming_request';
   const askRemove = () =>
     confirmAction({
       title: `¿Quitar a @${user.username}?`,
@@ -78,7 +90,9 @@ export function FriendProfileScreen() {
   const askBlock = () =>
     confirmAction({
       title: `¿Bloquear a @${user.username}?`,
-      message: 'Dejaréis de ser amigos y no podrá enviarte solicitudes ni avisos.',
+      message: isRequest
+        ? 'Se descarta su solicitud y no podrá enviarte otras ni avisos.'
+        : 'Dejaréis de ser amigos y no podrá enviarte solicitudes ni avisos.',
       confirmLabel: 'Bloquear',
       onConfirm: () => block.mutate(user.user_id, { onSuccess: goBack }),
     });
@@ -94,6 +108,11 @@ export function FriendProfileScreen() {
           {user.display_name}
         </AppText>
         <AppText color="textMuted">@{user.username}</AppText>
+        {isRequest ? (
+          <AppText variant="label" color="primary" testID="incoming-request">
+            Te ha pedido amistad. ¿Aceptas el reto?
+          </AppText>
+        ) : null}
       </View>
       <View style={styles.stats}>
         <StatTile icon={Star} iconColor="xp" value={formatNumber(level)} label="Nivel" />
@@ -116,13 +135,32 @@ export function FriendProfileScreen() {
         emptyText="Todavía no tiene récords validados. Buen momento para marcarle el camino."
       />
       <View style={styles.actions}>
-        <Button
-          label="Quitar amigo"
-          icon={UserMinus}
-          variant="ghost"
-          onPress={askRemove}
-          loading={remove.isPending}
-        />
+        {isRequest ? (
+          <>
+            <Button
+              label="Rechazar"
+              icon={X}
+              variant="ghost"
+              onPress={() => decline.mutate(user.user_id, { onSuccess: goBack })}
+              loading={decline.isPending}
+            />
+            <Button
+              label="Aceptar"
+              icon={Check}
+              variant="secondary"
+              onPress={() => accept.mutate(user.user_id)}
+              loading={accept.isPending}
+            />
+          </>
+        ) : (
+          <Button
+            label="Quitar amigo"
+            icon={UserMinus}
+            variant="ghost"
+            onPress={askRemove}
+            loading={remove.isPending}
+          />
+        )}
         <Button
           label="Bloquear"
           icon={Ban}

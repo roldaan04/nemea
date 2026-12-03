@@ -42,7 +42,12 @@ export function FriendsSection() {
         />
       ) : null}
       <AddFriendForm />
-      {requests.data ? <RequestsSection requests={requests.data} /> : null}
+      {requests.data ? (
+        <RequestsSection
+          requests={requests.data}
+          onOpen={(id) => router.push({ pathname: '/users/[id]', params: { id } })}
+        />
+      ) : null}
       <FriendList
         state={friends}
         onOpen={(id) => router.push({ pathname: '/users/[id]', params: { id } })}

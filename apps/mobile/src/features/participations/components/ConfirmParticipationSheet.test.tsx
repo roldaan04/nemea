@@ -61,15 +61,28 @@ describe('ConfirmParticipationSheet', () => {
     ).toBeOnTheScreen();
   });
 
-  it('la Liga se paga con el bonus semanal; el Libre con tus monedas', async () => {
+  it('Liga y Libre se pagan de tus monedas', async () => {
     await render(<ConfirmParticipationSheet {...props()} />);
 
-    expect(
-      screen.getByText(
-        /Entrada: 100.monedas del bonus de Liga \(te quedan 450\); tus monedas no se tocan\./,
-      ),
-    ).toBeOnTheScreen();
-    expect(screen.getByText(/Entrada: 100.monedas \(tienes 500\)\./)).toBeOnTheScreen();
+    expect(screen.getAllByText(/Entrada: 100.monedas \(tienes 500\)\./)).toHaveLength(2);
+  });
+
+  it('sin monedas suficientes la Liga se desactiva y recuerda las monedas del lunes', async () => {
+    await render(
+      <ConfirmParticipationSheet
+        {...props({
+          availability: availability({
+            entry_cost_coins: 150,
+            coins: 40,
+            league: { available: false, reason: 'insufficient_coins' },
+            free: { available: false, reason: 'insufficient_coins' },
+          }),
+        })}
+      />,
+    );
+
+    expect(screen.getByRole('radio', { name: 'Reto de Liga' })).toBeDisabled();
+    expect(screen.getByText(/Cada lunes recibes monedas nuevas\./)).toBeOnTheScreen();
   });
 
   it('sin monedas suficientes el Libre se desactiva y explica cuánto falta', async () => {
