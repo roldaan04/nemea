@@ -41,8 +41,9 @@ export async function uploadAttemptVideo({
     result = await new File(uri).upload(ticket.upload_url, {
       httpMethod: ticket.method,
       headers: ticket.headers,
+      // En iOS los bytes llegan como BigInt (Int64 nativo) aunque el tipo diga `number`.
       onProgress: ({ bytesSent, totalBytes }) =>
-        onProgress?.({ sent: bytesSent, total: totalBytes }),
+        onProgress?.({ sent: Number(bytesSent), total: Number(totalBytes) }),
     });
   } catch {
     throw new VideoUploadError(null);

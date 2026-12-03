@@ -52,6 +52,20 @@ it('pide la URL firmada y sube el archivo en bruto con PUT y las cabeceras de la
   expect(onProgress).toHaveBeenCalledWith({ sent: 50, total: 100 });
 });
 
+// Regresión: en iOS los bytes (Int64 nativo) llegan como BigInt y calcular el porcentaje rompía
+// la pantalla con «Cannot convert 100 to BigInt».
+it('entrega el progreso como number aunque la capa nativa envíe BigInt', async () => {
+  const onProgress = jest.fn();
+  upload.mockImplementation(async (_url, options) => {
+    options.onProgress({ bytesSent: BigInt(50), totalBytes: BigInt(100) });
+    return { status: 200, body: '', headers: {} };
+  });
+
+  await uploadAttemptVideo({ attemptId: 'a1', uri: 'file:///cache/a.mov', onProgress });
+
+  expect(onProgress).toHaveBeenCalledWith({ sent: 50, total: 100 });
+});
+
 it('una respuesta de error de Storage es un fallo de subida', async () => {
   upload.mockResolvedValue({ status: 413, body: '', headers: {} });
 
