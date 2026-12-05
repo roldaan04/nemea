@@ -47,6 +47,36 @@ jobs:
           npx expo export --platform android --no-bytecode --output-dir dist-check
           node scripts/check-bundle-secrets.mjs dist-check
 
+  admin:
+    name: Admin · lint, typecheck, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/admin
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/admin/package-lock.json
+
+      - run: npm ci
+      - name: Dependencias de producción sin vulnerabilidades altas
+        run: npm audit --omit=dev --audit-level=high
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Cliente API al día con el OpenAPI de la API
+        run: |
+          npm run api:types
+          git diff --exit-code -- src/api/schema.d.ts
+      - run: npm run build
+      - name: Ningún secreto en el bundle
+        run: npm run check:secrets
+
   api:
     name: API · ruff, mypy, migraciones, tests
     runs-on: ubuntu-latest
