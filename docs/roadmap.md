@@ -85,6 +85,8 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [ ] Aplicar la migración 0010 en Supabase y prueba manual (§8 de `docs/supabase/prueba-manual-fases-1-3.md`).
 - [ ] Programar `settle_weeks` y `close_seasons` (cron del despliegue, Fase 9). Sin cron no se pagan diamantes.
 - [ ] Revisión legal de monedas comprables + diamantes canjeables (#18) antes de la Fase 8.
+- [x] (2026-12-05) Salir de un intento antes de grabar no lo gasta; desde «Grabar» cuenta (migración 0011, `POST /attempts/{id}/recording`).
+- [ ] Aplicar la migración 0011 en Supabase.
 
 ## Fase 8 · Monetización
 - [ ] IAP de monedas y suscripción Premium con verificación en servidor (tras la revisión legal #18).

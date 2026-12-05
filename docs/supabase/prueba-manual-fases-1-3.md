@@ -238,3 +238,11 @@ Necesitas **dos cuentas** (A y B), cada una en un móvil o alternando sesión en
 - [ ] En un grupo, «Invitar amigos» lista solo amigos que aún no son miembros. Al invitar, el amigo
       recibe el aviso «… te invita a su grupo»; al tocarlo, vista previa con «Unirme al grupo».
       Invitar otra vez dice «Ya tenían tu aviso con el código actual».
+
+### Salir de un intento sin grabar (añadido el 2026-12-05)
+- [ ] `uv run alembic upgrade head` (migración 0011).
+- [ ] Empieza un intento y, sin pulsar «Grabar», toca la X → «¿Salir sin grabar?» → «Salir». En la
+      participación sigues teniendo los mismos intentos (p. ej. «0/2») y puedes volver a empezar.
+- [ ] Empieza otro, pulsa «Grabar» (la cámara arranca tras un instante) y sal con la X → «¿Abandonar
+      el intento?»: el intento cuenta como gastado («Abandonado»).
+- [ ] En modo avión, pulsa «Grabar»: no graba y avisa de que el intento sigue sin gastar.

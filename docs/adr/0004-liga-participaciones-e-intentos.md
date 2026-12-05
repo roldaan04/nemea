@@ -14,7 +14,7 @@ tomadas para esta fase (decisiones-pendientes, 2026-12-02):
 - **#2:** el hueco se gasta al confirmar y no se recupera.
 - **#3:** cuenta el mejor intento.
 - **#10:** Libres sin límite, pero uno abierto por reto.
-- **Intentos:** un intento empezado y no registrado cuenta como gastado.
+- **Intentos:** un intento empezado y no registrado cuenta como gastado. **Revisado el 2026-12-05:** cuenta desde que empieza la grabación (`POST /attempts/{id}/recording`, que la app llama antes de arrancar la cámara); salir antes lo libera. Ver `decisiones-pendientes.md`.
 
 ## Decisiones
 

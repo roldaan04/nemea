@@ -22,7 +22,7 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 
 ### Intentos
 - R6. Cada reto define `max_attempts` (1, 2, 3…) igual para todos.
-- R7. No se compran intentos con monedas ni con nada.
+- R7. No se compran intentos con monedas ni con nada. Un intento cuenta desde que se pulsa «Grabar» (marca en la API); salir antes lo libera (2026-12-05).
 - R8. Free: anuncio corto antes de desbloquear el intento N+1. Premium: sin anuncio. El número de intentos no cambia.
 - R9. El resultado válido de una participación = el mejor intento **validado** por un revisor, con el valor que acepta (decisión #3, 2026-12-02; implementado en la Fase 4, ADR 0005). Pendientes, rechazados y abandonados no cuentan.
 
