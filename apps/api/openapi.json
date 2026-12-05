@@ -668,6 +668,45 @@
         "title": "ChallengeHighlights",
         "type": "object"
       },
+      "ChallengeLeaders": {
+        "description": "Un reto de Liga en la semana: quién va primero y dónde vas tú (ADR 0011).",
+        "properties": {
+          "challenge": {
+            "$ref": "#/components/schemas/ChallengeRef"
+          },
+          "leaders": {
+            "description": "Primer puesto (varios si empatan); vacío si nadie tiene marca validada",
+            "items": {
+              "$ref": "#/components/schemas/ChallengeRankingEntry"
+            },
+            "title": "Leaders",
+            "type": "array"
+          },
+          "me": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChallengeRankingEntry"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tu fila; nula sin marca validada"
+          },
+          "total_players": {
+            "title": "Total Players",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "challenge",
+          "leaders",
+          "total_players",
+          "me"
+        ],
+        "title": "ChallengeLeaders",
+        "type": "object"
+      },
       "ChallengeMetric": {
         "properties": {
           "better": {
@@ -2626,6 +2665,17 @@
       },
       "RankingResponse": {
         "properties": {
+          "ahead": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RankingEntry"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Quien va justo por delante de ti (ADR 0011); nulo si vas primero o no puntúas"
+          },
           "entries": {
             "description": "Primeros puestos, en orden",
             "items": {
@@ -3208,6 +3258,34 @@
           "weekly_coins_next_at"
         ],
         "title": "WalletResponse",
+        "type": "object"
+      },
+      "WeekLeadersResponse": {
+        "properties": {
+          "is_current_week": {
+            "title": "Is Current Week",
+            "type": "boolean"
+          },
+          "items": {
+            "description": "Un elemento por reto de Liga publicado",
+            "items": {
+              "$ref": "#/components/schemas/ChallengeLeaders"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "is_current_week",
+          "items"
+        ],
+        "title": "WeekLeadersResponse",
         "type": "object"
       }
     },
@@ -7897,6 +7975,84 @@
           }
         ],
         "summary": "Ranking histórico",
+        "tags": [
+          "ranking"
+        ]
+      }
+    },
+    "/rankings/challenges/leaders": {
+      "get": {
+        "description": "Para cada reto de Liga publicado: quién va primero en la semana (empatados incluidos), cuántos tienen marca validada y tu fila (ADR 0011). Sin `week`, la semana en curso.",
+        "operationId": "get_week_leaders",
+        "parameters": [
+          {
+            "description": "Lunes de la semana (AAAA-MM-DD)",
+            "in": "query",
+            "name": "week",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lunes de la semana (AAAA-MM-DD)",
+              "title": "Week"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeekLeadersResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Líderes de la semana en cada reto de Liga",
         "tags": [
           "ranking"
         ]

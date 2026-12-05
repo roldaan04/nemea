@@ -9,9 +9,9 @@ ADR 0006. Detalle por reto y desglose de puntos: ADR 0011.
 | `scoring.py` | `score_for(rank, n)` (función pura, tabla versionada `r21-v1`) y `competition_ranks` (empates «1, 2, 2, 4»). |
 | `seasons.py` | `season_of`, `season_by_id` y `current_season`: mes natural en Madrid, día 1 de margen, congelada el día 2 a las 00:00. |
 | `models.py` | `Season`, `ParticipationScore` (proyección), `LedgerEntry` (libro inmutable) y `SeasonStanding` (clasificación final). |
-| `service.py` | `recompute_group`, `close_season`, `closable_seasons`, `season_ranking`, `all_time_ranking`, `circle_ranking` (amigos o grupo, Fase 7), `challenge_week_ranking`, `season_breakdown` y `season_position` (ADR 0011). |
+| `service.py` | `recompute_group`, `close_season`, `closable_seasons`, `season_ranking`, `all_time_ranking`, `circle_ranking` (amigos o grupo, Fase 7), `challenge_week_ranking`, `week_leaderboards`, `row_ahead`, `season_breakdown` y `season_position` (ADR 0011). |
 | `errors.py` | `InvalidLeagueWeekError` (`422 invalid_league_week`). |
-| `router.py` | `GET /seasons/current`, `GET /rankings/season?season=AAAA-MM`, `GET /rankings/all-time` y `GET /rankings/challenges/{id}?week=AAAA-MM-DD`. Expone `season_response` y `ranking_entry` para los rankings de círculo de `social`. |
+| `router.py` | `GET /seasons/current`, `GET /rankings/season?season=AAAA-MM`, `GET /rankings/all-time`, `GET /rankings/challenges/leaders?week=` y `GET /rankings/challenges/{id}?week=AAAA-MM-DD`. Las respuestas de ranking incluyen `ahead` (quien va justo por delante). Expone `season_response` y `ranking_entry` para los rankings de círculo de `social`. |
 
 Cierre de temporadas (idempotente; lánzalo a diario o el día 2 de cada mes):
 

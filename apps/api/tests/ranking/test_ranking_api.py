@@ -59,6 +59,28 @@ def test_me_is_returned_even_outside_the_top(
     assert body["me"]["rank"] == 3
     assert body["me"]["is_me"] is True
     assert not any(entry["is_me"] for entry in body["entries"])
+    assert body["ahead"]["rank"] == 2  # aunque no esté en la lista recibida
+    assert body["ahead"]["points"] == 110
+
+
+def test_ahead_is_the_player_just_above_and_null_for_the_leader(
+    *,
+    client: TestClient,
+    db_session: Session,
+    make_player: Callable[[], Player],
+    reviewer: Player,
+) -> None:
+    challenge = add_challenge(db_session)
+    first, second = make_player(), make_player()
+    validated_league_entry(client, first, reviewer, challenge.id, 30)
+    validated_league_entry(client, second, reviewer, challenge.id, 20)
+
+    mine = client.get("/rankings/season", headers=second.headers).json()
+    leader = client.get("/rankings/season", headers=first.headers).json()
+
+    assert mine["ahead"]["is_me"] is False
+    assert (mine["ahead"]["rank"], mine["ahead"]["points"]) == (1, 120)
+    assert leader["ahead"] is None
 
 
 def test_ranking_exposes_public_profile_and_points_only(

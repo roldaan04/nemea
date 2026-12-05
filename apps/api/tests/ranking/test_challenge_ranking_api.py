@@ -90,3 +90,77 @@ def test_only_league_challenges(
 
     assert response.status_code == 404
     assert response.json()["code"] == "challenge_not_found"
+
+
+def _leaders(client: TestClient, player: Player, **params: str) -> dict[str, Any]:
+    response = client.get("/rankings/challenges/leaders", params=params, headers=player.headers)
+    assert response.status_code == 200, response.json()
+    body: dict[str, Any] = response.json()
+    return body
+
+
+def test_week_leaders_per_league_challenge_with_ties_and_my_row(
+    client: TestClient,
+    db_session: Session,
+    make_player: Callable[[], Player],
+    reviewer: Player,
+) -> None:
+    ana, bea, cris = make_player(), make_player(), make_player()
+    pullups = add_challenge(db_session, title="Dominadas", sort_order=1)
+    pushups = add_challenge(db_session, title="Flexiones", sort_order=2)
+    empty = add_challenge(db_session, title="Sentadillas", sort_order=3)
+    free_only = add_challenge(db_session, title="Malabares", league_eligible=False)
+    validated_league_entry(client, ana, reviewer, pullups.id, 10)
+    validated_league_entry(client, bea, reviewer, pullups.id, 10)  # empate en cabeza
+    validated_league_entry(client, cris, reviewer, pullups.id, 4)
+    validated_league_entry(client, ana, reviewer, pushups.id, 25)
+
+    body = _leaders(client, cris)
+
+    assert body["week_start"] == THIS_WEEK.isoformat()
+    assert body["is_current_week"] is True
+    items = {item["challenge"]["id"]: item for item in body["items"]}
+    assert str(free_only.id) not in items
+    ids = [item["challenge"]["id"] for item in body["items"]]
+    assert ids.index(str(pullups.id)) < ids.index(str(pushups.id)) < ids.index(str(empty.id))
+
+    top = items[str(pullups.id)]
+    assert [(e["rank"], e["best_result"], e["points"]) for e in top["leaders"]] == [
+        (1, 10, 120),
+        (1, 10, 120),
+    ]
+    assert top["total_players"] == 3
+    assert (top["me"]["rank"], top["me"]["best_result"], top["me"]["is_me"]) == (3, 4, True)
+
+    assert items[str(pushups.id)]["me"] is None
+    assert items[str(empty.id)] == {
+        "challenge": items[str(empty.id)]["challenge"],
+        "leaders": [],
+        "total_players": 0,
+        "me": None,
+    }
+
+
+def test_week_leaders_past_week_and_validation(
+    client: TestClient,
+    db_session: Session,
+    clock: Clock,
+    make_player: Callable[[], Player],
+    reviewer: Player,
+) -> None:
+    ana = make_player()
+    challenge = add_challenge(db_session)
+    validated_league_entry(client, ana, reviewer, challenge.id, 12)
+    clock.now = NEXT_MONDAY_UTC
+
+    current = {i["challenge"]["id"]: i for i in _leaders(client, ana)["items"]}
+    past = _leaders(client, ana, week=THIS_WEEK.isoformat())
+
+    assert current[str(challenge.id)]["leaders"] == []
+    assert past["is_current_week"] is False
+    by_id = {i["challenge"]["id"]: i for i in past["items"]}
+    assert [e["best_result"] for e in by_id[str(challenge.id)]["leaders"]] == [12]
+    bad = client.get(
+        "/rankings/challenges/leaders", params={"week": "2026-12-01"}, headers=ana.headers
+    )
+    assert bad.json()["code"] == "invalid_league_week"

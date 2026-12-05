@@ -17,11 +17,13 @@ from app.modules.participations.week import league_week
 from app.modules.ranking import service
 from app.modules.ranking.errors import InvalidLeagueWeekError
 from app.modules.ranking.schemas import (
+    ChallengeLeaders,
     ChallengeRankingEntry,
     ChallengeRankingResponse,
     RankingEntry,
     RankingResponse,
     SeasonResponse,
+    WeekLeadersResponse,
 )
 from app.modules.ranking.seasons import SeasonWindow, current_season, season_by_id
 
@@ -94,6 +96,41 @@ def get_all_time_ranking(
 
 
 @router.get(
+    "/rankings/challenges/leaders",
+    summary="Líderes de la semana en cada reto de Liga",
+    description="Para cada reto de Liga publicado: quién va primero en la semana (empatados "
+    "incluidos), cuántos tienen marca validada y tu fila (ADR 0011). Sin `week`, la semana en "
+    "curso.",
+    response_model=WeekLeadersResponse,
+    responses=error_responses(401, 422),
+)
+def get_week_leaders(
+    *,
+    user: CurrentUser,
+    session: DbSession,
+    now: Now,
+    tz: BusinessTimezone,
+    week: Annotated[date | None, Query(description="Lunes de la semana (AAAA-MM-DD)")] = None,
+) -> WeekLeadersResponse:
+    current = league_week(now, tz).start
+    week_start = resolve_week(week, current)
+    items = []
+    for challenge, rows in service.week_leaderboards(session, week_start):
+        mine = next((row for row in rows if row.user_id == user.id), None)
+        items.append(
+            ChallengeLeaders(
+                challenge=service.challenge_ref(challenge),
+                leaders=[challenge_entry(row, user.id) for row in rows if row.rank == 1],
+                total_players=len(rows),
+                me=challenge_entry(mine, user.id) if mine is not None else None,
+            )
+        )
+    return WeekLeadersResponse(
+        week_start=week_start, is_current_week=week_start == current, items=items
+    )
+
+
+@router.get(
     "/rankings/challenges/{challenge_id}",
     summary="Ranking de un reto en una semana de Liga",
     description="Clasificación del grupo que reparte los puntos (R21): reto + semana de Liga, con "
@@ -116,9 +153,7 @@ def get_challenge_ranking(
     if challenge is None or not challenge.league_eligible:
         raise ChallengeNotFoundError
     current = league_week(now, tz).start
-    week_start = current if week is None else week
-    if week_start.weekday() != 0 or week_start > current:
-        raise InvalidLeagueWeekError
+    week_start = resolve_week(week, current)
     rows = service.challenge_week_ranking(session, challenge_id, week_start)
     mine = next((row for row in rows if row.user_id == user.id), None)
     return ChallengeRankingResponse(
@@ -131,6 +166,14 @@ def get_challenge_ranking(
         total_players=len(rows),
         me=challenge_entry(mine, user.id) if mine is not None else None,
     )
+
+
+def resolve_week(week: date | None, current: date) -> date:
+    """La semana pedida (lunes, no futura) o la en curso. 422 si no vale."""
+    week_start = current if week is None else week
+    if week_start.weekday() != 0 or week_start > current:
+        raise InvalidLeagueWeekError
+    return week_start
 
 
 def challenge_entry(row: service.ChallengeRankingRow, me_id: uuid.UUID) -> ChallengeRankingEntry:
@@ -169,11 +212,13 @@ def ranking_response(
     me_id: uuid.UUID,
 ) -> RankingResponse:
     mine = by_user.get(me_id)
+    ahead = service.row_ahead(by_user.values(), mine) if mine is not None else None
     return RankingResponse(
         season=season,
         entries=[ranking_entry(row, me_id) for row in top],
         total_players=total,
         me=ranking_entry(mine, me_id) if mine is not None else None,
+        ahead=ranking_entry(ahead, me_id) if ahead is not None else None,
     )
 
 

@@ -18,7 +18,7 @@ from app.modules.notifications.delivery import schedule_push
 from app.modules.ranking.router import SEASON_ID_PATTERN, ranking_entry, season_response
 from app.modules.ranking.schemas import RankingResponse, SeasonResponse
 from app.modules.ranking.seasons import current_season, season_by_id
-from app.modules.ranking.service import RankingRow
+from app.modules.ranking.service import RankingRow, row_ahead
 from app.modules.social import friends, group_invites, groups, players, standing
 from app.modules.social.schemas import (
     BlockCreate,
@@ -533,9 +533,11 @@ def _circle_response(
     window: _Window | None, rows: list[RankingRow], me: uuid.UUID, limit: int
 ) -> RankingResponse:
     mine = next((row for row in rows if row.user_id == me), None)
+    ahead = row_ahead(rows, mine) if mine is not None else None
     return RankingResponse(
         season=window.response if window else None,
         entries=[ranking_entry(row, me) for row in rows[:limit]],
         total_players=len(rows),
         me=ranking_entry(mine, me) if mine is not None else None,
+        ahead=ranking_entry(ahead, me) if ahead is not None else None,
     )

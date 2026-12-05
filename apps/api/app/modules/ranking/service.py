@@ -14,13 +14,14 @@ que no hay ciclos.
 """
 
 import uuid
-from collections.abc import Collection
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import structlog
-from sqlalchemy import func, select, text
+from sqlalchemy import Select, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -355,7 +356,37 @@ def challenge_week_ranking(
     tenga fila de puntos. Solo marcas validadas (`best_result`, R9).
     """
     rows = session.execute(
+        _challenge_rows_query(week_start).where(Participation.challenge_id == challenge_id)
+    ).all()
+    return _rank_challenge_rows(rows)
+
+
+def week_leaderboards(
+    session: Session, week_start: date
+) -> list[tuple[Challenge, list[ChallengeRankingRow]]]:
+    """Clasificación de cada reto de Liga publicado en una semana (ADR 0011, «Líderes»).
+
+    Una sola consulta para todas las marcas de la semana; los puestos, igual que
+    `challenge_week_ranking`. Incluye los retos sin marcas (lista vacía), en el orden del
+    catálogo, para invitar a ser el primero.
+    """
+    challenges = session.scalars(
+        select(Challenge)
+        .where(Challenge.status == "published", Challenge.league_eligible.is_(True))
+        .order_by(Challenge.sort_order, Challenge.id)
+    ).all()
+    by_challenge: dict[uuid.UUID, list[Any]] = {}
+    for row in session.execute(_challenge_rows_query(week_start)).all():
+        by_challenge.setdefault(row.challenge_id, []).append(row)
+    return [(c, _rank_challenge_rows(by_challenge.get(c.id, []))) for c in challenges]
+
+
+def _challenge_rows_query(
+    week_start: date,
+) -> Select[uuid.UUID, uuid.UUID, int | None, str, str, str, str | None, int]:
+    return (
         select(
+            Participation.challenge_id,
             Participation.user_id,
             Participation.best_result,
             Participation.better,
@@ -368,11 +399,13 @@ def challenge_week_ranking(
         .outerjoin(ParticipationScore, ParticipationScore.participation_id == Participation.id)
         .where(
             Participation.mode == "league",
-            Participation.challenge_id == challenge_id,
             Participation.league_week_start == week_start,
             Participation.best_result.is_not(None),
         )
-    ).all()
+    )
+
+
+def _rank_challenge_rows(rows: Sequence[Any]) -> list[ChallengeRankingRow]:
     if not rows:
         return []
     higher = rows[0].better == "higher"
@@ -393,6 +426,21 @@ def challenge_week_ranking(
         )
         for r, rank in zip(ordered, ranks, strict=True)
     ]
+
+
+def row_ahead(rows: Iterable[RankingRow], mine: RankingRow) -> RankingRow | None:
+    """El jugador justo por delante (ADR 0011, «Tu temporada»): el último con mejor puesto.
+
+    `rows` va en orden de clasificación. Con empate por delante, el primero de los empatados
+    por usuario. Nulo si vas primero (o empatado en cabeza).
+    """
+    ahead: RankingRow | None = None
+    for row in rows:
+        if row.rank >= mine.rank:
+            break
+        if ahead is None or row.rank != ahead.rank:
+            ahead = row
+    return ahead
 
 
 def season_breakdown(session: Session, user_id: uuid.UUID, season_id: str) -> list[ScoreItem]:

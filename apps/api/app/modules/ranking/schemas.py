@@ -43,6 +43,10 @@ class RankingResponse(BaseModel):
     me: RankingEntry | None = Field(
         description="Tu fila aunque no estés entre los primeros; nula si aún no puntúas"
     )
+    ahead: RankingEntry | None = Field(
+        default=None,
+        description="Quien va justo por delante de ti (ADR 0011); nulo si vas primero o no puntúas",
+    )
 
 
 class ChallengeRef(BaseModel):
@@ -91,3 +95,20 @@ class ChallengeRankingResponse(BaseModel):
     me: ChallengeRankingEntry | None = Field(
         description="Tu fila aunque no estés entre los primeros; nula si no tienes marca validada"
     )
+
+
+class ChallengeLeaders(BaseModel):
+    """Un reto de Liga en la semana: quién va primero y dónde vas tú (ADR 0011)."""
+
+    challenge: ChallengeRef
+    leaders: list[ChallengeRankingEntry] = Field(
+        description="Primer puesto (varios si empatan); vacío si nadie tiene marca validada"
+    )
+    total_players: int
+    me: ChallengeRankingEntry | None = Field(description="Tu fila; nula sin marca validada")
+
+
+class WeekLeadersResponse(BaseModel):
+    week_start: date
+    is_current_week: bool
+    items: list[ChallengeLeaders] = Field(description="Un elemento por reto de Liga publicado")
