@@ -13,7 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.modules.economy.schemas import RecordResponse
-from app.modules.ranking.schemas import ChallengeRef, ScoreItem
+from app.modules.ranking.schemas import ChallengeRef, ScoreItem, SeasonHistoryItem
 from app.modules.social.policy import INVITE_CODE_PATTERN
 
 
@@ -105,6 +105,13 @@ class InPlayItem(BaseModel):
     closes_at: datetime | None = Field(description="Fin de la semana de Liga; nulo en Libres")
 
 
+class LeagueStreakResponse(BaseModel):
+    """Semanas de Liga seguidas con algún intento validado. Solo informativo: no da recompensas."""
+
+    current_weeks: int = Field(description="Racha viva (incluye la semana en curso o la anterior)")
+    best_weeks: int = Field(description="La racha más larga")
+
+
 class PlayerProfile(BaseModel):
     """Perfil competitivo de cualquier jugador (ADR 0011). Nunca vídeos ni intentos sueltos."""
 
@@ -124,6 +131,10 @@ class PlayerProfile(BaseModel):
         "su compañero de grupo"
     )
     records: list[RecordResponse] = Field(description="Récords validados, en orden del catálogo")
+    season_history: list[SeasonHistoryItem] = Field(
+        description="Temporadas cerradas en las que puntuó, la más reciente primero (máx. 12)"
+    )
+    streak: LeagueStreakResponse
 
 
 class BlockCreate(BaseModel):

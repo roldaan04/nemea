@@ -9,6 +9,7 @@ import {
   seasonName,
   seasonStatusLabel,
   standingLabel,
+  streakLabel,
   weekLabel,
 } from './format';
 
@@ -84,5 +85,13 @@ describe('weekLabel', () => {
 
   it('una fecha ilegible no rompe: se muestra tal cual', () => {
     expect(weekLabel('x')).toBe('Semana del x');
+  });
+});
+
+describe('streakLabel', () => {
+  it('semanas o «Sin racha»', () => {
+    expect(streakLabel(0)).toBe('Sin racha');
+    expect(streakLabel(1)).toBe(`1${NBSP}semana`);
+    expect(streakLabel(4)).toBe(`4${NBSP}semanas`);
   });
 });

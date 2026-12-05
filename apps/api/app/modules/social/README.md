@@ -13,7 +13,7 @@ competitivo ni económico (R18).
 | `groups.py` | Crear, listar, detalle, renombrar, borrar, entrar por código, salir (traspaso), expulsar, regenerar código y traspaso al borrar cuenta. |
 | `group_invites.py` | Invitar a amigos a un grupo ya creado: aviso con enlace «Unirme», uno por persona y código. |
 | `standing.py` | Perfil de un amigo (`/friends/{id}`, *deprecated*) y rankings de amigos y de grupo. |
-| `players.py` | Perfil de cualquier jugador (ADR 0011): `find_player` (por id o usuario), `player_relationship` y `player_profile` con desglose de puntos, puesto del mes, récords y, solo para su círculo, `in_play`. |
+| `players.py` | Perfil de cualquier jugador (ADR 0011): `find_player` (por id o usuario), `player_relationship` y `player_profile` con desglose de puntos, puesto del mes, récords, historial de temporadas cerradas (`season_history`, de `season_standings`), racha de semanas de Liga (`streak`, `economy.achievements.league_streak`) y, solo para su círculo, `in_play`. |
 | `codes.py` | Código de invitación libre en ambos espacios (un código, un destino). |
 | `router.py` | `/friends…`, `/me/invite-code…`, `/blocks…`, `/groups…` (incl. `POST /groups/{id}/invites`), `/rankings/friends`, `/groups/{id}/ranking`, `/players/{id}` y `/players/by-username/{username}`. |
 

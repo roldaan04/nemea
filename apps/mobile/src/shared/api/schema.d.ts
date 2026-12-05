@@ -2083,6 +2083,22 @@ export interface components {
       slot: number;
     };
     /**
+     * LeagueStreakResponse
+     * @description Semanas de Liga seguidas con algún intento validado. Solo informativo: no da recompensas.
+     */
+    LeagueStreakResponse: {
+      /**
+       * Best Weeks
+       * @description La racha más larga
+       */
+      best_weeks: number;
+      /**
+       * Current Weeks
+       * @description Racha viva (incluye la semana en curso o la anterior)
+       */
+      current_weeks: number;
+    };
+    /**
      * LeagueWeekResponse
      * @description Semana de Liga del usuario. El número de huecos lo decide el backend (R2).
      */
@@ -2455,6 +2471,11 @@ export interface components {
        * @enum {string}
        */
       relationship: 'me' | 'friend' | 'incoming_request' | 'group_mate' | 'none';
+      /**
+       * Season History
+       * @description Temporadas cerradas en las que puntuó, la más reciente primero (máx. 12)
+       */
+      season_history: components['schemas']['SeasonHistoryItem'][];
       /** Season Id */
       season_id: string;
       /** Season Points */
@@ -2469,6 +2490,7 @@ export interface components {
        * @description De dónde salen los puntos del mes: suma exactamente `season_points`
        */
       season_scores: components['schemas']['ScoreItem'][];
+      streak: components['schemas']['LeagueStreakResponse'];
       user: components['schemas']['PlayerSummary'];
     };
     /** PlayerSummary */
@@ -2725,6 +2747,31 @@ export interface components {
       podium: number[];
       /** Version */
       version: string;
+    };
+    /**
+     * SeasonHistoryItem
+     * @description Una temporada cerrada del jugador: su clasificación final congelada (R20).
+     */
+    SeasonHistoryItem: {
+      /**
+       * Participations
+       * @description Retos de Liga puntuados esa temporada
+       */
+      participations: number;
+      /** Points */
+      points: number;
+      /** Rank */
+      rank: number;
+      /**
+       * Season Id
+       * @description «AAAA-MM»
+       */
+      season_id: string;
+      /**
+       * Total Players
+       * @description Jugadores clasificados esa temporada
+       */
+      total_players: number;
     };
     /** SeasonResponse */
     SeasonResponse: {

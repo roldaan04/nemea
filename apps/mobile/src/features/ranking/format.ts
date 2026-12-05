@@ -68,3 +68,8 @@ export function weekLabel(weekStart: string, isCurrent = false): string {
   const name = month ? MONTHS[month - 1]?.toLowerCase() : undefined;
   return day && name ? `Semana del ${day} de ${name}` : `Semana del ${weekStart}`;
 }
+
+/** «3 semanas» de racha de Liga; «Sin racha» si está a cero. */
+export function streakLabel(weeks: number): string {
+  return weeks > 0 ? pluralize(weeks, 'semana', 'semanas') : 'Sin racha';
+}

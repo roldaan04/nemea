@@ -70,6 +70,8 @@ export function playerProfile(overrides: Partial<PlayerProfile> = {}): PlayerPro
     league_week_start: '2026-11-30',
     in_play: [inPlayItem()],
     records: [],
+    season_history: [],
+    streak: { current_weeks: 2, best_weeks: 5 },
     ...overrides,
   };
 }

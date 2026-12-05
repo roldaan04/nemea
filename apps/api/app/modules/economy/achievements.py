@@ -100,6 +100,7 @@ ACHIEVEMENTS: Final[tuple[Achievement, ...]] = (
         reward_xp=500,
     ),
 )
+_WEEK: Final = timedelta(days=7)
 ACHIEVEMENTS_BY_KEY: Final = {achievement.key: achievement for achievement in ACHIEVEMENTS}
 _MAX_ROUNDS = 3  # una recompensa puede desbloquear otro logro (p. ej. diamantes → «100 diamantes»)
 
@@ -169,7 +170,8 @@ def _is_met(session: Session, user_id: uuid.UUID, achievement: Achievement) -> b
         case "validated_participations":
             return _validated_count(session, user_id) >= achievement.threshold
         case "league_week_streak":
-            return _longest_league_streak(session, user_id) >= achievement.threshold
+            runs = _league_runs(session, user_id)
+            return max((run for _, run in runs), default=0) >= achievement.threshold
         case "league_podium":
             return _has_podium(session, user_id)
         case "best_result":
@@ -192,7 +194,31 @@ def _validated_count(session: Session, user_id: uuid.UUID) -> int:
     return count or 0
 
 
-def _longest_league_streak(session: Session, user_id: uuid.UUID) -> int:
+@dataclass(frozen=True, slots=True)
+class LeagueStreak:
+    """Semanas de Liga seguidas con algún intento validado: la racha viva y la mejor."""
+
+    current: int
+    best: int
+
+
+def league_streak(session: Session, user_id: uuid.UUID, *, current_week: date) -> LeagueStreak:
+    """Racha de semanas de Liga consecutivas con al menos una participación validada.
+
+    La racha actual sigue viva si su última semana es la semana en curso o la anterior: la semana
+    en curso aún no ha terminado y no haberla jugado todavía no rompe nada. La mejor es la más
+    larga de la historia (la misma que usa el logro «4 semanas consecutivas», R25).
+    """
+    runs = _league_runs(session, user_id)
+    if not runs:
+        return LeagueStreak(current=0, best=0)
+    last_week, last_run = runs[-1]
+    alive = current_week - last_week <= _WEEK
+    return LeagueStreak(current=last_run if alive else 0, best=max(run for _, run in runs))
+
+
+def _league_runs(session: Session, user_id: uuid.UUID) -> list[tuple[date, int]]:
+    """Cada semana de Liga validada con la longitud de la racha que termina en ella."""
     weeks = sorted(
         {
             week
@@ -204,13 +230,12 @@ def _longest_league_streak(session: Session, user_id: uuid.UUID) -> int:
             if week is not None
         }
     )
-    longest = current = 0
-    previous: date | None = None
+    runs: list[tuple[date, int]] = []
     for week in weeks:
-        current = current + 1 if previous and week - previous == timedelta(days=7) else 1
-        longest = max(longest, current)
-        previous = week
-    return longest
+        previous = runs[-1] if runs else None
+        run = previous[1] + 1 if previous and week - previous[0] == _WEEK else 1
+        runs.append((week, run))
+    return runs
 
 
 def _has_podium(session: Session, user_id: uuid.UUID) -> bool:

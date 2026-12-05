@@ -112,3 +112,13 @@ class WeekLeadersResponse(BaseModel):
     week_start: date
     is_current_week: bool
     items: list[ChallengeLeaders] = Field(description="Un elemento por reto de Liga publicado")
+
+
+class SeasonHistoryItem(BaseModel):
+    """Una temporada cerrada del jugador: su clasificación final congelada (R20)."""
+
+    season_id: str = Field(description="«AAAA-MM»")
+    rank: int
+    points: int
+    participations: int = Field(description="Retos de Liga puntuados esa temporada")
+    total_players: int = Field(description="Jugadores clasificados esa temporada")

@@ -186,3 +186,34 @@ describe('PlayerProfileScreen', () => {
     expect(screen.getByLabelText('Cargando perfil')).toBeOnTheScreen();
   });
 });
+
+describe('PlayerProfileScreen · racha y temporadas', () => {
+  it('muestra la racha, la mejor racha y las temporadas cerradas', async () => {
+    given({
+      data: playerProfile({
+        streak: { current_weeks: 2, best_weeks: 5 },
+        season_history: [
+          { season_id: '2026-11', rank: 2, points: 340, participations: 9, total_players: 40 },
+        ],
+      }),
+    });
+    await render(<PlayerProfileScreen />);
+
+    expect(screen.getByLabelText(/^Racha: 2\s+semanas de Liga seguidas/)).toBeOnTheScreen();
+    expect(screen.getByText('mejor racha')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/Noviembre de 2026: 2\.º de 40/)).toBeOnTheScreen();
+  });
+
+  it('sin temporadas cerradas ni racha', async () => {
+    given({
+      data: playerProfile({ streak: { current_weeks: 0, best_weeks: 0 }, season_history: [] }),
+    });
+    await render(<PlayerProfileScreen />);
+
+    expect(screen.getByText('Sin racha')).toBeOnTheScreen();
+    expect(screen.queryByText('mejor racha')).toBeNull();
+    expect(
+      screen.getByText('Aún no ha cerrado ninguna temporada en el ranking.'),
+    ).toBeOnTheScreen();
+  });
+});

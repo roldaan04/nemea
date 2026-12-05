@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { ScoreBreakdown } from '@/features/ranking/components/ScoreBreakdown';
-import { ordinal, pointsLabel } from '@/features/ranking/format';
+import { SeasonHistoryList } from '@/features/ranking/components/SeasonHistoryList';
+import { ordinal, pointsLabel, streakLabel } from '@/features/ranking/format';
 import { usePlayerProfile } from '@/features/social/api';
 import { failedWithoutData } from '@/shared/api/queryState';
 import { Button, ErrorState, SectionHeader, Skeleton, StatBadge } from '@/shared/components';
@@ -10,8 +11,9 @@ import { space } from '@/shared/theme';
 import { formatNumber, pluralize } from '@/shared/util/format';
 
 /**
- * «Tus puntos del mes» en Perfil (ADR 0011): total, puesto y de dónde sale cada punto (reto,
- * marca validada, puesto en el reto). Acceso directo a «Mis retos».
+ * «Tus puntos del mes» en Perfil (ADR 0011): total, puesto, racha de semanas de Liga, de dónde
+ * sale cada punto (reto, marca validada, puesto en el reto) y tus temporadas cerradas. Acceso
+ * directo a «Mis retos».
  */
 export function MySeasonSection({ username }: { username: string }) {
   const router = useRouter();
@@ -50,12 +52,24 @@ export function MySeasonSection({ username }: { username: string }) {
               accessibilityLabel={`Puesto ${formatNumber(data.season_rank)} del mes`}
             />
           ) : null}
+          <StatBadge
+            icon="streak"
+            tint="ranking"
+            value={streakLabel(data.streak.current_weeks)}
+            label="de Liga seguidas"
+            accessibilityLabel={`Racha: ${streakLabel(data.streak.current_weeks)} de Liga seguidas. Mejor racha: ${streakLabel(data.streak.best_weeks)}`}
+          />
         </View>
         <ScoreBreakdown
           items={data.season_scores}
           currentWeek={data.league_week_start}
           emptyText="Este mes aún no has puntuado. Tus retos de Liga validados aparecerán aquí."
           onOpenChallenge={(id) => router.push({ pathname: '/challenges/[id]', params: { id } })}
+        />
+        <SectionHeader title="Tus temporadas" />
+        <SeasonHistoryList
+          items={data.season_history}
+          emptyText="Cuando cierre tu primera temporada, verás aquí tu puesto final."
         />
       </>
     );

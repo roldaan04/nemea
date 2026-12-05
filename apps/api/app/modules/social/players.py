@@ -4,6 +4,8 @@ Visibilidad («mixta», decidida el 2026-12-05):
 - Cualquiera (salvo bloqueo en cualquier sentido) ve nivel, puntos, puesto, de dónde salen los
   puntos del mes (reto, semana, mejor marca validada, puesto y puntos) y los récords: es lo que
   hay que batir, y ya es la información del ranking.
+- También públicos: el historial de temporadas cerradas (clasificación congelada) y la racha de
+  semanas de Liga, porque se derivan de los mismos puntos validados.
 - Lo que juega esta semana (intentos usados, pendientes de revisión) solo lo ve su círculo: él
   mismo, sus amigos y sus compañeros de grupo. Una solicitud de amistad no basta.
 - `user_id` solo se publica si hay relación (hace falta para aceptar, quitar o bloquear).
@@ -18,6 +20,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.modules.economy.achievements import league_streak
 from app.modules.economy.levels import level_for
 from app.modules.economy.models import Wallet
 from app.modules.economy.service import list_records
@@ -29,6 +32,7 @@ from app.modules.ranking.service import (
     challenge_ref,
     circle_ranking,
     season_breakdown,
+    season_history,
     season_position,
 )
 from app.modules.social.circle import (
@@ -39,6 +43,7 @@ from app.modules.social.circle import (
 from app.modules.social.errors import UserNotFoundError
 from app.modules.social.schemas import (
     InPlayItem,
+    LeagueStreakResponse,
     PlayerProfile,
     PlayerRelationship,
     PlayerSummary,
@@ -117,7 +122,14 @@ def player_profile(
             in_play(session, target.id, week_start, now) if link in CIRCLE_RELATIONSHIPS else None
         ),
         records=list_records(session, target.id).items,
+        season_history=season_history(session, target.id),
+        streak=_streak(session, target.id, week_start),
     )
+
+
+def _streak(session: Session, user_id: uuid.UUID, week_start: date) -> LeagueStreakResponse:
+    streak = league_streak(session, user_id, current_week=week_start)
+    return LeagueStreakResponse(current_weeks=streak.current, best_weeks=streak.best)
 
 
 def in_play(

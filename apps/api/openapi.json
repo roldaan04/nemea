@@ -1824,6 +1824,27 @@
         "title": "LeagueSlot",
         "type": "object"
       },
+      "LeagueStreakResponse": {
+        "description": "Semanas de Liga seguidas con algún intento validado. Solo informativo: no da recompensas.",
+        "properties": {
+          "best_weeks": {
+            "description": "La racha más larga",
+            "title": "Best Weeks",
+            "type": "integer"
+          },
+          "current_weeks": {
+            "description": "Racha viva (incluye la semana en curso o la anterior)",
+            "title": "Current Weeks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "current_weeks",
+          "best_weeks"
+        ],
+        "title": "LeagueStreakResponse",
+        "type": "object"
+      },
       "LeagueWeekResponse": {
         "description": "Semana de Liga del usuario. El número de huecos lo decide el backend (R2).",
         "properties": {
@@ -2605,6 +2626,14 @@
             "title": "Relationship",
             "type": "string"
           },
+          "season_history": {
+            "description": "Temporadas cerradas en las que puntuó, la más reciente primero (máx. 12)",
+            "items": {
+              "$ref": "#/components/schemas/SeasonHistoryItem"
+            },
+            "title": "Season History",
+            "type": "array"
+          },
           "season_id": {
             "title": "Season Id",
             "type": "string"
@@ -2633,6 +2662,9 @@
             "title": "Season Scores",
             "type": "array"
           },
+          "streak": {
+            "$ref": "#/components/schemas/LeagueStreakResponse"
+          },
           "user": {
             "$ref": "#/components/schemas/PlayerSummary"
           }
@@ -2648,7 +2680,9 @@
           "season_scores",
           "league_week_start",
           "in_play",
-          "records"
+          "records",
+          "season_history",
+          "streak"
         ],
         "title": "PlayerProfile",
         "type": "object"
@@ -3284,6 +3318,43 @@
           "minimum"
         ],
         "title": "ScoringRules",
+        "type": "object"
+      },
+      "SeasonHistoryItem": {
+        "description": "Una temporada cerrada del jugador: su clasificación final congelada (R20).",
+        "properties": {
+          "participations": {
+            "description": "Retos de Liga puntuados esa temporada",
+            "title": "Participations",
+            "type": "integer"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "season_id": {
+            "description": "«AAAA-MM»",
+            "title": "Season Id",
+            "type": "string"
+          },
+          "total_players": {
+            "description": "Jugadores clasificados esa temporada",
+            "title": "Total Players",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "season_id",
+          "rank",
+          "points",
+          "participations",
+          "total_players"
+        ],
+        "title": "SeasonHistoryItem",
         "type": "object"
       },
       "SeasonResponse": {

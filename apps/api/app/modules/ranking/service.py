@@ -32,7 +32,7 @@ from app.modules.economy.rewards import apply_league_rewards, reward_season_end
 from app.modules.participations.models import Participation
 from app.modules.profiles.models import Profile
 from app.modules.ranking.models import LedgerEntry, ParticipationScore, Season, SeasonStanding
-from app.modules.ranking.schemas import ChallengeRef, ScoreItem
+from app.modules.ranking.schemas import ChallengeRef, ScoreItem, SeasonHistoryItem
 from app.modules.ranking.scoring import CURRENT_TABLE, competition_ranks, score_for
 from app.modules.ranking.seasons import SeasonWindow, season_of
 
@@ -470,6 +470,47 @@ def season_breakdown(session: Session, user_id: uuid.UUID, season_id: str) -> li
             points=score.points,
         )
         for score, best, challenge in rows
+    ]
+
+
+SEASON_HISTORY_LIMIT = 12
+
+
+def season_history(
+    session: Session, user_id: uuid.UUID, *, limit: int = SEASON_HISTORY_LIMIT
+) -> list[SeasonHistoryItem]:
+    """Temporadas cerradas en las que puntuó, de la más reciente a la más antigua.
+
+    Sale de `season_standings` (la clasificación congelada al cerrar): no cambia nunca. Una sola
+    consulta con el total de clasificados por temporada.
+    """
+    totals = (
+        select(SeasonStanding.season_id, func.count().label("total"))
+        .group_by(SeasonStanding.season_id)
+        .subquery()
+    )
+    rows = session.execute(
+        select(
+            SeasonStanding.season_id,
+            SeasonStanding.rank,
+            SeasonStanding.points,
+            SeasonStanding.participations,
+            totals.c.total,
+        )
+        .join(totals, totals.c.season_id == SeasonStanding.season_id)
+        .where(SeasonStanding.user_id == user_id)
+        .order_by(SeasonStanding.season_id.desc())
+        .limit(limit)
+    )
+    return [
+        SeasonHistoryItem(
+            season_id=season_id,
+            rank=rank,
+            points=points,
+            participations=participations,
+            total_players=int(total),
+        )
+        for season_id, rank, points, participations, total in rows
     ]
 
 

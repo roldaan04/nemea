@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { ordinal } from '@/features/ranking/format';
+import { ordinal, streakLabel } from '@/features/ranking/format';
 import { ScoreBreakdown } from '@/features/ranking/components/ScoreBreakdown';
+import { SeasonHistoryList } from '@/features/ranking/components/SeasonHistoryList';
 import { RecordsList } from '@/features/wallet/components/RecordsList';
 import { isApiError } from '@/shared/api/errors';
 import { failedWithoutData } from '@/shared/api/queryState';
@@ -15,6 +16,7 @@ import {
   Screen,
   SectionHeader,
   Skeleton,
+  StatBadge,
   StatTile,
 } from '@/shared/components';
 import { space } from '@/shared/theme';
@@ -126,6 +128,24 @@ export function PlayerProfileScreen() {
         />
       </View>
 
+      <View style={styles.badges}>
+        <StatBadge
+          icon="streak"
+          tint="ranking"
+          value={streakLabel(data.streak.current_weeks)}
+          label="de Liga seguidas"
+          accessibilityLabel={`Racha: ${streakLabel(data.streak.current_weeks)} de Liga seguidas. Mejor racha: ${streakLabel(data.streak.best_weeks)}`}
+        />
+        {data.streak.best_weeks > data.streak.current_weeks ? (
+          <StatBadge
+            icon="record"
+            tint="ranking"
+            value={streakLabel(data.streak.best_weeks)}
+            label="mejor racha"
+          />
+        ) : null}
+      </View>
+
       <SectionHeader title="Puntos" />
       <ScoreBreakdown
         items={data.season_scores}
@@ -151,6 +171,16 @@ export function PlayerProfileScreen() {
           />
         </>
       ) : null}
+
+      <SectionHeader title="Temporadas" />
+      <SeasonHistoryList
+        items={data.season_history}
+        emptyText={
+          isMe
+            ? 'Cuando cierre tu primera temporada, verás aquí tu puesto final.'
+            : 'Aún no ha cerrado ninguna temporada en el ranking.'
+        }
+      />
 
       <SectionHeader title="Récords" />
       <RecordsList
@@ -238,5 +268,6 @@ const styles = StyleSheet.create({
   header: { alignItems: 'center', gap: space[1] },
   centered: { textAlign: 'center' },
   stats: { flexDirection: 'row', gap: space[2] },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   actions: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap' },
 });
