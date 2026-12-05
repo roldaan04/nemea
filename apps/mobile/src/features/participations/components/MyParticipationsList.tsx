@@ -1,4 +1,3 @@
-import { Target } from 'lucide-react-native';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 
 import { failedWithoutData } from '@/shared/api/queryState';
@@ -50,7 +49,7 @@ export function MyParticipationsList({
   if (items.length === 0) {
     return (
       <EmptyState
-        icon={Target}
+        icon="challenges"
         title="Aún no has hecho ningún reto"
         message="Elige uno y empieza a medir."
         action={{ label: 'Ver todos los retos', onPress: onBrowseChallenges }}

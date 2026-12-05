@@ -9,10 +9,11 @@ module.exports = {
   preset: 'jest-expo',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
-    // lucide-react-native resuelve a un build .mjs (condición "react-native") que el transform
-    // de jest-expo no procesa; en tests usamos el build CommonJS que publica el propio paquete.
-    '^lucide-react-native$':
-      '<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js',
+    // El registro de iconos importa cada icono de Phosphor por su fuente TSX (ADR 0010), que el
+    // transform de jest-expo no procesa en node_modules; en tests usamos el build CommonJS
+    // equivalente que publica el propio paquete.
+    '^phosphor-react-native/src/icons/(.*)$':
+      '<rootDir>/node_modules/phosphor-react-native/lib/commonjs/icons/$1.js',
   },
   setupFiles: ['<rootDir>/jest.setup.ts'],
   // `scripts/` son scripts de Node con su propio runner (`npm run test:scripts`, node --test).

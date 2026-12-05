@@ -1,8 +1,7 @@
-import { ChevronRight } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Card, Photo } from '@/shared/components';
-import { colors, iconSize, radius, sizes, space } from '@/shared/theme';
+import { AppIcon, AppText, Card, Photo } from '@/shared/components';
+import { radius, sizes, space } from '@/shared/theme';
 
 import { describeChallenge } from '../describe';
 import type { ChallengeSummary } from '../types';
@@ -33,7 +32,9 @@ export function ChallengeCard({ challenge, onPress }: ChallengeCardProps) {
           </AppText>
           <ChallengeChips {...challenge} />
         </View>
-        <ChevronRight size={iconSize.md} color={colors.textMuted} style={styles.chevron} />
+        <View style={styles.chevron}>
+          <AppIcon name="chevronRight" color="textMuted" />
+        </View>
       </View>
     </Card>
   );

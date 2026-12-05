@@ -1,23 +1,24 @@
-import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, iconSize, space } from '@/shared/theme';
+import type { IconName } from '@/shared/icons/registry';
+import { space } from '@/shared/theme';
 
+import { AppIcon } from './AppIcon';
 import { AppText } from './AppText';
 import { Button } from './Button';
 
 export type EmptyStateProps = {
-  icon: LucideIcon;
+  icon: IconName;
   title: string;
   message: string;
   action?: { label: string; onPress: () => void };
 };
 
-/** Estado vacío: icono outline grande, título, explicación y CTA opcional (nemea-design §10). */
-export function EmptyState({ icon: Icon, title, message, action }: EmptyStateProps) {
+/** Estado vacío: icono en un círculo neutro, título, explicación y CTA opcional (nemea-design §10). */
+export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
   return (
     <View style={styles.container}>
-      <Icon size={iconSize.xl} color={colors.secondary} accessibilityElementsHidden />
+      <AppIcon name={icon} size="xl" color="secondary" container="neutral" />
       <AppText variant="h3" accessibilityRole="header" style={styles.centered}>
         {title}
       </AppText>

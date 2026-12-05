@@ -1,4 +1,3 @@
-import { Copy, RefreshCw, Share2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -46,18 +45,18 @@ export function InviteCard({
         >
           {formatCode(code)}
         </AppText>
-        <Button label="Compartir invitación" icon={Share2} onPress={onShare} fullWidth />
+        <Button label="Compartir invitación" icon="share" onPress={onShare} fullWidth />
         <View style={styles.row}>
           <Button
             label={copied ? 'Copiado' : 'Copiar código'}
-            icon={Copy}
+            icon="copy"
             variant="ghost"
             onPress={copy}
           />
           {onRotate ? (
             <Button
               label="Nuevo código"
-              icon={RefreshCw}
+              icon="refresh"
               variant="ghost"
               onPress={onRotate}
               loading={rotating}

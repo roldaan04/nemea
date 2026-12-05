@@ -1,4 +1,3 @@
-import { Trophy, Users } from 'lucide-react-native';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { EmptyState, ErrorState, Screen, SegmentedTabs, Skeleton } from '@/shared/components';
@@ -96,7 +95,7 @@ function Content({
       <>
         {header}
         <EmptyState
-          icon={Users}
+          icon="friends"
           title="Compite con los tuyos"
           message="Añade amigos y verás aquí quién va por delante este mes, con los mismos puntos de Liga."
           action={{ label: 'Invitar amigos', onPress: onInviteFriends }}
@@ -109,7 +108,7 @@ function Content({
       <>
         {header}
         <EmptyState
-          icon={Trophy}
+          icon="trophy"
           title={
             tab === 'monthly' ? 'La temporada acaba de empezar' : 'El ranking está por estrenar'
           }

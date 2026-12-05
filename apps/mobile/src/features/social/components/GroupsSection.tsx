@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
-import { Crown, LogIn, Plus, UsersRound } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { failedWithoutData } from '@/shared/api/queryState';
 import {
+  AppIcon,
   AppText,
   Button,
   EmptyState,
@@ -13,7 +13,7 @@ import {
   Skeleton,
   TextField,
 } from '@/shared/components';
-import { borderWidth, colors, iconSize, interaction, radius, space } from '@/shared/theme';
+import { borderWidth, colors, interaction, radius, space } from '@/shared/theme';
 import { pluralize } from '@/shared/util/format';
 
 import { useGroups } from '../api';
@@ -42,7 +42,7 @@ export function GroupsSection() {
         />
         <Button
           label="Ver grupo"
-          icon={LogIn}
+          icon="logIn"
           variant="secondary"
           disabled={clean.length !== 8}
           onPress={() => router.push({ pathname: '/join/[code]', params: { code: clean } })}
@@ -57,7 +57,7 @@ export function GroupsSection() {
         <View style={styles.create}>
           <Button
             label="Crear grupo"
-            icon={Plus}
+            icon="add"
             onPress={() => router.push('/groups/new')}
             disabled={!canCreate}
             fullWidth
@@ -98,7 +98,7 @@ function GroupList({
   if (state.data.items.length === 0) {
     return (
       <EmptyState
-        icon={UsersRound}
+        icon="group"
         title="Tu grupo, tu liga"
         message="Crea un grupo con tu equipo o tu clase y compite en vuestro propio ranking."
       />
@@ -123,7 +123,7 @@ function GroupCard({ group, onPress }: { group: GroupSummary; onPress: () => voi
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <UsersRound size={iconSize.lg} color={colors.primary} />
+      <AppIcon name="group" container="primary" />
       <View style={styles.cardText}>
         <AppText variant="bodyStrong" numberOfLines={1}>
           {group.name}
@@ -132,7 +132,7 @@ function GroupCard({ group, onPress }: { group: GroupSummary; onPress: () => voi
           {members}
         </AppText>
       </View>
-      {group.is_owner ? <Crown size={iconSize.md} color={colors.ranking} /> : null}
+      {group.is_owner ? <AppIcon name="crown" color="ranking" /> : null}
     </Pressable>
   );
 }

@@ -1,4 +1,3 @@
-import { UserPlus } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -48,7 +47,7 @@ export function AddFriendForm() {
       ) : null}
       <Button
         label="Enviar solicitud"
-        icon={UserPlus}
+        icon="addFriend"
         variant="secondary"
         onPress={submit}
         loading={send.isPending}

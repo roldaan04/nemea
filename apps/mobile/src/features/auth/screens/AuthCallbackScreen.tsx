@@ -1,6 +1,5 @@
 import { useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
-import { Mail } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 
 import { EmptyState, Screen } from '@/shared/components';
@@ -36,7 +35,7 @@ export function AuthCallbackScreen() {
   return (
     <Screen>
       <EmptyState
-        icon={Mail}
+        icon="email"
         title={error ? 'No hemos podido verificar el enlace' : 'Verificando…'}
         message={error ?? 'Un momento, estamos comprobando tu enlace.'}
         action={

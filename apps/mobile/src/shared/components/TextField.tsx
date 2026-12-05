@@ -1,4 +1,4 @@
-import { CircleExclamationPoint, Eye, EyeOff } from 'lucide-react-native';
+import { AppIcon } from './AppIcon';
 import { useState } from 'react';
 import {
   Pressable,
@@ -10,7 +10,7 @@ import {
   type TextStyle,
 } from 'react-native';
 
-import { borderWidth, colors, iconSize, radius, sizes, space, typography } from '@/shared/theme';
+import { borderWidth, colors, radius, sizes, space, typography } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
@@ -62,16 +62,16 @@ export function TextField({
             style={styles.reveal}
           >
             {revealed ? (
-              <EyeOff size={iconSize.md} color={colors.textMuted} />
+              <AppIcon name="hide" color="textMuted" />
             ) : (
-              <Eye size={iconSize.md} color={colors.textMuted} />
+              <AppIcon name="show" color="textMuted" />
             )}
           </Pressable>
         ) : null}
       </View>
       {error ? (
         <View style={styles.message} accessibilityLiveRegion="polite">
-          <CircleExclamationPoint size={iconSize.sm} color={colors.danger} />
+          <AppIcon name="error" variant="status" size="sm" color="danger" />
           <AppText variant="label" color="danger" style={styles.messageText}>
             {error}
           </AppText>

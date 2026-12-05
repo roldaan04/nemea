@@ -1,5 +1,4 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ban, ChartColumn, Check, Star, Trophy, UserMinus, UserX, X } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { RecordsList } from '@/features/wallet/components/RecordsList';
@@ -58,7 +57,7 @@ export function FriendProfileScreen() {
     return (
       <Screen onBack={goBack}>
         <EmptyState
-          icon={UserX}
+          icon="notFriends"
           title="No podéis ver vuestros perfiles"
           message="Solo ves el perfil competitivo de tus amigos y de quien te pide amistad."
           action={{ label: 'Ver mis amigos', onPress: () => router.replace('/friends') }}
@@ -115,15 +114,15 @@ export function FriendProfileScreen() {
         ) : null}
       </View>
       <View style={styles.stats}>
-        <StatTile icon={Star} iconColor="xp" value={formatNumber(level)} label="Nivel" />
+        <StatTile icon="xp" iconColor="xp" value={formatNumber(level)} label="Nivel" />
         <StatTile
-          icon={Trophy}
+          icon="trophy"
           iconColor="ranking"
           value={formatNumber(season_points)}
           label="Puntos del mes"
         />
         <StatTile
-          icon={ChartColumn}
+          icon="stats"
           iconColor="ranking"
           value={formatNumber(all_time_points)}
           label="Histórico"
@@ -139,14 +138,14 @@ export function FriendProfileScreen() {
           <>
             <Button
               label="Rechazar"
-              icon={X}
+              icon="close"
               variant="ghost"
               onPress={() => decline.mutate(user.user_id, { onSuccess: goBack })}
               loading={decline.isPending}
             />
             <Button
               label="Aceptar"
-              icon={Check}
+              icon="check"
               variant="secondary"
               onPress={() => accept.mutate(user.user_id)}
               loading={accept.isPending}
@@ -155,7 +154,7 @@ export function FriendProfileScreen() {
         ) : (
           <Button
             label="Quitar amigo"
-            icon={UserMinus}
+            icon="removeFriend"
             variant="ghost"
             onPress={askRemove}
             loading={remove.isPending}
@@ -163,7 +162,7 @@ export function FriendProfileScreen() {
         )}
         <Button
           label="Bloquear"
-          icon={Ban}
+          icon="block"
           variant="destructive"
           onPress={askBlock}
           loading={block.isPending}

@@ -5,7 +5,6 @@ import { StyleSheet, View } from 'react-native';
 import { AppText, Button, CodeField, EmptyState, Screen } from '@/shared/components';
 import { useCountdown } from '@/shared/hooks/useCountdown';
 import { space } from '@/shared/theme';
-import { Mail } from 'lucide-react-native';
 
 import { resendSignupCode, verifySignupCode } from '../authService';
 import { authFailureMessage } from '../messages';
@@ -29,7 +28,7 @@ export function VerifyEmailScreen() {
     return (
       <Screen>
         <EmptyState
-          icon={Mail}
+          icon="email"
           title="Falta tu email"
           message="Vuelve al registro o inicia sesión para recibir un código nuevo."
           action={{ label: 'Ir a iniciar sesión', onPress: () => router.replace('/sign-in') }}

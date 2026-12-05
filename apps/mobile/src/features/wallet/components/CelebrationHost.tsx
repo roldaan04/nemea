@@ -1,25 +1,23 @@
+import type { IconName } from '@/shared/icons/registry';
 import * as Haptics from 'expo-haptics';
-import { Award, Crown, Sparkles, Star, TrendingUp, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Modal, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, type TextColor } from '@/shared/components';
+import { AppIcon, AppText, Button, type IconTint } from '@/shared/components';
 import { useReduceMotion } from '@/shared/hooks/useReduceMotion';
-import { colors, iconSize, motion, radius, screenPadding, space } from '@/shared/theme';
+import { colors, motion, radius, screenPadding, space } from '@/shared/theme';
 
 import { useCelebrations, useMarkCelebrationSeen } from '../api';
 import { celebrationContent, type CelebrationContent } from '../format';
 import type { Celebration } from '../types';
 import { LevelJumpCounter } from './LevelJumpCounter';
 
-const VISUALS: Readonly<
-  Record<CelebrationContent['kind'], { icon: LucideIcon; color: TextColor }>
-> = {
-  record: { icon: TrendingUp, color: 'primary' },
-  achievement: { icon: Award, color: 'xp' },
-  level_up: { icon: Star, color: 'xp' },
-  season_end: { icon: Crown, color: 'ranking' },
-  other: { icon: Sparkles, color: 'primary' },
+const VISUALS: Readonly<Record<CelebrationContent['kind'], { icon: IconName; color: IconTint }>> = {
+  record: { icon: 'record', color: 'primary' },
+  achievement: { icon: 'achievement', color: 'xp' },
+  level_up: { icon: 'xp', color: 'xp' },
+  season_end: { icon: 'crown', color: 'ranking' },
+  other: { icon: 'sparkle', color: 'primary' },
 };
 
 /**
@@ -53,7 +51,7 @@ export function CelebrationModal({
   const reduceMotion = useReduceMotion();
   const [scale] = useState(() => new Animated.Value(reduceMotion ? 1 : 0.6));
   const content = celebrationContent(celebration);
-  const { icon: Icon, color } = VISUALS[content.kind];
+  const { icon, color } = VISUALS[content.kind];
 
   useEffect(() => {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
@@ -79,8 +77,8 @@ export function CelebrationModal({
           accessibilityRole="alert"
           accessibilityLabel={`${content.title}. ${content.body}`}
         >
-          <Animated.View style={[styles.badge, { transform: [{ scale }] }]}>
-            <Icon size={iconSize.xl} color={colors[color]} />
+          <Animated.View style={{ transform: [{ scale }] }}>
+            <AppIcon name={icon} variant="reward" size="xl" container={color} />
           </Animated.View>
           {content.levelJump ? (
             <LevelJumpCounter jump={content.levelJump} reduceMotion={reduceMotion} />
@@ -112,11 +110,6 @@ const styles = StyleSheet.create({
     padding: space[6],
     borderRadius: radius.hero,
     backgroundColor: colors.surfaceRaised,
-  },
-  badge: {
-    padding: space[4],
-    borderRadius: radius.full,
-    backgroundColor: colors.primarySoft,
   },
   center: { textAlign: 'center' },
 });

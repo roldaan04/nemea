@@ -1,4 +1,3 @@
-import { Ban } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { failedWithoutData } from '@/shared/api/queryState';
@@ -28,7 +27,7 @@ export function BlockedUsersScreen() {
   } else if (blocks.data.length === 0) {
     content = (
       <EmptyState
-        icon={Ban}
+        icon="block"
         title="No has bloqueado a nadie"
         message="Si bloqueas a alguien, no podrá enviarte solicitudes ni avisos."
       />

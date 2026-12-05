@@ -1,5 +1,3 @@
-import { Target } from 'lucide-react-native';
-
 import { EmptyState, ErrorState, Screen } from '@/shared/components';
 
 import { LeagueSection } from '@/features/league/components/LeagueSection';
@@ -65,7 +63,7 @@ export function HomeView({
       />
       {isEmpty ? (
         <EmptyState
-          icon={Target}
+          icon="challenges"
           title="Los retos están en camino"
           message="Muy pronto podrás elegir tu reto, medirte y subir en el ranking."
         />

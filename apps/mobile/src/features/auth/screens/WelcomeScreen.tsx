@@ -1,15 +1,15 @@
+import type { IconName } from '@/shared/icons/registry';
 import { useRouter } from 'expo-router';
-import { ShieldCheck, Target, Trophy, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppText, Button, Wordmark } from '@/shared/components';
-import { colors, iconSize, radius, screenPadding, sizes, space } from '@/shared/theme';
+import { AppIcon, AppText, Button, type IconTint, Wordmark } from '@/shared/components';
+import { colors, radius, screenPadding, sizes, space } from '@/shared/theme';
 
 import { hasSeenOnboarding, markOnboardingSeen } from '../deviceFlags';
 
-type Step = { icon: LucideIcon; iconColor: string; title: string; body: string };
+type Step = { icon: IconName; iconColor: IconTint; title: string; body: string };
 
 /**
  * Onboarding (pantallas.md §0). Sin números de negocio en el texto: el móvil no conoce aún los
@@ -17,20 +17,20 @@ type Step = { icon: LucideIcon; iconColor: string; title: string; body: string }
  */
 export const ONBOARDING_STEPS: Step[] = [
   {
-    icon: Target,
-    iconColor: colors.primary,
+    icon: 'challenges',
+    iconColor: 'primary',
     title: 'Retos reales. Resultados medibles.',
     body: 'Triples, toques, flexiones, sprints… Graba tu intento, mídelo y compáralo. Tus retos de Liga semanales cuentan para el ranking.',
   },
   {
-    icon: Trophy,
-    iconColor: colors.ranking,
+    icon: 'trophy',
+    iconColor: 'ranking',
     title: 'Compite cada mes',
     body: 'Sube en el ranking mensual, mira tu histórico y pica a tus amigos en su propio ranking.',
   },
   {
-    icon: ShieldCheck,
-    iconColor: colors.primary,
+    icon: 'safety',
+    iconColor: 'primary',
     title: 'Aquí gana quien lo hace mejor',
     body: 'Pagar no te sube en el ranking. Los puntos solo se ganan compitiendo.',
   },
@@ -55,7 +55,7 @@ export function WelcomeScreen() {
   }, []);
 
   const step = ONBOARDING_STEPS[stepIndex] ?? ONBOARDING_STEPS[0];
-  const Icon = step?.icon ?? Target;
+  const icon = step?.icon ?? 'challenges';
   const isLast = stepIndex === LAST_STEP;
 
   const finish = (route: '/sign-up' | '/sign-in') => {
@@ -79,7 +79,12 @@ export function WelcomeScreen() {
 
       <View style={styles.body} accessibilityLiveRegion="polite">
         <View style={styles.iconCircle}>
-          <Icon size={iconSize.xl} color={step?.iconColor} />
+          <AppIcon
+            name={icon}
+            variant="reward"
+            size="xl"
+            container={step?.iconColor ?? 'primary'}
+          />
         </View>
         <AppText variant="h1" accessibilityRole="header" style={styles.centered}>
           {step?.title}

@@ -1,9 +1,8 @@
-import { Star } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BalancePill } from '@/features/wallet/components/BalancePill';
-import { AppText, Avatar } from '@/shared/components';
-import { colors, iconSize, interaction, sizes, space } from '@/shared/theme';
+import { AppIcon, AppText, Avatar } from '@/shared/components';
+import { interaction, sizes, space } from '@/shared/theme';
 import { formatNumber, pluralize } from '@/shared/util/format';
 
 export type HeaderBalances = { coins: number; diamonds: number; level: number };
@@ -26,7 +25,7 @@ export function HomeHeader({ displayName, balances, onOpenWallet }: HomeHeaderPr
         </AppText>
         {balances ? (
           <View style={styles.level}>
-            <Star size={iconSize.sm} color={colors.xp} fill={colors.xp} />
+            <AppIcon name="xp" size="sm" variant="reward" container="xp" />
             <AppText variant="label" color="textMuted">
               Nivel {formatNumber(balances.level)}
             </AppText>

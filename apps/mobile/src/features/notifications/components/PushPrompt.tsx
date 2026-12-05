@@ -1,9 +1,8 @@
-import { BellRing } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card } from '@/shared/components';
-import { colors, iconSize, space } from '@/shared/theme';
+import { AppIcon, AppText, Button, Card } from '@/shared/components';
+import { space } from '@/shared/theme';
 
 import { enablePush, pushAvailability, pushPermission, type PushPermission } from '../push';
 
@@ -36,7 +35,7 @@ export function PushPrompt() {
   return (
     <Card>
       <View style={styles.row}>
-        <BellRing size={iconSize.lg} color={colors.primary} />
+        <AppIcon name="notificationsActive" container="primary" />
         <View style={styles.text}>
           <AppText variant="bodyStrong">Que no te pillen dormido</AppText>
           <AppText color="textMuted">

@@ -1,5 +1,4 @@
 import { useRouter, type Href } from 'expo-router';
-import { Bell } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
@@ -66,7 +65,7 @@ function Content({
   if (state.data.length === 0) {
     return (
       <EmptyState
-        icon={Bell}
+        icon="notifications"
         title="Todo tranquilo por aquí"
         message="Aquí verás solicitudes, quién te adelanta y quién bate tu récord."
       />

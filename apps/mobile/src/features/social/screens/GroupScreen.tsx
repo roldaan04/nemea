@@ -1,5 +1,4 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { LogOut, Trash2, UserMinus, UserPlus, UsersRound } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -62,7 +61,7 @@ export function GroupScreen() {
     return (
       <Screen onBack={goBack}>
         <EmptyState
-          icon={UsersRound}
+          icon="group"
           title="Este grupo ya no está"
           message="Puede que te hayan expulsado o que se haya borrado."
           action={{ label: 'Ver mis grupos', onPress: () => router.replace('/friends?tab=groups') }}
@@ -159,7 +158,7 @@ function GroupContent({
       />
       <Button
         label="Invitar amigos"
-        icon={UserPlus}
+        icon="addFriend"
         variant="secondary"
         onPress={() => setInviting(true)}
         fullWidth
@@ -175,7 +174,7 @@ function GroupContent({
               group.is_owner && !member.is_owner ? (
                 <Button
                   label="Expulsar"
-                  icon={UserMinus}
+                  icon="removeFriend"
                   variant="ghost"
                   onPress={() =>
                     confirmAction({
@@ -192,9 +191,9 @@ function GroupContent({
         ))}
       </View>
       <View style={styles.actions}>
-        <Button label="Salir del grupo" icon={LogOut} variant="ghost" onPress={askLeave} />
+        <Button label="Salir del grupo" icon="logOut" variant="ghost" onPress={askLeave} />
         {group.is_owner ? (
-          <Button label="Borrar grupo" icon={Trash2} variant="destructive" onPress={askDelete} />
+          <Button label="Borrar grupo" icon="delete" variant="destructive" onPress={askDelete} />
         ) : null}
       </View>
       {inviting ? <InviteFriendsSheet group={group} onClose={() => setInviting(false)} /> : null}

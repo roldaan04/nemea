@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import { FileText, LogOut, Pencil, ShieldCheck } from 'lucide-react-native';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { signOut } from '@/features/auth/authService';
@@ -86,7 +85,7 @@ export function ProfileScreen() {
       <Button
         label="Editar perfil"
         variant="secondary"
-        icon={Pencil}
+        icon="edit"
         onPress={() => router.push('/profile/edit')}
         fullWidth
       />
@@ -101,14 +100,14 @@ export function ProfileScreen() {
           label="Términos de uso"
           variant="ghost"
           size="md"
-          icon={FileText}
+          icon="document"
           onPress={() => router.push('/legal/terms')}
         />
         <Button
           label="Política de privacidad"
           variant="ghost"
           size="md"
-          icon={ShieldCheck}
+          icon="safety"
           onPress={() => router.push('/legal/privacy')}
         />
       </View>
@@ -117,7 +116,7 @@ export function ProfileScreen() {
         <Button
           label="Cerrar sesión"
           variant="secondary"
-          icon={LogOut}
+          icon="logOut"
           onPress={() => void signOut().catch(() => undefined)}
           fullWidth
         />

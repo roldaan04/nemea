@@ -1,10 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowLeft } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Photo } from '@/shared/components';
-import { colors, iconSize, interaction, radius, sizes, space } from '@/shared/theme';
+import { AppIcon, Photo } from '@/shared/components';
+import { colors, interaction, radius, sizes, space } from '@/shared/theme';
 
 export type DetailHeroProps = {
   imageUrl: string;
@@ -33,7 +32,7 @@ export function DetailHero({ imageUrl, onBack }: DetailHeroProps) {
           onPress={onBack}
           style={({ pressed }) => [styles.back, pressed && styles.pressed]}
         >
-          <ArrowLeft size={iconSize.lg} color={colors.text} />
+          <AppIcon name="back" size="lg" color="text" />
         </Pressable>
       </SafeAreaView>
     </View>

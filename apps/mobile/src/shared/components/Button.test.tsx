@@ -1,5 +1,4 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
-import { Plus } from 'lucide-react-native';
 
 import { Button } from './Button';
 
@@ -15,7 +14,7 @@ describe('Button', () => {
   it('ejecuta onPress al pulsar', async () => {
     const onPress = jest.fn();
     const user = userEvent.setup();
-    await render(<Button label="Ver ranking" icon={Plus} onPress={onPress} />);
+    await render(<Button label="Ver ranking" icon="add" onPress={onPress} />);
 
     await user.press(screen.getByRole('button', { name: 'Ver ranking' }));
 

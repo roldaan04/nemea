@@ -1,4 +1,3 @@
-import { Coins, Gem, Repeat } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { StatTile } from '@/shared/components';
@@ -25,21 +24,21 @@ export function ChallengeStats({
   return (
     <View style={styles.row}>
       <StatTile
-        icon={Repeat}
-        iconColor="text"
+        icon="attempts"
+        iconColor="neutral"
         value={formatNumber(max_attempts)}
         label={max_attempts === 1 ? 'Intento' : 'Intentos'}
         accessibilityLabel={pluralize(max_attempts, 'intento', 'intentos')}
       />
       <StatTile
-        icon={Coins}
+        icon="coins"
         iconColor="coins"
         value={formatNumber(entry_cost_coins)}
         label="Monedas"
         accessibilityLabel={`Coste: ${pluralize(entry_cost_coins, 'moneda', 'monedas')}`}
       />
       <StatTile
-        icon={Gem}
+        icon="diamond"
         iconColor="diamonds"
         value={`${min}–${max}`}
         label="Diamantes"

@@ -1,8 +1,7 @@
-import { Plus } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Photo } from '@/shared/components';
-import { borderWidth, colors, iconSize, interaction, radius, sizes, space } from '@/shared/theme';
+import { AppIcon, AppText, Photo } from '@/shared/components';
+import { borderWidth, colors, interaction, radius, sizes, space } from '@/shared/theme';
 
 import type { LeagueSlot } from '../types';
 
@@ -63,7 +62,7 @@ export function LeagueSlotCard({
       onPress={onChooseChallenge}
       style={({ pressed }) => [styles.card, styles.free, pressed && styles.pressed]}
     >
-      <Plus size={iconSize.lg} color={colors.textMuted} />
+      <AppIcon name="add" size="lg" color="textMuted" />
       <AppText variant="label" color="textMuted" style={styles.centered}>
         {label}
       </AppText>

@@ -1,10 +1,9 @@
 import { CameraView, type CameraType } from 'expo-camera';
-import { SwitchCamera } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Button } from '@/shared/components';
-import { colors, iconSize, radius, sizes, space } from '@/shared/theme';
+import { AppIcon, AppText, Button } from '@/shared/components';
+import { colors, radius, sizes, space } from '@/shared/theme';
 
 import { MAX_RECORDING_BYTES, RECORDING_BITRATE } from '../policy';
 import type { PendingRecording } from '../recordings';
@@ -128,7 +127,7 @@ export function AttemptRecorder({
               onPress={() => setFacing((side) => (side === 'back' ? 'front' : 'back'))}
               style={styles.flip}
             >
-              <SwitchCamera size={iconSize.lg} color={colors.text} />
+              <AppIcon name="switchCamera" size="lg" color="text" />
             </Pressable>
           ) : null}
         </View>

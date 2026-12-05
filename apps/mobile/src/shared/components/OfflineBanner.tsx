@@ -1,9 +1,9 @@
+import { AppIcon } from './AppIcon';
 import { useNetInfo } from '@react-native-community/netinfo';
-import { WifiOff } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, iconSize, space } from '@/shared/theme';
+import { colors, space } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
@@ -21,7 +21,7 @@ export function OfflineBanner() {
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
     >
-      <WifiOff size={iconSize.sm} color={colors.text} />
+      <AppIcon name="noConnection" variant="status" size="sm" color="text" />
       <AppText variant="label">Sin conexión. Revisa tu red.</AppText>
     </View>
   );

@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import { Wallet as WalletIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { failedWithoutData } from '@/shared/api/queryState';
@@ -36,7 +35,7 @@ export function ProgressionSection() {
       <Button
         label="Ver monedero"
         variant="secondary"
-        icon={WalletIcon}
+        icon="wallet"
         onPress={() => router.push('/wallet')}
         fullWidth
       />

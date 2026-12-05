@@ -1,8 +1,7 @@
-import { Coins, Gem } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/shared/components';
-import { colors, iconSize, space } from '@/shared/theme';
+import { StatBadge } from '@/shared/components';
+import { space } from '@/shared/theme';
 import { formatNumber, pluralize } from '@/shared/util/format';
 
 export type BalancePillProps = { coins: number; diamonds: number };
@@ -19,23 +18,12 @@ export function BalancePill({ coins, diamonds }: BalancePillProps) {
       accessibilityRole="text"
       accessibilityLabel={`${pluralize(coins, 'moneda', 'monedas')}, ${pluralize(diamonds, 'diamante', 'diamantes')}`}
     >
-      <View style={styles.item}>
-        <Coins size={iconSize.md} color={colors.coins} fill={colors.coins} />
-        <AppText variant="bodyStrong" tabular>
-          {formatNumber(coins)}
-        </AppText>
-      </View>
-      <View style={styles.item}>
-        <Gem size={iconSize.md} color={colors.diamonds} fill={colors.diamonds} />
-        <AppText variant="bodyStrong" tabular>
-          {formatNumber(diamonds)}
-        </AppText>
-      </View>
+      <StatBadge icon="coins" tint="coins" value={formatNumber(coins)} />
+      <StatBadge icon="diamond" tint="diamonds" value={formatNumber(diamonds)} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
-  item: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
 });

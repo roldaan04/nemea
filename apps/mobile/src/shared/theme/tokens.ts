@@ -123,6 +123,31 @@ export const sizes = {
 
 export const iconSize = { sm: 14, md: 20, lg: 24, xl: 48 } as const;
 
+/**
+ * Iconografía (ADR 0010, Phosphor). Tres categorías con peso propio:
+ * - `functional` (navegación y acciones): trazo regular, color de texto.
+ * - `status` (validado, error, sin conexión): relleno.
+ * - `reward` (monedas, diamantes, XP, trofeos): duotono dentro de un contenedor tintado.
+ */
+export const iconWeight = { functional: 'regular', status: 'fill', reward: 'duotone' } as const;
+export const iconDuotoneOpacity = 0.32;
+/** Lado del contenedor circular (o redondeado) de un icono, por tamaño de icono. */
+export const iconContainer = { sm: 24, md: 36, lg: 44, xl: 88 } as const;
+
+/** Fondo y borde de un contenedor de icono teñido con el color de su sistema. */
+const tint = (hex: string) => ({ background: alpha(hex, 0.14), border: alpha(hex, 0.32) });
+export const iconTints = {
+  primary: tint(palette.primary),
+  coins: tint(palette.coins),
+  diamonds: tint(palette.diamonds),
+  ranking: tint(palette.ranking),
+  xp: tint(palette.xp),
+  success: tint(palette.success),
+  warning: tint(palette.warning),
+  danger: tint(palette.danger),
+  neutral: { background: palette.surfaceRaised, border: alpha(palette.secondary, 0.35) },
+} as const;
+
 export const shadow = {
   card: {
     shadowColor: '#000',
@@ -159,6 +184,9 @@ export const theme = {
   radius,
   sizes,
   iconSize,
+  iconWeight,
+  iconContainer,
+  iconTints,
   shadow,
   motion,
   interaction,

@@ -1,9 +1,8 @@
-import { ChevronRight } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Avatar } from '@/shared/components';
-import { borderWidth, colors, iconSize, interaction, radius, sizes, space } from '@/shared/theme';
+import { AppIcon, AppText, Avatar } from '@/shared/components';
+import { borderWidth, colors, interaction, radius, sizes, space } from '@/shared/theme';
 
 import type { UserSummary } from '../types';
 
@@ -46,7 +45,7 @@ export function UserRow({ user, detail, actions, onPress, testID }: UserRowProps
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
         {identity}
-        <ChevronRight size={iconSize.md} color={colors.textMuted} />
+        <AppIcon name="chevronRight" color="textMuted" />
       </Pressable>
     );
   }

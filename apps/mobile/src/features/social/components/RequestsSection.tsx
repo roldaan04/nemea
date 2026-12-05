@@ -1,4 +1,3 @@
-import { Check, X } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, SectionHeader } from '@/shared/components';
@@ -39,14 +38,14 @@ export function RequestsSection({
                 <View style={styles.actions}>
                   <Button
                     label="Rechazar"
-                    icon={X}
+                    icon="close"
                     variant="ghost"
                     onPress={() => drop.mutate(user.user_id)}
                     disabled={drop.isPending}
                   />
                   <Button
                     label="Aceptar"
-                    icon={Check}
+                    icon="check"
                     variant="secondary"
                     onPress={() => accept.mutate(user.user_id)}
                     loading={accept.isPending && accept.variables === user.user_id}

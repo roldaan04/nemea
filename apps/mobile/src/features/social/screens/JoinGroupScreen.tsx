@@ -1,10 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { UsersRound } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { isApiError } from '@/shared/api/errors';
 import { failedWithoutData } from '@/shared/api/queryState';
 import {
+  AppIcon,
   AppText,
   Button,
   Card,
@@ -13,7 +13,7 @@ import {
   Screen,
   Skeleton,
 } from '@/shared/components';
-import { colors, iconSize, space } from '@/shared/theme';
+import { space } from '@/shared/theme';
 import { formatNumber } from '@/shared/util/format';
 
 import { useGroupPreview, useJoinGroup } from '../api';
@@ -43,7 +43,7 @@ export function JoinGroupScreen() {
     return (
       <Screen onBack={goBack}>
         <EmptyState
-          icon={UsersRound}
+          icon="group"
           title="Código no válido"
           message="Puede que lo hayan cambiado. Pide el código nuevo a quien te invitó."
           action={{ label: 'Ver mis grupos', onPress: () => router.replace('/friends?tab=groups') }}
@@ -68,7 +68,7 @@ export function JoinGroupScreen() {
     <Screen title="Te han invitado" onBack={goBack}>
       <Card>
         <View style={styles.card}>
-          <UsersRound size={iconSize.xl} color={colors.primary} />
+          <AppIcon name="group" size="xl" variant="reward" container="primary" />
           <AppText variant="h2" style={styles.centered}>
             {group.name}
           </AppText>

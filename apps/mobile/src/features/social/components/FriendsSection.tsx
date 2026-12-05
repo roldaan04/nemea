@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import { Ban, Users } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { failedWithoutData } from '@/shared/api/queryState';
@@ -54,7 +53,7 @@ export function FriendsSection() {
       />
       <Button
         label="Usuarios bloqueados"
-        icon={Ban}
+        icon="block"
         variant="ghost"
         onPress={() => router.push('/blocks')}
       />
@@ -88,7 +87,7 @@ function FriendList({
   if (state.data.length === 0) {
     return (
       <EmptyState
-        icon={Users}
+        icon="friends"
         title="Aún compites en solitario"
         message="Comparte tu invitación: con amigos, cada punto de Liga se nota más."
       />

@@ -1,4 +1,3 @@
-import { Flame, ShieldCheck } from 'lucide-react-native';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -90,8 +89,8 @@ function SheetBody({
             onSelect={() => setMode('free')}
           />
         </View>
-        <InfoBlock icon={Flame} title="Calentamiento" content={challenge.warm_up} />
-        <InfoBlock icon={ShieldCheck} title="Seguridad" content={challenge.safety} />
+        <InfoBlock icon="warmUp" title="Calentamiento" content={challenge.warm_up} />
+        <InfoBlock icon="safety" title="Seguridad" content={challenge.safety} />
         {create.isError ? (
           <AppText color="danger" accessibilityLiveRegion="polite">
             {isApiError(create.error)

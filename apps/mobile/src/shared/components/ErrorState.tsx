@@ -1,7 +1,7 @@
-import { CloudOff } from 'lucide-react-native';
+import { AppIcon } from './AppIcon';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, iconSize, space } from '@/shared/theme';
+import { space } from '@/shared/theme';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -31,7 +31,7 @@ export function ErrorState({
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
     >
-      <CloudOff size={iconSize.xl} color={colors.secondary} accessibilityElementsHidden />
+      <AppIcon name="offline" size="xl" color="secondary" container="neutral" />
       <AppText variant="h3" accessibilityRole="header" style={styles.centered}>
         {title}
       </AppText>

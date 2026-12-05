@@ -1,8 +1,7 @@
-import { Crown } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Avatar } from '@/shared/components';
-import { borderWidth, colors, iconSize, radius, space } from '@/shared/theme';
+import { AppIcon, AppText, Avatar } from '@/shared/components';
+import { borderWidth, colors, radius, space } from '@/shared/theme';
 
 import { entryAccessibilityLabel, pointsLabel } from '../format';
 import type { RankingEntry } from '../types';
@@ -33,11 +32,7 @@ function Spot({ entry, leader = false }: { entry: RankingEntry | undefined; lead
       accessible
       accessibilityLabel={entryAccessibilityLabel(entry)}
     >
-      <Crown
-        size={leader ? iconSize.lg : iconSize.md}
-        color={colors.ranking}
-        fill={colors.ranking}
-      />
+      <AppIcon name="crown" color="ranking" variant="status" size={leader ? 'lg' : 'md'} />
       <View style={[styles.ring, leader && styles.leaderRing, entry.is_me && styles.meRing]}>
         <Avatar name={entry.display_name} size={leader ? 'lg' : 'md'} />
       </View>

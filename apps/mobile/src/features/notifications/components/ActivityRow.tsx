@@ -1,27 +1,27 @@
-import { Crown, Medal, UserPlus, UsersRound, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, type TextColor } from '@/shared/components';
-import { borderWidth, colors, iconSize, interaction, radius, space } from '@/shared/theme';
+import { AppIcon, AppText, type IconTint } from '@/shared/components';
+import type { IconName } from '@/shared/icons/registry';
+import { borderWidth, colors, interaction, radius, space } from '@/shared/theme';
 import { formatTimeAgo } from '@/shared/util/date';
 
 import type { ActivityItem } from '../types';
 
 /** Icono y color por tipo; un tipo desconocido (la API puede crecer) usa el genérico. */
-const KIND_ICON: Record<string, { icon: LucideIcon; color: TextColor }> = {
-  friend_request: { icon: UserPlus, color: 'primary' },
-  friend_accepted: { icon: UserPlus, color: 'primary' },
-  group_joined: { icon: UsersRound, color: 'primary' },
-  group_invite: { icon: UserPlus, color: 'primary' },
-  overtaken: { icon: Crown, color: 'ranking' },
-  record_beaten: { icon: Medal, color: 'ranking' },
+const KIND_ICON: Record<string, { icon: IconName; color: IconTint }> = {
+  friend_request: { icon: 'addFriend', color: 'primary' },
+  friend_accepted: { icon: 'addFriend', color: 'primary' },
+  group_joined: { icon: 'group', color: 'primary' },
+  group_invite: { icon: 'addFriend', color: 'primary' },
+  overtaken: { icon: 'crown', color: 'ranking' },
+  record_beaten: { icon: 'medal', color: 'ranking' },
 };
-const FALLBACK = { icon: UsersRound, color: 'primary' as TextColor };
+const FALLBACK: { icon: IconName; color: IconTint } = { icon: 'group', color: 'primary' };
 
 export type ActivityRowProps = { item: ActivityItem; now: Date; onPress: () => void };
 
 export function ActivityRow({ item, now, onPress }: ActivityRowProps) {
-  const { icon: Icon, color } = KIND_ICON[item.kind] ?? FALLBACK;
+  const { icon, color } = KIND_ICON[item.kind] ?? FALLBACK;
   const when = formatTimeAgo(item.created_at, now);
   return (
     <Pressable
@@ -30,7 +30,7 @@ export function ActivityRow({ item, now, onPress }: ActivityRowProps) {
       onPress={onPress}
       style={({ pressed }) => [styles.row, !item.read && styles.unread, pressed && styles.pressed]}
     >
-      <Icon size={iconSize.lg} color={colors[color]} />
+      <AppIcon name={icon} variant="reward" container={color} />
       <View style={styles.text}>
         <AppText variant="bodyStrong">{item.title}</AppText>
         <AppText color="textMuted">{item.body}</AppText>

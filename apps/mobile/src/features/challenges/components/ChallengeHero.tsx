@@ -1,9 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Photo } from '@/shared/components';
-import { colors, iconSize, interaction, radius, sizes, space } from '@/shared/theme';
+import { AppIcon, AppText, Photo } from '@/shared/components';
+import { colors, interaction, radius, sizes, space } from '@/shared/theme';
 
 import { describeChallenge } from '../describe';
 import type { ChallengeSummary } from '../types';
@@ -64,7 +63,7 @@ export function ChallengeHero({
           </AppText>
           {showCta ? (
             <View style={styles.cta}>
-              <ArrowRight size={iconSize.lg} color={colors.onPrimary} />
+              <AppIcon name="forward" size="lg" color="onPrimary" />
             </View>
           ) : null}
         </View>

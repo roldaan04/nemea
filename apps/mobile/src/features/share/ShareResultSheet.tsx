@@ -1,4 +1,3 @@
-import { Image as ImageIcon, Share2 } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 
@@ -53,14 +52,14 @@ export function ShareResultSheet({
           ) : null}
           <Button
             label="Compartir imagen"
-            icon={ImageIcon}
+            icon="image"
             onPress={shareImage}
             loading={busy}
             fullWidth
           />
           <Button
             label="Compartir texto con enlace"
-            icon={Share2}
+            icon="share"
             variant="secondary"
             onPress={() => void shareText(resultShareMessage(result)).catch(() => undefined)}
             fullWidth

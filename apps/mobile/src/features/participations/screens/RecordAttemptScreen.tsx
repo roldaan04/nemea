@@ -1,14 +1,13 @@
 import { useCameraPermissions } from 'expo-camera';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Camera, X } from 'lucide-react-native';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useChallenge } from '@/features/challenges/api';
 import { isApiError } from '@/shared/api/errors';
 import { failedWithoutData } from '@/shared/api/queryState';
-import { AppText, EmptyState, ErrorState, Skeleton } from '@/shared/components';
-import { colors, iconSize, radius, screenPadding, sizes, space } from '@/shared/theme';
+import { AppIcon, AppText, EmptyState, ErrorState, Skeleton } from '@/shared/components';
+import { colors, radius, screenPadding, sizes, space } from '@/shared/theme';
 import { isUuid } from '@/shared/util/uuid';
 
 import { useAbandonAttempt, useParticipation, useStartRecording } from '../api';
@@ -55,7 +54,7 @@ export function RecordAttemptScreen() {
     return (
       <SafeAreaView edges={['top']} style={styles.screen}>
         <EmptyState
-          icon={Camera}
+          icon="camera"
           title="No tienes un intento en curso"
           message="Empieza un intento desde tu reto para grabarlo."
           action={{ label: 'Volver a mi reto', onPress: leave }}
@@ -116,7 +115,7 @@ export function RecordAttemptScreen() {
           onPress={confirmExit}
           style={styles.close}
         >
-          <X size={iconSize.lg} color={colors.text} />
+          <AppIcon name="close" size="lg" color="text" />
         </Pressable>
       </View>
       <View style={styles.body}>
@@ -134,7 +133,7 @@ export function RecordAttemptScreen() {
           <RecordSkeleton />
         ) : !permission.granted ? (
           <EmptyState
-            icon={Camera}
+            icon="camera"
             title="Necesitamos la cámara"
             message="Graba el intento para que se pueda validar. No se graba audio."
             action={

@@ -1,4 +1,3 @@
-import { Gem, Star } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, StatTile } from '@/shared/components';
@@ -22,14 +21,14 @@ export function ParticipationRewards({ participation }: { participation: Partici
     <View style={styles.block} testID="participation-rewards">
       <View style={styles.tiles}>
         <StatTile
-          icon={Star}
+          icon="xp"
           iconColor="xp"
           value={`+${formatNumber(xp)}`}
           label="XP ganada"
           accessibilityLabel={`Has ganado ${xp} de experiencia`}
         />
         <StatTile
-          icon={Gem}
+          icon="diamond"
           iconColor="diamonds"
           value={pending !== null && diamonds === 0 ? '—' : `+${formatNumber(diamonds)}`}
           label="Diamantes"

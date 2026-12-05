@@ -1,14 +1,3 @@
-import {
-  CircleCheck,
-  Flag,
-  Flame,
-  Info,
-  Lightbulb,
-  ListChecks,
-  ShieldCheck,
-  Timer,
-  Video,
-} from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -87,17 +76,17 @@ function DescriptionTab({ challenge }: { challenge: ChallengeDetail }) {
   const timeLimit = challenge.metric.time_limit_seconds;
   return (
     <View style={styles.blocks}>
-      <InfoBlock icon={Info} title="Formato" content={challenge.format} />
+      <InfoBlock icon="info" title="Formato" content={challenge.format} />
       {timeLimit ? (
-        <InfoBlock icon={Timer} title="Tiempo" content={durationLabel(timeLimit)} />
+        <InfoBlock icon="timer" title="Tiempo" content={durationLabel(timeLimit)} />
       ) : null}
-      <InfoBlock icon={CircleCheck} title="Qué cuenta" content={challenge.scoring} />
-      <InfoBlock icon={Flag} title="Cuándo termina el intento" content={challenge.attempt_end} />
+      <InfoBlock icon="success" title="Qué cuenta" content={challenge.scoring} />
+      <InfoBlock icon="flag" title="Cuándo termina el intento" content={challenge.attempt_end} />
       {challenge.rules.length > 0 ? (
-        <InfoBlock icon={ListChecks} title="Reglas" content={challenge.rules} />
+        <InfoBlock icon="rules" title="Reglas" content={challenge.rules} />
       ) : null}
-      <InfoBlock icon={Video} title="Validación" content={challenge.validation} />
-      <InfoBlock icon={ShieldCheck} title="Seguridad" content={challenge.safety} />
+      <InfoBlock icon="video" title="Validación" content={challenge.validation} />
+      <InfoBlock icon="safety" title="Seguridad" content={challenge.safety} />
     </View>
   );
 }
@@ -105,8 +94,8 @@ function DescriptionTab({ challenge }: { challenge: ChallengeDetail }) {
 function TechniqueTab({ challenge }: { challenge: ChallengeDetail }) {
   return (
     <View style={styles.blocks}>
-      <InfoBlock icon={Flame} title="Calentamiento" content={challenge.warm_up} />
-      <InfoBlock icon={Lightbulb} title="Técnica" content={challenge.technique} />
+      <InfoBlock icon="warmUp" title="Calentamiento" content={challenge.warm_up} />
+      <InfoBlock icon="technique" title="Técnica" content={challenge.technique} />
     </View>
   );
 }

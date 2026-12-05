@@ -1,4 +1,3 @@
-import { Trophy } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { RankRow } from '@/features/ranking/components/RankRow';
@@ -34,7 +33,7 @@ export function CircleRanking({
   if (state.ranking.entries.every((entry) => entry.points === 0)) {
     return (
       <EmptyState
-        icon={Trophy}
+        icon="trophy"
         title="Nadie ha puntuado todavía"
         message="Los puntos de vuestros retos de Liga validados aparecerán aquí."
       />

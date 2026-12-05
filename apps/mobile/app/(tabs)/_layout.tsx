@@ -1,16 +1,15 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { ChartColumn, House, Target, UserRound, Users } from 'lucide-react-native';
 
 import { useUnreadActivity } from '@/features/notifications/api';
-import { TabBar } from '@/shared/components';
+import { AppIcon, TabBar } from '@/shared/components';
 
 /** Orden y contenido de la navegación principal (pantallas.md). */
 const TABS = [
-  { name: 'index', title: 'Inicio', icon: House },
-  { name: 'challenges', title: 'Retos', icon: Target },
-  { name: 'ranking', title: 'Ranking', icon: ChartColumn },
-  { name: 'friends', title: 'Amigos', icon: Users },
-  { name: 'profile', title: 'Perfil', icon: UserRound },
+  { name: 'index', title: 'Inicio', icon: 'home' },
+  { name: 'challenges', title: 'Retos', icon: 'challenges' },
+  { name: 'ranking', title: 'Ranking', icon: 'ranking' },
+  { name: 'friends', title: 'Amigos', icon: 'friends' },
+  { name: 'profile', title: 'Perfil', icon: 'profile' },
 ] as const;
 
 export default function TabsLayout() {
@@ -18,13 +17,21 @@ export default function TabsLayout() {
   const unread = useUnreadActivity().data ?? 0;
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
-      {TABS.map(({ name, title, icon: Icon }) => (
+      {TABS.map(({ name, title, icon }) => (
         <Tabs.Screen
           key={name}
           name={name}
           options={{
             title,
-            tabBarIcon: ({ color, size }) => <Icon color={color} size={size} />,
+            // Pestaña activa rellena y en turquesa; inactivas en trazo (ADR 0010).
+            tabBarIcon: ({ focused }) => (
+              <AppIcon
+                name={icon}
+                size="lg"
+                color={focused ? 'primary' : 'textMuted'}
+                variant={focused ? 'status' : 'functional'}
+              />
+            ),
             tabBarBadge: name === 'friends' && unread > 0 ? unread : undefined,
           }}
         />

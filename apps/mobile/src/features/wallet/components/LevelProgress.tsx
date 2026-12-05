@@ -1,8 +1,7 @@
-import { Star } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/shared/components';
-import { colors, iconSize, radius, space } from '@/shared/theme';
+import { AppIcon, AppText } from '@/shared/components';
+import { colors, radius, space } from '@/shared/theme';
 import { formatNumber } from '@/shared/util/format';
 
 import type { Wallet } from '../types';
@@ -27,7 +26,7 @@ export function LevelProgress({ wallet }: { wallet: Wallet }) {
       accessibilityValue={{ min: 0, max: 100, now: Math.round(fraction * 100) }}
     >
       <View style={styles.header}>
-        <Star size={iconSize.md} color={colors.xp} fill={colors.xp} />
+        <AppIcon name="xp" color="xp" variant="status" />
         <AppText variant="h3">Nivel {formatNumber(wallet.level)}</AppText>
         <AppText variant="label" color="textMuted" tabular style={styles.right}>
           {formatNumber(wallet.xp)} / {formatNumber(wallet.next_level_xp)} XP

@@ -1,10 +1,12 @@
-import { Coins, Gem, Repeat, Trophy, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { borderWidth, colors, iconSize, radius, sizes, space } from '@/shared/theme';
+import type { IconName } from '@/shared/icons/registry';
+import { borderWidth, colors, radius, sizes, space } from '@/shared/theme';
 import { formatNumber, NBSP, pluralize } from '@/shared/util/format';
 
+import { AppIcon, type IconVariant } from './AppIcon';
 import { AppText, type TextColor } from './AppText';
+import { LeagueBadge } from './LeagueBadge';
 
 /**
  * Variantes semánticas del chip (componentes.md). Un color, un significado: trofeo y todo lo de
@@ -20,75 +22,52 @@ export type ChipProps =
   | { kind: 'percentile'; percent: number };
 
 type ChipContent = {
-  icon: LucideIcon;
+  icon: IconName;
   iconColor: TextColor;
-  /** Iconos de sistema económico/competitivo van rellenos (nemea-design §5). */
-  filled: boolean;
+  /** Métricas de sistema económico/competitivo: `status` (relleno); el resto, trazo. */
+  variant: IconVariant;
   label: string;
   /** Lectura completa para lectores de pantalla cuando la etiqueta visible es una cifra. */
   accessibilityLabel: string;
 };
 
-function chipContent(props: ChipProps): ChipContent {
+type MetricChipProps = Exclude<ChipProps, { kind: 'league' | 'free' | 'soloFree' }>;
+
+function chipContent(props: MetricChipProps): ChipContent {
   switch (props.kind) {
-    case 'league':
-      return {
-        icon: Trophy,
-        iconColor: 'ranking',
-        filled: true,
-        label: 'Liga',
-        accessibilityLabel: 'Reto de Liga',
-      };
-    case 'free':
-      return {
-        icon: Gem,
-        iconColor: 'diamonds',
-        filled: true,
-        label: 'Libre',
-        accessibilityLabel: 'Reto Libre',
-      };
-    // Reto no elegible para Liga (decisión #22): solo se puede jugar en modo Libre.
-    case 'soloFree':
-      return {
-        icon: Gem,
-        iconColor: 'diamonds',
-        filled: true,
-        label: 'Solo libre',
-        accessibilityLabel: 'Reto solo libre',
-      };
     case 'attempts': {
       const label = pluralize(props.count, 'intento', 'intentos');
       return {
-        icon: Repeat,
+        icon: 'attempts',
         iconColor: 'textMuted',
-        filled: false,
+        variant: 'functional',
         label,
         accessibilityLabel: label,
       };
     }
     case 'cost':
       return {
-        icon: Coins,
+        icon: 'coins',
         iconColor: 'coins',
-        filled: true,
+        variant: 'status',
         label: formatNumber(props.coins),
         accessibilityLabel: `Coste: ${pluralize(props.coins, 'moneda', 'monedas')}`,
       };
     case 'rewardDiamonds': {
       const [min, max] = [formatNumber(props.min), formatNumber(props.max)];
       return {
-        icon: Gem,
+        icon: 'diamond',
         iconColor: 'diamonds',
-        filled: true,
+        variant: 'status',
         label: `${min}–${max}`,
         accessibilityLabel: `Recompensa: de ${min} a ${max} diamantes`,
       };
     }
     case 'percentile':
       return {
-        icon: Trophy,
+        icon: 'trophy',
         iconColor: 'ranking',
-        filled: true,
+        variant: 'status',
         label: `Top ${formatNumber(props.percent)}${NBSP}%`,
         accessibilityLabel: `Top ${formatNumber(props.percent)} por ciento`,
       };
@@ -97,7 +76,10 @@ function chipContent(props: ChipProps): ChipContent {
 
 /** Pill informativa (no pulsable) con icono y texto: nunca depende solo del color. */
 export function Chip(props: ChipProps) {
-  const { icon: Icon, iconColor, filled, label, accessibilityLabel } = chipContent(props);
+  if (props.kind === 'league' || props.kind === 'free' || props.kind === 'soloFree') {
+    return <LeagueBadge mode={props.kind} />;
+  }
+  const { icon, iconColor, variant, label, accessibilityLabel } = chipContent(props);
   return (
     <View
       style={styles.chip}
@@ -105,11 +87,7 @@ export function Chip(props: ChipProps) {
       accessibilityRole="text"
       accessibilityLabel={accessibilityLabel}
     >
-      <Icon
-        size={iconSize.sm}
-        color={colors[iconColor]}
-        fill={filled ? colors[iconColor] : 'none'}
-      />
+      <AppIcon name={icon} variant={variant} size="sm" color={iconColor} />
       <AppText variant="label" maxFontSizeMultiplier={1.3} numberOfLines={1}>
         {label}
       </AppText>

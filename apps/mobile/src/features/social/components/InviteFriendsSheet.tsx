@@ -1,4 +1,3 @@
-import { Send } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -110,7 +109,7 @@ export function InviteFriendsSheet({
           {canSend ? (
             <Button
               label={`Invitar a ${pluralize(selected.size, 'amigo', 'amigos')}`}
-              icon={Send}
+              icon="send"
               onPress={() => invite.mutate([...selected])}
               loading={invite.isPending}
               fullWidth

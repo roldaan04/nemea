@@ -1,8 +1,9 @@
-import type { LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { borderWidth, colors, iconSize, interaction, radius, sizes, space } from '@/shared/theme';
+import type { IconName } from '@/shared/icons/registry';
+import { borderWidth, colors, interaction, radius, sizes, space } from '@/shared/theme';
 
+import { AppIcon } from './AppIcon';
 import { AppText, type TextColor } from './AppText';
 
 /** `destructive`: acciones irreversibles (eliminar cuenta). Texto en `danger`, sin relleno. */
@@ -15,7 +16,7 @@ export type ButtonProps = {
   size?: 'md' | 'lg';
   loading?: boolean;
   disabled?: boolean;
-  icon?: LucideIcon;
+  icon?: IconName;
   /** `end` para enlaces tipo «Ver todos ›». */
   iconPosition?: 'start' | 'end';
   fullWidth?: boolean;
@@ -40,7 +41,7 @@ export function Button({
   size = 'lg',
   loading = false,
   disabled = false,
-  icon: Icon,
+  icon,
   iconPosition = 'start',
   fullWidth = false,
   accessibilityHint,
@@ -67,15 +68,11 @@ export function Button({
       ]}
     >
       <View style={[styles.content, loading && styles.hidden]}>
-        {Icon && iconPosition === 'start' ? (
-          <Icon size={iconSize.md} color={colors[labelColor]} />
-        ) : null}
+        {icon && iconPosition === 'start' ? <AppIcon name={icon} color={labelColor} /> : null}
         <AppText variant="bodyStrong" color={labelColor} numberOfLines={1}>
           {label}
         </AppText>
-        {Icon && iconPosition === 'end' ? (
-          <Icon size={iconSize.md} color={colors[labelColor]} />
-        ) : null}
+        {icon && iconPosition === 'end' ? <AppIcon name={icon} color={labelColor} /> : null}
       </View>
       {loading ? (
         <ActivityIndicator style={StyleSheet.absoluteFill} color={colors[labelColor]} />

@@ -1,5 +1,4 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { SearchX } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -30,7 +29,7 @@ export function ChallengeDetailScreen() {
       <SafeAreaView edges={['top']} style={styles.state}>
         {!validId || isApiError(challenge.error, CHALLENGE_NOT_FOUND) ? (
           <EmptyState
-            icon={SearchX}
+            icon="notFound"
             title="Este reto no existe o ya no está disponible"
             message="Puede que lo hayan retirado del catálogo. Elige otro y sigue midiéndote."
             action={{ label: 'Ver retos', onPress: () => router.replace('/challenges') }}

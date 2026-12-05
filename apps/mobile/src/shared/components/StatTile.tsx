@@ -1,14 +1,15 @@
-import type { LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { borderWidth, colors, iconSize, radius, space } from '@/shared/theme';
+import type { IconName } from '@/shared/icons/registry';
+import { borderWidth, colors, radius, space } from '@/shared/theme';
 
-import { AppText, type TextColor } from './AppText';
+import { AppIcon, type IconTint } from './AppIcon';
+import { AppText } from './AppText';
 
 export type StatTileProps = {
-  icon: LucideIcon;
-  /** Color funcional del sistema que representa (coins, diamonds, ranking, xp) o primary. */
-  iconColor: TextColor;
+  icon: IconName;
+  /** Color del sistema que representa (coins, diamonds, ranking, xp), `primary` o `neutral`. */
+  iconColor: IconTint;
   /** Cifra ya formateada ("150", "50–200", "00:42"). */
   value: string;
   label: string;
@@ -16,14 +17,11 @@ export type StatTileProps = {
   accessibilityLabel?: string;
 };
 
-/** Icono + cifra grande tabular + etiqueta. Se usa en grupos de 3 con gap 8. */
-export function StatTile({
-  icon: Icon,
-  iconColor,
-  value,
-  label,
-  accessibilityLabel,
-}: StatTileProps) {
+/**
+ * Icono duotono en un círculo teñido + cifra grande tabular + etiqueta. Se usa en grupos de 3
+ * con gap 8.
+ */
+export function StatTile({ icon, iconColor, value, label, accessibilityLabel }: StatTileProps) {
   return (
     <View
       style={styles.tile}
@@ -31,7 +29,7 @@ export function StatTile({
       accessibilityRole="text"
       accessibilityLabel={accessibilityLabel ?? `${value} ${label}`}
     >
-      <Icon size={iconSize.lg} color={colors[iconColor]} />
+      <AppIcon name={icon} variant="reward" size="md" container={iconColor} />
       <AppText variant="h2" tabular numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </AppText>
@@ -47,7 +45,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     gap: space[1],
-    paddingVertical: space[3],
+    paddingVertical: space[4],
     paddingHorizontal: space[2],
     backgroundColor: colors.surface,
     borderRadius: radius.lg,

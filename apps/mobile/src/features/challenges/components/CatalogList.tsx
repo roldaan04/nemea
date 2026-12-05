@@ -1,4 +1,3 @@
-import { ListFilter, Target } from 'lucide-react-native';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { isApiError } from '@/shared/api/errors';
@@ -55,7 +54,7 @@ export function CatalogList({ filter, catalog, onOpenChallenge, onRestart }: Cat
 
   const items = catalog.data ?? [];
   if (items.length === 0) {
-    return <EmptyState icon={filter === 'all' ? Target : ListFilter} {...EMPTY_COPY[filter]} />;
+    return <EmptyState icon={filter === 'all' ? 'challenges' : 'filter'} {...EMPTY_COPY[filter]} />;
   }
 
   const loadMore = () => {

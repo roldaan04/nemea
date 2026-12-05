@@ -1,9 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { UserPlus } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, Screen } from '@/shared/components';
-import { colors, iconSize, space } from '@/shared/theme';
+import { AppIcon, AppText, Button, Card, Screen } from '@/shared/components';
+import { space } from '@/shared/theme';
 
 import { useRedeemFriendInvite } from '../api';
 import { formatCode } from '../links';
@@ -22,7 +21,7 @@ export function RedeemInviteScreen() {
     <Screen title="Invitación" onBack={goBack}>
       <Card>
         <View style={styles.card}>
-          <UserPlus size={iconSize.xl} color={colors.primary} />
+          <AppIcon name="addFriend" size="xl" variant="reward" container="primary" />
           {friend ? (
             <>
               <AppText variant="h2" style={styles.centered}>

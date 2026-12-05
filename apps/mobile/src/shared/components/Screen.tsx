@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react-native';
+import { AppIcon } from './AppIcon';
 import type { ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, iconSize, screenPadding, sizes, space } from '@/shared/theme';
+import { colors, screenPadding, sizes, space } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
@@ -46,7 +46,7 @@ export function Screen({
       hitSlop={space[2]}
       style={styles.back}
     >
-      <ArrowLeft size={iconSize.lg} color={colors.text} />
+      <AppIcon name="back" size="lg" color="text" />
     </Pressable>
   ) : null;
   const titleText = title ? (

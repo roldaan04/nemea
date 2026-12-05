@@ -1,8 +1,7 @@
-import { Award, Lock } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/shared/components';
-import { borderWidth, colors, iconSize, interaction, radius, space } from '@/shared/theme';
+import { AppIcon, AppText, RewardIcon } from '@/shared/components';
+import { borderWidth, colors, interaction, radius, space } from '@/shared/theme';
 import { formatNumber } from '@/shared/util/format';
 
 import type { Achievement } from '../types';
@@ -26,7 +25,6 @@ export function AchievementsGrid({ achievements }: { achievements: Achievement[]
 
 function AchievementTile({ achievement }: { achievement: Achievement }) {
   const locked = achievement.unlocked_at === null;
-  const Icon = locked ? Lock : Award;
   return (
     <View
       style={[styles.tile, locked && styles.locked]}
@@ -34,7 +32,11 @@ function AchievementTile({ achievement }: { achievement: Achievement }) {
       accessibilityRole="text"
       accessibilityLabel={`${achievement.title}, ${locked ? 'bloqueado' : 'desbloqueado'}. ${achievement.description}`}
     >
-      <Icon size={iconSize.lg} color={locked ? colors.secondary : colors.xp} />
+      {locked ? (
+        <AppIcon name="locked" color="secondary" container="neutral" />
+      ) : (
+        <RewardIcon kind="achievement" size="md" />
+      )}
       <AppText variant="label" numberOfLines={2} style={styles.center}>
         {achievement.title}
       </AppText>

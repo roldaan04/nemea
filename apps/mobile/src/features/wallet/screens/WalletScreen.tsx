@@ -1,12 +1,11 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ArrowLeft, CalendarClock, Coins, Gem, Star } from 'lucide-react-native';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { failedWithoutData } from '@/shared/api/queryState';
-import { AppText, ErrorState, Skeleton, StatTile } from '@/shared/components';
-import { colors, iconSize, radius, screenPadding, sizes, space, typography } from '@/shared/theme';
+import { AppIcon, AppText, ErrorState, Skeleton, StatTile } from '@/shared/components';
+import { colors, radius, screenPadding, sizes, space, typography } from '@/shared/theme';
 import { formatWeekday } from '@/shared/util/date';
 import { formatNumber, pluralize } from '@/shared/util/format';
 
@@ -32,7 +31,7 @@ export function WalletScreen() {
       onPress={goBack}
       style={styles.back}
     >
-      <ArrowLeft size={iconSize.lg} color={colors.text} />
+      <AppIcon name="back" size="lg" color="text" />
     </Pressable>
   );
 
@@ -118,21 +117,21 @@ function WalletSummary({ wallet, back }: { wallet: Wallet; back: ReactNode }) {
       </AppText>
       <View style={styles.tiles}>
         <StatTile
-          icon={Coins}
+          icon="coins"
           iconColor="coins"
           value={formatNumber(wallet.coins)}
           label="Monedas"
           accessibilityLabel={pluralize(wallet.coins, 'moneda', 'monedas')}
         />
         <StatTile
-          icon={Gem}
+          icon="diamond"
           iconColor="diamonds"
           value={formatNumber(wallet.diamonds)}
           label="Diamantes"
           accessibilityLabel={pluralize(wallet.diamonds, 'diamante', 'diamantes')}
         />
         <StatTile
-          icon={Star}
+          icon="xp"
           iconColor="xp"
           value={formatNumber(wallet.level)}
           label="Nivel"
@@ -150,7 +149,7 @@ function WalletSummary({ wallet, back }: { wallet: Wallet; back: ReactNode }) {
         }
       >
         <View style={styles.weeklyHeader}>
-          <CalendarClock size={iconSize.md} color={colors.coins} />
+          <AppIcon name="calendar" color="coins" />
           <AppText variant="h3">Monedas semanales</AppText>
           <AppText variant="bodyStrong" color="coins" tabular style={styles.right}>
             +{formatNumber(wallet.weekly_coins)}

@@ -1,5 +1,4 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft, Medal, Repeat, SearchX, Share2, Trophy } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,6 +8,7 @@ import { ShareResultSheet } from '@/features/share/ShareResultSheet';
 import { isApiError } from '@/shared/api/errors';
 import { failedWithoutData } from '@/shared/api/queryState';
 import {
+  AppIcon,
   AppText,
   Button,
   Chip,
@@ -17,7 +17,7 @@ import {
   Skeleton,
   StatTile,
 } from '@/shared/components';
-import { colors, iconSize, radius, screenPadding, sizes, space, typography } from '@/shared/theme';
+import { colors, radius, screenPadding, sizes, space, typography } from '@/shared/theme';
 import { formatWeekday } from '@/shared/util/date';
 import { formatNumber } from '@/shared/util/format';
 import { isUuid } from '@/shared/util/uuid';
@@ -53,7 +53,7 @@ export function ParticipationScreen() {
       <SafeAreaView edges={['top']} style={styles.screen}>
         {!validId || isApiError(participation.error, PARTICIPATION_NOT_FOUND) ? (
           <EmptyState
-            icon={SearchX}
+            icon="notFound"
             title="No encontramos esta participación"
             message="Puede que el enlace no sea tuyo o ya no exista."
             action={{ label: 'Ver retos', onPress: () => router.replace('/challenges') }}
@@ -96,7 +96,7 @@ function ParticipationView({
           onPress={onBack}
           style={styles.back}
         >
-          <ArrowLeft size={iconSize.lg} color={colors.text} />
+          <AppIcon name="back" size="lg" color="text" />
         </Pressable>
         <Chip kind={participation.mode === 'league' ? 'league' : 'free'} />
         <AppText variant="h1" accessibilityRole="header">
@@ -110,14 +110,14 @@ function ParticipationView({
         </AppText>
         <View style={styles.tiles}>
           <StatTile
-            icon={Repeat}
-            iconColor="text"
+            icon="attempts"
+            iconColor="neutral"
             value={attemptsUsedLabel(participation)}
             label="Intentos"
             accessibilityLabel={`Intentos usados: ${participation.attempts_used} de ${participation.max_attempts}`}
           />
           <StatTile
-            icon={Trophy}
+            icon="trophy"
             iconColor="ranking"
             value={best}
             label="Mejor validado"
@@ -125,7 +125,7 @@ function ParticipationView({
           />
           {participation.mode === 'league' ? (
             <StatTile
-              icon={Medal}
+              icon="medal"
               iconColor="ranking"
               value={
                 participation.league_points == null
@@ -162,7 +162,7 @@ function ParticipationView({
         {shareable ? (
           <Button
             label="Compartir resultado"
-            icon={Share2}
+            icon="share"
             variant="secondary"
             onPress={() => setSharing(true)}
             fullWidth

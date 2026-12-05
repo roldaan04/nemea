@@ -1,8 +1,8 @@
-import { Check } from 'lucide-react-native';
+import { AppIcon } from './AppIcon';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { borderWidth, colors, iconSize, radius, sizes, space } from '@/shared/theme';
+import { borderWidth, colors, radius, sizes, space } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
@@ -40,7 +40,7 @@ export function Checkbox({
           style={styles.boxTouch}
         >
           <View style={[styles.box, checked && styles.boxChecked, error ? styles.boxError : null]}>
-            {checked ? <Check size={iconSize.sm} color={colors.onPrimary} strokeWidth={3} /> : null}
+            {checked ? <AppIcon name="check" variant="status" size="sm" color="onPrimary" /> : null}
           </View>
         </Pressable>
         <View style={styles.label}>{children}</View>

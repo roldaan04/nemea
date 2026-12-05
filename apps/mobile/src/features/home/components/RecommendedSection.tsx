@@ -1,4 +1,3 @@
-import { ChevronRight } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { ChallengeCard } from '@/features/challenges/components/ChallengeCard';
@@ -29,7 +28,7 @@ export function RecommendedSection({
             label="Ver todos"
             variant="ghost"
             size="md"
-            icon={ChevronRight}
+            icon="chevronRight"
             iconPosition="end"
             onPress={onSeeAll}
             accessibilityHint="Abre el catálogo de retos"
