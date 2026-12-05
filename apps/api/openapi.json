@@ -2086,6 +2086,51 @@
         "title": "MovementPage",
         "type": "object"
       },
+      "NotificationPreferencesBody": {
+        "description": "Qué avisos recibes por push (decisión #31). En la app siempre los ves todos.",
+        "properties": {
+          "achievements": {
+            "description": "Logros desbloqueados",
+            "title": "Achievements",
+            "type": "boolean"
+          },
+          "quiet_hours": {
+            "description": "Sin push de 22:00 a 9:00 (hora de Madrid)",
+            "title": "Quiet Hours",
+            "type": "boolean"
+          },
+          "ranking": {
+            "description": "Te han superado o han batido tu récord",
+            "title": "Ranking",
+            "type": "boolean"
+          },
+          "reminders": {
+            "description": "Recordatorio del sábado si te quedan retos de Liga",
+            "title": "Reminders",
+            "type": "boolean"
+          },
+          "social": {
+            "description": "Solicitudes de amistad, amigos nuevos y grupos",
+            "title": "Social",
+            "type": "boolean"
+          },
+          "validations": {
+            "description": "Intentos validados o rechazados",
+            "title": "Validations",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "social",
+          "validations",
+          "reminders",
+          "ranking",
+          "achievements",
+          "quiet_hours"
+        ],
+        "title": "NotificationPreferencesBody",
+        "type": "object"
+      },
       "ParticipationChallenge": {
         "description": "Datos del reto para pintar la participación (los competitivos van en la participación).",
         "properties": {
@@ -7686,6 +7731,128 @@
         "summary": "Regenerar tu código de invitación",
         "tags": [
           "social"
+        ]
+      }
+    },
+    "/me/notification-preferences": {
+      "get": {
+        "description": "Qué categorías recibes por push y si tienes horas de silencio (22:00–9:00, Madrid). Sin guardar nada, todo está activado. El feed de la app recibe siempre todo.",
+        "operationId": "get_notification_preferences",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesBody"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Tus preferencias de avisos",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "put": {
+        "description": "Sustituye las preferencias completas. Idempotente.",
+        "operationId": "put_notification_preferences",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationPreferencesBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferencesBody"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Guardar tus preferencias de avisos",
+        "tags": [
+          "notifications"
         ]
       }
     },

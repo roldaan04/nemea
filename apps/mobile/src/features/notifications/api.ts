@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 
 import { api, apiRequest } from '@/shared/api/client';
 
-import type { ActivityItem, ActivityPage } from './types';
+import type { ActivityItem, ActivityPage, NotificationPreferences } from './types';
 
 /*
  * Feed de actividad (`/me/activity*`) y registro de dispositivos (`/me/push-tokens`). Los avisos
@@ -16,6 +16,10 @@ export const activityKeys = {
   all: ['activity'] as const,
   feed: () => ['activity', 'feed'] as const,
   unread: () => ['activity', 'unread'] as const,
+};
+
+export const preferenceKeys = {
+  all: ['notification-preferences'] as const,
 };
 
 export const fetchActivityPage = (cursor: string | null) =>
@@ -64,3 +68,37 @@ export const registerPushToken = (token: string, platform: 'ios' | 'android') =>
 
 export const unregisterPushToken = (token: string) =>
   apiRequest<void>(() => api().DELETE('/me/push-tokens/{token}', { params: { path: { token } } }));
+
+/** Preferencias de push (`/me/notification-preferences`); sin guardar, todo activado. */
+export function useNotificationPreferences() {
+  return useQuery({
+    queryKey: preferenceKeys.all,
+    queryFn: () =>
+      apiRequest<NotificationPreferences>(() => api().GET('/me/notification-preferences')),
+  });
+}
+
+/**
+ * Guarda las preferencias completas. Optimista: el interruptor cambia al momento y vuelve atrás
+ * si falla. Los cambios se envían en orden (`scope`) para que el último toque sea el que queda.
+ */
+export function useUpdateNotificationPreferences() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: { id: 'notification-preferences' },
+    mutationFn: (body: NotificationPreferences) =>
+      apiRequest<NotificationPreferences>(() =>
+        api().PUT('/me/notification-preferences', { body }),
+      ),
+    onMutate: async (body) => {
+      await queryClient.cancelQueries({ queryKey: preferenceKeys.all });
+      const previous = queryClient.getQueryData<NotificationPreferences>(preferenceKeys.all);
+      queryClient.setQueryData(preferenceKeys.all, body);
+      return { previous };
+    },
+    onError: (_error, _body, context) => {
+      if (context?.previous) queryClient.setQueryData(preferenceKeys.all, context.previous);
+    },
+    onSuccess: (saved) => queryClient.setQueryData(preferenceKeys.all, saved),
+  });
+}

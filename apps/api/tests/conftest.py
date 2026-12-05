@@ -101,7 +101,8 @@ def committed_sessions(engine: Engine) -> Iterator[sessionmaker[Session]]:
     with engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE admin_audit_log, activity_events, push_tokens, group_members, groups, "
+                "TRUNCATE admin_audit_log, notification_preferences, activity_events, push_tokens, "
+                "group_members, groups, "
                 "friend_invites, user_blocks, friendships, "
                 "celebrations, user_achievements, personal_records, "
                 "participation_rewards, wallets, week_settlements, ledger_entries, "

@@ -65,4 +65,6 @@ def test_no_user_endpoint_writes_balances(app: FastAPI) -> None:
         ("post", "/me/activity/read"),
         ("post", "/me/push-tokens"),
         ("delete", "/me/push-tokens/{token}"),
+        # Decisión #31: preferencias de avisos; no tocan saldos ni puntos.
+        ("put", "/me/notification-preferences"),
     }

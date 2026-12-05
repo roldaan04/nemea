@@ -41,7 +41,9 @@ const ALLOWED_PREFIXES = [
   '/users/',
   '/groups/',
   '/ranking',
-  '/challenges/',
+  '/challenges', // ficha (`/challenges/ID`) y catálogo por pestaña (`/challenges?tab=league`)
+  '/participations/', // intento validado o no validado (decisión #31)
+  '/profile', // logro desbloqueado
   '/join/',
   '/invite/',
 ];

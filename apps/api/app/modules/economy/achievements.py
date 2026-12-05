@@ -107,12 +107,16 @@ _MAX_ROUNDS = 3  # una recompensa puede desbloquear otro logro (p. ej. diamantes
 
 def evaluate(
     session: Session, ledger: Ledger, user_ids: Iterable[uuid.UUID], *, now: datetime
-) -> None:
+) -> list[tuple[uuid.UUID, Achievement]]:
     """Desbloquea los logros que ya se cumplen y escribe sus recompensas (incluye `flush`).
 
     `season_winner` no se evalúa aquí: lo concede el cierre de temporada (`unlock`).
+
+    Returns:
+        Los logros recién desbloqueados (quién y cuál), para avisarlos.
     """
     users = sorted(set(user_ids), key=str)
+    unlocked: list[tuple[uuid.UUID, Achievement]] = []
     for _ in range(_MAX_ROUNDS):
         unlocked_any = False
         for user_id in users:
@@ -120,11 +124,15 @@ def evaluate(
             for achievement in ACHIEVEMENTS:
                 if achievement.key in owned or achievement.condition == "season_winner":
                     continue
-                if _is_met(session, user_id, achievement):
-                    unlocked_any |= unlock(session, ledger, user_id, achievement, now=now)
+                if _is_met(session, user_id, achievement) and unlock(
+                    session, ledger, user_id, achievement, now=now
+                ):
+                    unlocked_any = True
+                    unlocked.append((user_id, achievement))
         ledger.flush(session, now=now)
         if not unlocked_any:
-            return
+            return unlocked
+    return unlocked
 
 
 def unlock(

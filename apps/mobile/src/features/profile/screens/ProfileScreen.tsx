@@ -108,6 +108,14 @@ export function ProfileScreen() {
           onPress={() => router.push('/guide')}
           accessibilityHint="Liga, puntos, monedas, diamantes, XP y logros explicados"
         />
+        <Button
+          label="Avisos"
+          variant="ghost"
+          size="md"
+          icon="notifications"
+          onPress={() => router.push('/notification-settings')}
+          accessibilityHint="Elige qué notificaciones recibes y tus horas de silencio"
+        />
       </View>
 
       <View style={styles.section}>

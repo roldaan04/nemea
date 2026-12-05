@@ -835,6 +835,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/me/notification-preferences': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Tus preferencias de avisos
+     * @description Qué categorías recibes por push y si tienes horas de silencio (22:00–9:00, Madrid). Sin guardar nada, todo está activado. El feed de la app recibe siempre todo.
+     */
+    get: operations['get_notification_preferences'];
+    /**
+     * Guardar tus preferencias de avisos
+     * @description Sustituye las preferencias completas. Idempotente.
+     */
+    put: operations['put_notification_preferences'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/me/profile': {
     parameters: {
       query?: never;
@@ -2207,6 +2231,42 @@ export interface components {
       items: components['schemas']['Movement'][];
       /** Next Cursor */
       next_cursor: string | null;
+    };
+    /**
+     * NotificationPreferencesBody
+     * @description Qué avisos recibes por push (decisión #31). En la app siempre los ves todos.
+     */
+    NotificationPreferencesBody: {
+      /**
+       * Achievements
+       * @description Logros desbloqueados
+       */
+      achievements: boolean;
+      /**
+       * Quiet Hours
+       * @description Sin push de 22:00 a 9:00 (hora de Madrid)
+       */
+      quiet_hours: boolean;
+      /**
+       * Ranking
+       * @description Te han superado o han batido tu récord
+       */
+      ranking: boolean;
+      /**
+       * Reminders
+       * @description Recordatorio del sábado si te quedan retos de Liga
+       */
+      reminders: boolean;
+      /**
+       * Social
+       * @description Solicitudes de amistad, amigos nuevos y grupos
+       */
+      social: boolean;
+      /**
+       * Validations
+       * @description Intentos validados o rechazados
+       */
+      validations: boolean;
     };
     /**
      * ParticipationChallenge
@@ -5914,6 +5974,104 @@ export interface operations {
       };
       /** @description Demasiadas peticiones */
       429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_notification_preferences: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotificationPreferencesBody'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  put_notification_preferences: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NotificationPreferencesBody'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotificationPreferencesBody'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
         headers: {
           [name: string]: unknown;
         };

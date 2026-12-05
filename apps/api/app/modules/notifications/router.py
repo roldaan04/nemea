@@ -14,6 +14,7 @@ from app.modules.notifications import service
 from app.modules.notifications.schemas import (
     EXPO_DEVICE_PATTERN,
     ActivityPage,
+    NotificationPreferencesBody,
     PushTokenRegistration,
     UnreadCount,
 )
@@ -106,3 +107,30 @@ def unregister_push_token(
 ) -> Response:
     service.unregister_push_token(session, user.id, token)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get(
+    "/me/notification-preferences",
+    summary="Tus preferencias de avisos",
+    description="Qué categorías recibes por push y si tienes horas de silencio (22:00–9:00, "
+    "Madrid). Sin guardar nada, todo está activado. El feed de la app recibe siempre todo.",
+    response_model=NotificationPreferencesBody,
+    responses=error_responses(401),
+)
+def get_notification_preferences(
+    user: CurrentUser, session: DbSession
+) -> NotificationPreferencesBody:
+    return service.get_preferences(session, user.id)
+
+
+@router.put(
+    "/me/notification-preferences",
+    summary="Guardar tus preferencias de avisos",
+    description="Sustituye las preferencias completas. Idempotente.",
+    response_model=NotificationPreferencesBody,
+    responses=error_responses(401, 404, 422),
+)
+def put_notification_preferences(
+    body: NotificationPreferencesBody, user: CurrentUser, session: DbSession, now: Now
+) -> NotificationPreferencesBody:
+    return service.update_preferences(session, user.id, body, now=now)

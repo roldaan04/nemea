@@ -160,7 +160,7 @@ def validate_attempt(
         now=now,
         business_timezone=business_timezone,
     )
-    schedule_push(tasks, request)  # avisos competitivos (Fase 7)
+    schedule_push(tasks, request)  # avisos competitivos y de validación (Fases 7 y #31)
     return result
 
 
@@ -179,5 +179,9 @@ def reject_attempt(
     reviewer: StaffReviewer,
     session: DbSession,
     now: Annotated[datetime, Depends(get_now)],
+    request: Request,
+    tasks: BackgroundTasks,
 ) -> ReviewResult:
-    return service.reject_attempt(session, reviewer, attempt_id, reason=data.reason, now=now)
+    result = service.reject_attempt(session, reviewer, attempt_id, reason=data.reason, now=now)
+    schedule_push(tasks, request)  # aviso «Intento no validado» (decisión #31)
+    return result

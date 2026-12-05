@@ -12,7 +12,8 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.modules.notifications.models import ActivityEvent
+from app.modules.notifications.models import ActivityEvent, NotificationPreferences
+from app.modules.notifications.policy import category_of, quiet_push_after
 from app.modules.social.circle import blocked_between
 
 KIND_FRIEND_REQUEST = "friend_request"
@@ -21,6 +22,10 @@ KIND_GROUP_JOINED = "group_joined"
 KIND_GROUP_INVITE = "group_invite"
 KIND_OVERTAKEN = "overtaken"
 KIND_RECORD_BEATEN = "record_beaten"
+KIND_ATTEMPT_VALIDATED = "attempt_validated"
+KIND_ATTEMPT_REJECTED = "attempt_rejected"
+KIND_LEAGUE_REMINDER = "league_reminder"
+KIND_ACHIEVEMENT_UNLOCKED = "achievement_unlocked"
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,6 +115,82 @@ def record_beaten(
     )
 
 
+def format_result(value: int, metric_kind: str, unit_label: str | None) -> str:
+    """«42 toques», «1.240 toques» o «11,95 s» (mismas reglas que el móvil)."""
+    if metric_kind == "time":
+        return f"{value / 1000:.2f}".replace(".", ",") + " s"
+    amount = f"{value:,}".replace(",", ".")
+    return f"{amount} {unit_label}" if unit_label else amount
+
+
+def attempt_validated(
+    *,
+    participation_id: uuid.UUID,
+    challenge_title: str,
+    result: str,
+    league_rank: int | None,
+    league_points: int | None,
+) -> Notice:
+    """`result` ya viene formateado («42 toques», «11,95 s»). En Liga, puesto y puntos actuales."""
+    if league_rank is not None and league_points is not None:
+        body = (
+            f"«{challenge_title}»: {result}. Vas {league_rank}.º y sumas {league_points} puntos "
+            "esta semana."
+        )
+    else:
+        body = f"«{challenge_title}»: {result} validado. ¿Lo superas?"
+    return Notice(
+        KIND_ATTEMPT_VALIDATED,
+        "Intento validado",
+        body,
+        f"/participations/{participation_id}",
+        {
+            "participation_id": str(participation_id),
+            "challenge_title": challenge_title,
+            "result": result,
+            "league_rank": league_rank,
+            "league_points": league_points,
+        },
+    )
+
+
+def attempt_rejected(*, participation_id: uuid.UUID, challenge_title: str, reason: str) -> Notice:
+    return Notice(
+        KIND_ATTEMPT_REJECTED,
+        "Intento no validado",
+        f"«{challenge_title}»: {reason}",
+        f"/participations/{participation_id}",
+        {
+            "participation_id": str(participation_id),
+            "challenge_title": challenge_title,
+            "reason": reason,
+        },
+    )
+
+
+def league_reminder(*, week: str, slots_left: int) -> Notice:
+    """`week` (lunes «AAAA-MM-DD») deduplica: un recordatorio por semana (índice único)."""
+    noun = "reto" if slots_left == 1 else "retos"
+    verb = "Te queda" if slots_left == 1 else "Te quedan"
+    return Notice(
+        KIND_LEAGUE_REMINDER,
+        "La semana se acaba",
+        f"{verb} {slots_left} {noun} de Liga. El lunes se reinician: ¿los juegas?",
+        "/challenges?tab=league",
+        {"week": week, "slots_left": slots_left},
+    )
+
+
+def achievement_unlocked(*, key: str, title: str, reward_xp: int) -> Notice:
+    return Notice(
+        KIND_ACHIEVEMENT_UNLOCKED,
+        "Logro desbloqueado",
+        f"«{title}»: +{reward_xp} XP. Ahora a por el siguiente.",
+        "/profile",
+        {"key": key, "title": title, "reward_xp": reward_xp},
+    )
+
+
 def notify(
     session: Session,
     recipient_id: uuid.UUID,
@@ -118,14 +199,17 @@ def notify(
     actor_id: uuid.UUID | None,
     now: datetime,
 ) -> ActivityEvent | None:
-    """Añade un aviso al feed del destinatario y lo deja pendiente de push. No hace commit.
+    """Añade un aviso al feed del destinatario y decide su push. No hace commit.
 
-    No avisa a uno mismo ni entre usuarios con un bloqueo en cualquier sentido.
+    No avisa a uno mismo ni entre usuarios con un bloqueo en cualquier sentido. El feed recibe
+    siempre el aviso; el push respeta las preferencias (decisión #31): categoría silenciada →
+    `skipped`; horas de silencio → `push_after` a las 9:00 (Madrid).
     """
     if actor_id is not None and (
         actor_id == recipient_id or blocked_between(session, actor_id, recipient_id)
     ):
         return None
+    push_status, push_after = _push_plan(session, recipient_id, notice.kind, now)
     event = ActivityEvent(
         user_id=recipient_id,
         kind=notice.kind,
@@ -135,8 +219,21 @@ def notify(
         body=notice.body,
         link=notice.link,
         created_at=now,
-        push_status="pending",
+        push_status=push_status,
         push_attempts=0,
+        push_after=push_after,
     )
     session.add(event)
     return event
+
+
+def _push_plan(
+    session: Session, user_id: uuid.UUID, kind: str, now: datetime
+) -> tuple[str, datetime | None]:
+    preferences = session.get(NotificationPreferences, user_id)
+    if preferences is None:  # sin fila: todo activado, con horas de silencio
+        return "pending", quiet_push_after(now)
+    category = category_of(kind)
+    if category is not None and not getattr(preferences, category):
+        return "skipped", None
+    return "pending", quiet_push_after(now) if preferences.quiet_hours else None

@@ -45,6 +45,9 @@ describe('safeAppPath', () => {
     '/groups/2',
     '/ranking?tab=friends',
     '/challenges/3',
+    '/challenges?tab=league',
+    '/participations/4',
+    '/profile',
     '/join/ABCD2345',
     '/invite/ABCD2345',
   ])('acepta la ruta propia %s', (path) => {

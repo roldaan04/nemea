@@ -18,7 +18,7 @@ from typing import Any, Protocol
 import httpx2
 import structlog
 from pydantic import SecretStr
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from app.modules.notifications.models import ActivityEvent, PushToken
@@ -128,7 +128,10 @@ def deliver_pending(
     pending = list(
         session.scalars(
             select(ActivityEvent)
-            .where(ActivityEvent.push_status == "pending")
+            .where(
+                ActivityEvent.push_status == "pending",
+                or_(ActivityEvent.push_after.is_(None), ActivityEvent.push_after <= now),
+            )
             .order_by(ActivityEvent.created_at, ActivityEvent.id)
             .limit(limit)
             .with_for_update(skip_locked=True)
@@ -136,7 +139,8 @@ def deliver_pending(
     )
     fresh = []
     for event in pending:
-        if now - event.created_at > PUSH_MAX_AGE:
+        # Un aviso aplazado por horas de silencio cuenta su antigüedad desde que puede salir.
+        if now - (event.push_after or event.created_at) > PUSH_MAX_AGE:
             event.push_status = "skipped"
             report.skipped += 1
         else:

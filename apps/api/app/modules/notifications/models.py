@@ -9,7 +9,18 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    text,
+    true,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -28,6 +39,14 @@ class ActivityEvent(Base):
             "created_at",
             postgresql_where=text("push_status = 'pending'"),
         ),
+        # Un recordatorio de Liga por persona y semana (decisión #31): lo garantiza la BD.
+        Index(
+            "uq_activity_events_league_reminder",
+            "user_id",
+            text("(payload->>'week')"),
+            unique=True,
+            postgresql_where=text("kind = 'league_reminder'"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -45,6 +64,8 @@ class ActivityEvent(Base):
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     push_status: Mapped[str] = mapped_column(String(10))
     push_attempts: Mapped[int] = mapped_column(Integer, default=0)
+    # Horas de silencio: el push no sale antes de este instante (nulo = en cuanto se pueda).
+    push_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class PushToken(Base):
@@ -60,3 +81,21 @@ class PushToken(Base):
     platform: Mapped[str] = mapped_column(String(10))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class NotificationPreferences(Base):
+    """Qué avisos quiere recibir por push cada usuario (decisión #31). Sin fila = todo activado y
+    horas de silencio activadas. El feed recibe siempre todo."""
+
+    __tablename__ = "notification_preferences"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("profiles.id", ondelete="CASCADE"), primary_key=True
+    )
+    social: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    validations: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    reminders: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    ranking: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    achievements: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    quiet_hours: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

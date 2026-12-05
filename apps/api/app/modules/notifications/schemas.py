@@ -44,3 +44,14 @@ class UnreadCount(BaseModel):
 class PushTokenRegistration(BaseModel):
     token: str = Field(pattern=EXPO_DEVICE_PATTERN, max_length=200)
     platform: Literal["ios", "android"]
+
+
+class NotificationPreferencesBody(BaseModel):
+    """Qué avisos recibes por push (decisión #31). En la app siempre los ves todos."""
+
+    social: bool = Field(description="Solicitudes de amistad, amigos nuevos y grupos")
+    validations: bool = Field(description="Intentos validados o rechazados")
+    reminders: bool = Field(description="Recordatorio del sábado si te quedan retos de Liga")
+    ranking: bool = Field(description="Te han superado o han batido tu récord")
+    achievements: bool = Field(description="Logros desbloqueados")
+    quiet_hours: bool = Field(description="Sin push de 22:00 a 9:00 (hora de Madrid)")

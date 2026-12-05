@@ -22,14 +22,16 @@ from sqlalchemy.orm import Session, aliased, joinedload, selectinload
 
 from app.core.locks import lock_user
 from app.core.supabase_storage import StorageUnavailableError, SupabaseStorage
+from app.modules.challenges.models import Challenge
 from app.modules.economy import achievements
 from app.modules.economy.ledger import Ledger
 from app.modules.economy.rewards import reward_validation
-from app.modules.notifications import competitive
+from app.modules.notifications import competitive, events
 from app.modules.participations.attempts import validate_result_bounds
 from app.modules.participations.models import Attempt, Participation
 from app.modules.participations.policy import REVIEW_VIDEO_URL_TTL_SECONDS
 from app.modules.profiles.models import Profile
+from app.modules.ranking.models import ParticipationScore
 from app.modules.ranking.seasons import season_of
 from app.modules.ranking.service import recompute_group
 from app.modules.review import audit
@@ -259,10 +261,34 @@ def validate_attempt(
             ledger=ledger,
         )
     ledger.flush(session, now=now)
-    achievements.evaluate(session, ledger, {participation.user_id, *podium}, now=now)
+    unlocked = achievements.evaluate(session, ledger, {participation.user_id, *podium}, now=now)
     competitive.announce(session, watch, now=now)
+    _announce_validation(session, participation, now=now)
+    for user_id, achievement in unlocked:
+        notice = events.achievement_unlocked(
+            key=achievement.key, title=achievement.title, reward_xp=achievement.reward_xp
+        )
+        events.notify(session, user_id, notice, actor_id=None, now=now)
     session.commit()
     return _result(attempt, participation)
+
+
+def _announce_validation(session: Session, participation: Participation, *, now: datetime) -> None:
+    """Aviso «Intento validado» al autor (decisión #31), con su puesto y puntos si es de Liga."""
+    challenge = session.get(Challenge, participation.challenge_id)
+    if challenge is None or participation.best_result is None:
+        return
+    score = session.get(ParticipationScore, participation.id, populate_existing=True)
+    notice = events.attempt_validated(
+        participation_id=participation.id,
+        challenge_title=challenge.title,
+        result=events.format_result(
+            participation.best_result, challenge.metric_kind or "count", challenge.unit_label
+        ),
+        league_rank=score.rank if score else None,
+        league_points=score.points if score else None,
+    )
+    events.notify(session, participation.user_id, notice, actor_id=None, now=now)
 
 
 def reject_attempt(
@@ -292,6 +318,13 @@ def reject_attempt(
         attempt_id=attempt.id,
         details={"declared_value": attempt.result_value, "mode": participation.mode},
     )
+    challenge = session.get(Challenge, participation.challenge_id)
+    notice = events.attempt_rejected(
+        participation_id=participation.id,
+        challenge_title=challenge.title if challenge else "Tu reto",
+        reason=reason.strip(),
+    )
+    events.notify(session, participation.user_id, notice, actor_id=None, now=now)
     session.commit()
     return _result(attempt, participation)
 

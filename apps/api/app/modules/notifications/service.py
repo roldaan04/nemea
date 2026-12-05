@@ -9,8 +9,14 @@ from sqlalchemy.orm import Session
 
 from app.core.keyset import KeysetCursor, decode_keyset, encode_keyset
 from app.modules.notifications.errors import InvalidActivityCursorError
-from app.modules.notifications.models import ActivityEvent, PushToken
-from app.modules.notifications.schemas import ActivityActor, ActivityItem, ActivityPage
+from app.modules.notifications.models import ActivityEvent, NotificationPreferences, PushToken
+from app.modules.notifications.schemas import (
+    ActivityActor,
+    ActivityItem,
+    ActivityPage,
+    NotificationPreferencesBody,
+)
+from app.modules.profiles.errors import ProfileNotFoundError
 from app.modules.profiles.models import Profile
 
 
@@ -91,6 +97,39 @@ def unregister_push_token(session: Session, user_id: uuid.UUID, token: str) -> N
     if token_row is not None and token_row.user_id == user_id:
         session.delete(token_row)
         session.commit()
+
+
+_PREFERENCE_FIELDS = tuple(NotificationPreferencesBody.model_fields)
+
+
+def get_preferences(session: Session, user_id: uuid.UUID) -> NotificationPreferencesBody:
+    """Preferencias de push; sin fila guardada, todo activado (también las horas de silencio)."""
+    row = session.get(NotificationPreferences, user_id)
+    if row is None:
+        return NotificationPreferencesBody(**dict.fromkeys(_PREFERENCE_FIELDS, True))
+    return NotificationPreferencesBody(**{name: getattr(row, name) for name in _PREFERENCE_FIELDS})
+
+
+def update_preferences(
+    session: Session, user_id: uuid.UUID, body: NotificationPreferencesBody, *, now: datetime
+) -> NotificationPreferencesBody:
+    """Guarda las preferencias completas (idempotente).
+
+    Raises:
+        ProfileNotFoundError: el usuario no tiene perfil.
+    """
+    if session.get(Profile, user_id) is None:
+        raise ProfileNotFoundError
+    values = body.model_dump()
+    statement = insert(NotificationPreferences).values(user_id=user_id, updated_at=now, **values)
+    session.execute(
+        statement.on_conflict_do_update(
+            index_elements=[NotificationPreferences.user_id],
+            set_={**values, "updated_at": now},
+        )
+    )
+    session.commit()
+    return get_preferences(session, user_id)
 
 
 def _item(event: ActivityEvent, actor: Profile | None) -> ActivityItem:
