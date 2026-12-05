@@ -9,13 +9,28 @@ Ubicación: `apps/mobile/src/shared/components/`. Cada componente: tipado estric
 - ghost: solo texto `primary` (enlaces tipo "Ver todos ›").
 - loading: spinner del color del texto; mantiene ancho; ignora pulsaciones.
 
+## AppIcon (ADR 0010)
+- `name` semántico del registro, `variant` `functional` (trazo, por defecto) · `status` (relleno) · `reward` (duotono), `size` `sm`/`md`/`lg`/`xl`.
+- `container` opcional (`primary`, `coins`, `diamonds`, `ranking`, `xp`, `success`, `warning`, `danger`, `neutral`): círculo teñido al 14 % con borde al 32 %; el icono toma el color del tinte.
+- Decorativo (oculto al lector) salvo que lleve `accessibilityLabel`.
+
+## LeagueBadge
+- Pill teñida con el color del modo: `league` → trofeo relleno `ranking` + "Liga"; `free` / `soloFree` → diamante relleno `diamonds` + "Libre" / "Solo libre". `Chip` delega en él.
+
+## RewardIcon
+- `kind` `coins` · `diamond` · `xp` · `trophy` · `medal` · `crown` · `achievement`. Asset propio de `REWARD_ASSETS` si existe; si no, duotono en círculo teñido con su color.
+
+## StatBadge
+- Pill `surface` con borde: icono duotono en círculo teñido (`sm`) + cifra `bodyStrong` tabular + unidad opcional `label` `textMuted`. Se lee como una frase.
+
 ## Chip / Badge
 - Pill (`radius.full`), alto `sizes.chipHeight` (28), padding horizontal `space[3]`, gap `space[1]` (rejilla de 4), bg `surface` con borde `border`.
-- Variantes semánticas:
+- Variantes semánticas (`league`, `free` y `soloFree` se pintan con `LeagueBadge`):
   - `league` → icono trofeo `ranking` + "Liga" (nunca dorado: `coins` es solo monedas)
   - `free` → icono diamante `diamonds` + "Libre" (modo elegido en una participación)
   - `soloFree` → icono diamante `diamonds` + "Solo libre": reto no elegible para Liga (decisión #22)
-  - `attempts` → "2 intentos"
+  - `attempts` → icono repetir (trazo) + "2 intentos"
+  - Las métricas económicas y competitivas llevan el icono relleno (`status`).
   - `cost` → icono moneda `coins` + "150"
   - `rewardDiamonds` → icono diamante + "50–200"
   - `percentile` → icono diamante/trofeo + "Top 1 %"
@@ -52,11 +67,11 @@ Ubicación: `apps/mobile/src/shared/components/`. Cada componente: tipado estric
 - Overline "RETO DESTACADO" (`caption`, tracking amplio, `textMuted`), título `display`, chips, botón circular `primary` con flecha.
 
 ## StatTile
-- Bg `surface`, radio `lg`, borde `border`, centrado: icono 24 (color funcional), cifra `h2` tabular, etiqueta `caption` `textMuted`.
+- Bg `surface`, radio `lg`, borde `border`, centrado: icono duotono en círculo teñido de 36 (`iconColor`: tinte del sistema o `neutral`), cifra `h2` tabular, etiqueta `caption` `textMuted`.
 - Grupo de 3 en fila con gap 8.
 
 ## BalancePill (cabecera Inicio)
-- Icono moneda + saldo, icono diamante + saldo. `bodyStrong` tabular. Pulsable → monedero.
+- Dos `StatBadge` (moneda y diamante) con una sola lectura conjunta. Pulsable → monedero.
 
 ## ProgressRing (Ejecución)
 - Anillo 200–240 px, trazo 10, pista `surface`, progreso `primary` (extremo redondeado).
@@ -83,7 +98,7 @@ Ubicación: `apps/mobile/src/shared/components/`. Cada componente: tipado estric
 - Formato 1080×1920 (stories) y 1080×1080. Fondo `bg` + foto con scrim, cifra protagonista `display` enorme, nombre, reto, wordmark + Λ, CTA textual «¿Te atreves a superarlo?». Generada con `react-native-view-shot`.
 
 ## EmptyState / ErrorState / Skeleton
-- Empty: icono outline grande `secondary`, título `h3`, texto `textMuted`, CTA.
+- Empty: icono `secondary` en círculo `neutral` de 88, título `h3`, texto `textMuted`, CTA.
 - Error: mensaje humano + "Reintentar".
 - Skeleton: bloques `surface` con pulso suave (respeta reduceMotion).
 

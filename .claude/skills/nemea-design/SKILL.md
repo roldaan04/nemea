@@ -75,9 +75,22 @@ Prohibido: amarillo fosforito, verde lima, neones multicolor, degradados arcoír
 - **ProgressRing**: contador central de ejecución (anillo `primary`).
 - **TabBar**: Inicio · Retos · Ranking · Amigos · Perfil. Icono + etiqueta siempre (no solo color).
 
-## 5. Iconografía
-- Línea (outline) 1.75–2 px, esquinas redondeadas: `lucide-react-native`. Un único set en toda la app.
-- Iconos de sistema económico rellenos y con su color funcional: moneda, diamante, trofeo, estrella (XP).
+## 5. Iconografía (ADR 0010)
+- Un único set: `phosphor-react-native`, siempre a través de `AppIcon` y del registro semántico
+  `src/shared/icons/registry.ts` (`name="coins"`, nunca el nombre de la librería ni un import
+  desde la raíz del paquete).
+- Tres categorías, con su peso en los tokens (`iconWeight`):
+  - **funcional** (navegación y acciones) → `regular`, en trazo y color de texto;
+  - **estado** (validado, error, sin conexión, Liga/Libre, pestaña activa) → `fill`;
+  - **recompensa** (monedas, diamantes, XP, trofeos, logros) → `duotone` dentro de un contenedor
+    teñido.
+- Contenedores: círculo o cuadrado redondeado con el color del sistema al 14 % y borde de 1 px al
+  32 % (`iconTints`, `iconContainer`). Úsalos en métricas, recompensas y estados vacíos; los
+  iconos funcionales van sueltos.
+- Componentes: `AppIcon`, `StatBadge`, `StatTile`, `LeagueBadge`, `RewardIcon`.
+- Recompensas especiales con dibujo propio: PNG transparente en `assets/rewards/`, registrado en
+  `REWARD_ASSETS`. `RewardIcon` lo usa si existe.
+- Nada de emojis Unicode en la UI.
 
 ## 6. Fotografía
 - Personas reales haciendo deporte, luz dramática natural, composición dinámica, fondos oscuros.

@@ -88,6 +88,11 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [x] (2026-12-05) Salir de un intento antes de grabar no lo gasta; desde «Grabar» cuenta (migración 0011, `POST /attempts/{id}/recording`).
 - [ ] Aplicar la migración 0011 en Supabase.
 
+### Iconografía (2026-12-05, ADR 0010)
+- [x] Phosphor en lugar de lucide: registro semántico, tres categorías (funcional, estado, recompensa), contenedores teñidos y componentes `AppIcon`, `StatBadge`, `LeagueBadge`, `RewardIcon`. Bundle JS de Android: −35 %.
+- [x] Estructura preparada para assets de recompensa (`assets/rewards/`, `REWARD_ASSETS`).
+- [ ] Revisión visual en dispositivo (Expo Go) y, cuando haya, dibujos propios de trofeos y medallas.
+
 ## Fase 8 · Monetización
 - [ ] IAP de monedas y suscripción Premium con verificación en servidor (tras la revisión legal #18).
 - [ ] Anuncios entre intentos (Free) con consentimiento (UMP/ATT). Tienda de cosméticos. Tienda de diamantes "Próximamente".
