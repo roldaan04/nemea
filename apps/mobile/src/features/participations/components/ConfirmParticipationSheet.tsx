@@ -20,6 +20,8 @@ export type ConfirmParticipationSheetProps = {
   availability: ChallengeAvailability;
   onClose: () => void;
   onCreated: (participation: Participation) => void;
+  /** «¿Cómo funciona la Liga?»: abre la guía (el contenedor cierra la hoja y navega). */
+  onOpenGuide?: () => void;
 };
 
 /**
@@ -46,6 +48,7 @@ function SheetBody({
   availability,
   onClose,
   onCreated,
+  onOpenGuide,
 }: Omit<ConfirmParticipationSheetProps, 'visible'>) {
   const { league, free } = availability;
   const [mode, setMode] = useState<ParticipationMode>(league.available ? 'league' : 'free');
@@ -89,6 +92,15 @@ function SheetBody({
             onSelect={() => setMode('free')}
           />
         </View>
+        {onOpenGuide ? (
+          <Button
+            label="¿Cómo funciona la Liga?"
+            variant="ghost"
+            size="md"
+            icon="help"
+            onPress={onOpenGuide}
+          />
+        ) : null}
         <InfoBlock icon="warmUp" title="Calentamiento" content={challenge.warm_up} />
         <InfoBlock icon="safety" title="Seguridad" content={challenge.safety} />
         {create.isError ? (

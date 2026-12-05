@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 
 import { useChallengeHighlights } from '@/features/challenges/api';
+import { useFirstRunGuide } from '@/features/guide/useFirstRunGuide';
 import { toLeagueWeek } from '@/features/league/types';
 import { useLeagueWeek } from '@/features/participations/api';
 import { useMe } from '@/features/profile/api';
@@ -18,6 +19,12 @@ export function HomeScreen() {
   // La puerta de navegación solo muestra Inicio con el perfil ya cargado (estado `ready`).
   const me = useMe();
   const wallet = useWallet();
+  // «Ya ha jugado»: tiene XP o ha usado algún hueco de Liga esta semana. Nulo mientras carga.
+  const hasPlayed =
+    wallet.data && leagueWeek.data
+      ? wallet.data.xp > 0 || leagueWeek.data.slots.some((slot) => slot.participation !== null)
+      : null;
+  const firstRun = useFirstRunGuide(hasPlayed);
   const openWallet = () => router.push('/wallet');
   const browseChallenges = () => router.navigate('/challenges');
   const openChallenge = (id: string) =>
@@ -51,6 +58,19 @@ export function HomeScreen() {
       onBrowseChallenges={browseChallenges}
       onOpenParticipation={openParticipation}
       onOpenWallet={openWallet}
+      firstRun={
+        firstRun.visible
+          ? {
+              leagueSlots: leagueWeek.data?.slots.length ?? null,
+              onStart: () => {
+                firstRun.dismiss();
+                router.navigate({ pathname: '/challenges', params: { tab: 'league' } });
+              },
+              onOpenGuide: () => router.push('/guide'),
+              onDismiss: firstRun.dismiss,
+            }
+          : null
+      }
       refresh={{
         refreshing: highlights.isRefetching,
         onRefresh: () => {

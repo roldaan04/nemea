@@ -4,6 +4,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { signOut } from '@/features/auth/authService';
 import { ProgressionSection } from '@/features/wallet/components/ProgressionSection';
 import { failedWithoutData } from '@/shared/api/queryState';
+import { APP_NAME } from '@/shared/brand';
 import { AppText, Avatar, Button, ErrorState, Screen, Skeleton } from '@/shared/components';
 import { sizes, space, typography } from '@/shared/theme';
 
@@ -94,6 +95,20 @@ export function ProfileScreen() {
       <MySeasonSection username={profile.username} />
 
       <ProgressionSection />
+
+      <View style={styles.section}>
+        <AppText variant="h3" accessibilityRole="header">
+          Ayuda y ajustes
+        </AppText>
+        <Button
+          label={`Cómo funciona ${APP_NAME}`}
+          variant="ghost"
+          size="md"
+          icon="guide"
+          onPress={() => router.push('/guide')}
+          accessibilityHint="Liga, puntos, monedas, diamantes, XP y logros explicados"
+        />
+      </View>
 
       <View style={styles.section}>
         <AppText variant="h3" accessibilityRole="header">

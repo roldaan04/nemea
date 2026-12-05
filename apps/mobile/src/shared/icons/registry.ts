@@ -13,6 +13,8 @@ import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
 import { ArrowsClockwiseIcon } from 'phosphor-react-native/src/icons/ArrowsClockwise';
 import { BellIcon } from 'phosphor-react-native/src/icons/Bell';
 import { BellRingingIcon } from 'phosphor-react-native/src/icons/BellRinging';
+import { BellSlashIcon } from 'phosphor-react-native/src/icons/BellSlash';
+import { BookOpenIcon } from 'phosphor-react-native/src/icons/BookOpen';
 import { CalendarDotsIcon } from 'phosphor-react-native/src/icons/CalendarDots';
 import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
 import { CameraRotateIcon } from 'phosphor-react-native/src/icons/CameraRotate';
@@ -30,6 +32,7 @@ import { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
 import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 import { FileTextIcon } from 'phosphor-react-native/src/icons/FileText';
 import { FireIcon } from 'phosphor-react-native/src/icons/Fire';
+import { FlameIcon } from 'phosphor-react-native/src/icons/Flame';
 import { FlagIcon } from 'phosphor-react-native/src/icons/Flag';
 import { FunnelIcon } from 'phosphor-react-native/src/icons/Funnel';
 import { HourglassIcon } from 'phosphor-react-native/src/icons/Hourglass';
@@ -42,12 +45,14 @@ import { LockIcon } from 'phosphor-react-native/src/icons/Lock';
 import { MagnifyingGlassMinusIcon } from 'phosphor-react-native/src/icons/MagnifyingGlassMinus';
 import { MedalIcon } from 'phosphor-react-native/src/icons/Medal';
 import { MedalMilitaryIcon } from 'phosphor-react-native/src/icons/MedalMilitary';
+import { MoonIcon } from 'phosphor-react-native/src/icons/Moon';
 import { PaperPlaneTiltIcon } from 'phosphor-react-native/src/icons/PaperPlaneTilt';
 import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
 import { RankingIcon } from 'phosphor-react-native/src/icons/Ranking';
 import { RepeatIcon } from 'phosphor-react-native/src/icons/Repeat';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
 import { ProhibitIcon } from 'phosphor-react-native/src/icons/Prohibit';
+import { QuestionIcon } from 'phosphor-react-native/src/icons/Question';
 import { ShareNetworkIcon } from 'phosphor-react-native/src/icons/ShareNetwork';
 import { ShieldCheckIcon } from 'phosphor-react-native/src/icons/ShieldCheck';
 import { SignInIcon } from 'phosphor-react-native/src/icons/SignIn';
@@ -104,6 +109,10 @@ export const ICONS = {
   hide: EyeSlashIcon,
   notifications: BellIcon,
   notificationsActive: BellRingingIcon,
+  notificationsOff: BellSlashIcon,
+  quietHours: MoonIcon,
+  guide: BookOpenIcon,
+  help: QuestionIcon,
   addFriend: UserPlusIcon,
   removeFriend: UserMinusIcon,
   group: UsersThreeIcon,
@@ -137,6 +146,7 @@ export const ICONS = {
   achievement: MedalMilitaryIcon,
   record: TrendUpIcon,
   sparkle: SparkleIcon,
+  streak: FlameIcon,
 } as const satisfies Record<string, Icon>;
 
 export type IconName = keyof typeof ICONS;

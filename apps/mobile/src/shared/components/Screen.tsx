@@ -1,5 +1,5 @@
 import { AppIcon } from './AppIcon';
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -27,6 +27,8 @@ export type ScreenProps = {
   refresh?: { refreshing: boolean; onRefresh: () => void };
   /** Pantallas de pila (no tabs): flecha atrás sobre el título. */
   onBack?: () => void;
+  /** Acceso al ScrollView (solo con `scroll`), p. ej. para abrir la pantalla en una sección. */
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
 };
 
 /** Contenedor de pantalla: zona segura superior, fondo `bg` y margen lateral de tokens. */
@@ -37,6 +39,7 @@ export function Screen({
   keyboardAware = false,
   refresh,
   onBack,
+  scrollRef,
 }: ScreenProps) {
   const back = onBack ? (
     <Pressable
@@ -64,6 +67,7 @@ export function Screen({
 
   const body = scroll ? (
     <ScrollView
+      ref={scrollRef}
       testID="screen-scroll"
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"

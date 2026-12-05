@@ -1034,6 +1034,31 @@
         "title": "ChallengeSummary",
         "type": "object"
       },
+      "CoinRules": {
+        "properties": {
+          "weekly": {
+            "description": "Monedas que llegan cada semana de Liga (R11)",
+            "title": "Weekly",
+            "type": "integer"
+          },
+          "weekly_activity": {
+            "description": "Extra por semana con algún intento validado",
+            "title": "Weekly Activity",
+            "type": "integer"
+          },
+          "welcome": {
+            "title": "Welcome",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "welcome",
+          "weekly",
+          "weekly_activity"
+        ],
+        "title": "CoinRules",
+        "type": "object"
+      },
       "DiamondReward": {
         "description": "Rango de diamantes por rendimiento en un reto validado (regla R15).",
         "properties": {
@@ -1051,6 +1076,38 @@
           "max"
         ],
         "title": "DiamondReward",
+        "type": "object"
+      },
+      "DiamondRules": {
+        "properties": {
+          "formula": {
+            "description": "Cómo se calculan, en texto",
+            "title": "Formula",
+            "type": "string"
+          },
+          "free_weekly_cap": {
+            "description": "Tope semanal de diamantes en retos Libres",
+            "title": "Free Weekly Cap",
+            "type": "integer"
+          },
+          "shop_available": {
+            "description": "False mientras la tienda sea «próximamente» (R17)",
+            "title": "Shop Available",
+            "type": "boolean"
+          },
+          "top_points": {
+            "description": "Puntos que dan el máximo de diamantes del reto",
+            "title": "Top Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "formula",
+          "top_points",
+          "free_weekly_cap",
+          "shop_available"
+        ],
+        "title": "DiamondRules",
         "type": "object"
       },
       "ErrorResponse": {
@@ -1259,6 +1316,44 @@
           "user"
         ],
         "title": "FriendshipResult",
+        "type": "object"
+      },
+      "GameRules": {
+        "description": "Las reglas en cifras para la guía de la app. Nada aquí cambia por pagar (R26).",
+        "properties": {
+          "coins": {
+            "$ref": "#/components/schemas/CoinRules"
+          },
+          "diamonds": {
+            "$ref": "#/components/schemas/DiamondRules"
+          },
+          "economy_version": {
+            "title": "Economy Version",
+            "type": "string"
+          },
+          "league": {
+            "$ref": "#/components/schemas/LeagueRules"
+          },
+          "scoring": {
+            "$ref": "#/components/schemas/ScoringRules"
+          },
+          "season": {
+            "$ref": "#/components/schemas/SeasonRules"
+          },
+          "xp": {
+            "$ref": "#/components/schemas/XpRules"
+          }
+        },
+        "required": [
+          "economy_version",
+          "league",
+          "scoring",
+          "season",
+          "coins",
+          "diamonds",
+          "xp"
+        ],
+        "title": "GameRules",
         "type": "object"
       },
       "GroupCreate": {
@@ -1672,6 +1767,37 @@
           "code"
         ],
         "title": "InviteCodeInput",
+        "type": "object"
+      },
+      "LeagueRules": {
+        "properties": {
+          "settlement_delay_hours": {
+            "description": "Horas tras el lunes 00:00 en que se reparten diamantes y XP de puesto",
+            "title": "Settlement Delay Hours",
+            "type": "integer"
+          },
+          "slots_per_week": {
+            "description": "Retos de Liga por semana (R2), iguales para todos",
+            "title": "Slots Per Week",
+            "type": "integer"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "week_starts": {
+            "description": "Inicio de la semana de Liga, en texto",
+            "title": "Week Starts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slots_per_week",
+          "week_starts",
+          "timezone",
+          "settlement_delay_hours"
+        ],
+        "title": "LeagueRules",
         "type": "object"
       },
       "LeagueSlot": {
@@ -2410,6 +2536,25 @@
         "title": "PendingAttempt",
         "type": "object"
       },
+      "PercentBand": {
+        "properties": {
+          "top_percent": {
+            "description": "Hasta qué porcentaje del grupo aplica (5 = top 5 %)",
+            "title": "Top Percent",
+            "type": "number"
+          },
+          "value": {
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "top_percent",
+          "value"
+        ],
+        "title": "PercentBand",
+        "type": "object"
+      },
       "PlayerProfile": {
         "description": "Perfil competitivo de cualquier jugador (ADR 0011). Nunca vídeos ni intentos sueltos.",
         "properties": {
@@ -3104,6 +3249,43 @@
         "title": "ScoreItem",
         "type": "object"
       },
+      "ScoringRules": {
+        "properties": {
+          "bands": {
+            "description": "Puntos aproximados por percentil",
+            "items": {
+              "$ref": "#/components/schemas/PercentBand"
+            },
+            "title": "Bands",
+            "type": "array"
+          },
+          "minimum": {
+            "description": "Mínimo para todo resultado validado",
+            "title": "Minimum",
+            "type": "integer"
+          },
+          "podium": {
+            "description": "Puntos fijos del 1.º, 2.º y 3.º",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Podium",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "podium",
+          "bands",
+          "minimum"
+        ],
+        "title": "ScoringRules",
+        "type": "object"
+      },
       "SeasonResponse": {
         "properties": {
           "ends_at": {
@@ -3142,6 +3324,43 @@
           "status"
         ],
         "title": "SeasonResponse",
+        "type": "object"
+      },
+      "SeasonRules": {
+        "properties": {
+          "end_xp_bands": {
+            "items": {
+              "$ref": "#/components/schemas/PercentBand"
+            },
+            "title": "End Xp Bands",
+            "type": "array"
+          },
+          "end_xp_first": {
+            "title": "End Xp First",
+            "type": "integer"
+          },
+          "end_xp_podium": {
+            "title": "End Xp Podium",
+            "type": "integer"
+          },
+          "end_xp_rest": {
+            "title": "End Xp Rest",
+            "type": "integer"
+          },
+          "validation_grace_days": {
+            "description": "Días del mes siguiente en que aún se validan intentos de la temporada",
+            "title": "Validation Grace Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "validation_grace_days",
+          "end_xp_first",
+          "end_xp_podium",
+          "end_xp_bands",
+          "end_xp_rest"
+        ],
+        "title": "SeasonRules",
         "type": "object"
       },
       "StaffProfile": {
@@ -3496,6 +3715,51 @@
           "items"
         ],
         "title": "WeekLeadersResponse",
+        "type": "object"
+      },
+      "XpRules": {
+        "properties": {
+          "base": {
+            "description": "XP por cada participación con un intento validado",
+            "title": "Base",
+            "type": "integer"
+          },
+          "league_bands": {
+            "items": {
+              "$ref": "#/components/schemas/PercentBand"
+            },
+            "title": "League Bands",
+            "type": "array"
+          },
+          "league_podium": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "League Podium",
+            "type": "array"
+          },
+          "level_step": {
+            "description": "El nivel n exige level_step · n · (n − 1) / 2 XP",
+            "title": "Level Step",
+            "type": "integer"
+          },
+          "level_thresholds": {
+            "description": "XP para empezar los niveles 1, 2, 3…",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Level Thresholds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "base",
+          "league_podium",
+          "league_bands",
+          "level_step",
+          "level_thresholds"
+        ],
+        "title": "XpRules",
         "type": "object"
       }
     },
@@ -8787,6 +9051,53 @@
         "summary": "Ranking mensual",
         "tags": [
           "ranking"
+        ]
+      }
+    },
+    "/rules": {
+      "get": {
+        "description": "Huecos de Liga, puntos por puesto, temporadas, monedas, diamantes, XP y niveles, leídos de la misma configuración versionada que aplica la API. Los logros están en `/me/achievements`.",
+        "operationId": "get_rules",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameRules"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reglas del juego",
+        "tags": [
+          "rules"
         ]
       }
     },

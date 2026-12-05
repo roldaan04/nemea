@@ -31,6 +31,7 @@ from app.modules.participations.router import router as participations_router
 from app.modules.profiles.router import router as profiles_router
 from app.modules.ranking.router import router as ranking_router
 from app.modules.review.router import router as review_router
+from app.modules.rules.router import router as rules_router
 from app.modules.social.router import router as social_router
 
 
@@ -113,4 +114,5 @@ def create_app(
     app.include_router(economy_router)
     app.include_router(social_router)
     app.include_router(notifications_router)
+    app.include_router(rules_router)
     return app

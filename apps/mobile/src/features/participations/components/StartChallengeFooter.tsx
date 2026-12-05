@@ -87,6 +87,10 @@ export function StartChallengeFooter({ challenge }: StartChallengeFooterProps) {
           setConfirming(false);
           openParticipation(participation);
         }}
+        onOpenGuide={() => {
+          setConfirming(false);
+          router.push({ pathname: '/guide', params: { section: 'league' } });
+        }}
       />
     </View>
   );

@@ -1156,6 +1156,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/rules': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Reglas del juego
+     * @description Huecos de Liga, puntos por puesto, temporadas, monedas, diamantes, XP y niveles, leídos de la misma configuración versionada que aplica la API. Los logros están en `/me/achievements`.
+     */
+    get: operations['get_rules'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/seasons/current': {
     parameters: {
       query?: never;
@@ -1697,6 +1717,21 @@ export interface components {
       /** Title */
       title: string;
     };
+    /** CoinRules */
+    CoinRules: {
+      /**
+       * Weekly
+       * @description Monedas que llegan cada semana de Liga (R11)
+       */
+      weekly: number;
+      /**
+       * Weekly Activity
+       * @description Extra por semana con algún intento validado
+       */
+      weekly_activity: number;
+      /** Welcome */
+      welcome: number;
+    };
     /**
      * DiamondReward
      * @description Rango de diamantes por rendimiento en un reto validado (regla R15).
@@ -1706,6 +1741,29 @@ export interface components {
       max: number;
       /** Min */
       min: number;
+    };
+    /** DiamondRules */
+    DiamondRules: {
+      /**
+       * Formula
+       * @description Cómo se calculan, en texto
+       */
+      formula: string;
+      /**
+       * Free Weekly Cap
+       * @description Tope semanal de diamantes en retos Libres
+       */
+      free_weekly_cap: number;
+      /**
+       * Shop Available
+       * @description False mientras la tienda sea «próximamente» (R17)
+       */
+      shop_available: boolean;
+      /**
+       * Top Points
+       * @description Puntos que dan el máximo de diamantes del reto
+       */
+      top_points: number;
     };
     /**
      * ErrorResponse
@@ -1803,6 +1861,20 @@ export interface components {
        */
       status: 'pending' | 'accepted';
       user: components['schemas']['UserSummary'];
+    };
+    /**
+     * GameRules
+     * @description Las reglas en cifras para la guía de la app. Nada aquí cambia por pagar (R26).
+     */
+    GameRules: {
+      coins: components['schemas']['CoinRules'];
+      diamonds: components['schemas']['DiamondRules'];
+      /** Economy Version */
+      economy_version: string;
+      league: components['schemas']['LeagueRules'];
+      scoring: components['schemas']['ScoringRules'];
+      season: components['schemas']['SeasonRules'];
+      xp: components['schemas']['XpRules'];
     };
     /** GroupCreate */
     GroupCreate: {
@@ -1983,6 +2055,26 @@ export interface components {
        * @description Admite minúsculas y guiones
        */
       code: string;
+    };
+    /** LeagueRules */
+    LeagueRules: {
+      /**
+       * Settlement Delay Hours
+       * @description Horas tras el lunes 00:00 en que se reparten diamantes y XP de puesto
+       */
+      settlement_delay_hours: number;
+      /**
+       * Slots Per Week
+       * @description Retos de Liga por semana (R2), iguales para todos
+       */
+      slots_per_week: number;
+      /** Timezone */
+      timezone: string;
+      /**
+       * Week Starts
+       * @description Inicio de la semana de Liga, en texto
+       */
+      week_starts: string;
     };
     /** LeagueSlot */
     LeagueSlot: {
@@ -2324,6 +2416,16 @@ export interface components {
        */
       video_url: string | null;
     };
+    /** PercentBand */
+    PercentBand: {
+      /**
+       * Top Percent
+       * @description Hasta qué porcentaje del grupo aplica (5 = top 5 %)
+       */
+      top_percent: number;
+      /** Value */
+      value: number;
+    };
     /**
      * PlayerProfile
      * @description Perfil competitivo de cualquier jugador (ADR 0011). Nunca vídeos ni intentos sueltos.
@@ -2604,6 +2706,26 @@ export interface components {
        */
       rank: number;
     };
+    /** ScoringRules */
+    ScoringRules: {
+      /**
+       * Bands
+       * @description Puntos aproximados por percentil
+       */
+      bands: components['schemas']['PercentBand'][];
+      /**
+       * Minimum
+       * @description Mínimo para todo resultado validado
+       */
+      minimum: number;
+      /**
+       * Podium
+       * @description Puntos fijos del 1.º, 2.º y 3.º
+       */
+      podium: number[];
+      /** Version */
+      version: string;
+    };
     /** SeasonResponse */
     SeasonResponse: {
       /**
@@ -2633,6 +2755,22 @@ export interface components {
        * @description `open` (en juego), `validating` (día de margen) o `closed` (congelada). Puede crecer.
        */
       status: string;
+    };
+    /** SeasonRules */
+    SeasonRules: {
+      /** End Xp Bands */
+      end_xp_bands: components['schemas']['PercentBand'][];
+      /** End Xp First */
+      end_xp_first: number;
+      /** End Xp Podium */
+      end_xp_podium: number;
+      /** End Xp Rest */
+      end_xp_rest: number;
+      /**
+       * Validation Grace Days
+       * @description Días del mes siguiente en que aún se validan intentos de la temporada
+       */
+      validation_grace_days: number;
     };
     /**
      * StaffProfile
@@ -2814,6 +2952,28 @@ export interface components {
        * Format: date
        */
       week_start: string;
+    };
+    /** XpRules */
+    XpRules: {
+      /**
+       * Base
+       * @description XP por cada participación con un intento validado
+       */
+      base: number;
+      /** League Bands */
+      league_bands: components['schemas']['PercentBand'][];
+      /** League Podium */
+      league_podium: number[];
+      /**
+       * Level Step
+       * @description El nivel n exige level_step · n · (n − 1) / 2 XP
+       */
+      level_step: number;
+      /**
+       * Level Thresholds
+       * @description XP para empezar los niveles 1, 2, 3…
+       */
+      level_thresholds: number[];
     };
   };
   responses: never;
@@ -6679,6 +6839,44 @@ export interface operations {
       };
       /** @description Datos no válidos */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_rules: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GameRules'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
         headers: {
           [name: string]: unknown;
         };

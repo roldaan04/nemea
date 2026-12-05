@@ -1,5 +1,6 @@
 import { EmptyState, ErrorState, Screen } from '@/shared/components';
 
+import { FirstRunGuide, type FirstRunGuideProps } from '@/features/guide/components/FirstRunGuide';
 import { LeagueSection } from '@/features/league/components/LeagueSection';
 
 import { FeaturedCarousel } from './components/FeaturedCarousel';
@@ -18,6 +19,8 @@ export type HomeViewProps = {
   onOpenWallet: () => void;
   /** «Tira para actualizar»: vuelve a pedir retos y semana de Liga. */
   refresh?: { refreshing: boolean; onRefresh: () => void };
+  /** Guía de primera entrada; nula si ya jugó o la cerró. */
+  firstRun?: FirstRunGuideProps | null;
 };
 
 /**
@@ -32,6 +35,7 @@ export function HomeView({
   onOpenParticipation,
   onOpenWallet,
   refresh,
+  firstRun = null,
 }: HomeViewProps) {
   if (state.status === 'loading') {
     return (
@@ -61,6 +65,7 @@ export function HomeView({
         balances={data.balances}
         onOpenWallet={onOpenWallet}
       />
+      {firstRun ? <FirstRunGuide {...firstRun} /> : null}
       {isEmpty ? (
         <EmptyState
           icon="challenges"

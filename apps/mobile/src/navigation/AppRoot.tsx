@@ -84,6 +84,9 @@ export function RootNavigator() {
           <Stack.Screen name="challenges/[id]" />
           <Stack.Screen name="participations/[id]/index" />
           <Stack.Screen name="wallet" />
+          {/* Guía «Cómo funciona» y preferencias de avisos (desde Perfil). */}
+          <Stack.Screen name="guide" />
+          <Stack.Screen name="notification-settings" />
           {/* Perfil de jugador (por id o por usuario, ADR 0011), grupos y bloqueados. */}
           <Stack.Screen name="users/[id]" />
           <Stack.Screen name="players/[username]" />
