@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { api, apiRequest } from '@/shared/api/client';
 
-import type { Ranking } from './types';
+import type { ChallengeRanking, Ranking } from './types';
 
 /*
  * Temporadas y rankings (`/rankings/*`). Los puntos los calcula el backend (R18–R21); el móvil
@@ -16,6 +16,8 @@ export const rankingKeys = {
   allTime: () => ['ranking', 'all-time'] as const,
   friendsAll: () => ['ranking', 'friends'] as const,
   friends: (scope: 'season' | 'all_time') => ['ranking', 'friends', scope] as const,
+  challenge: (challengeId: string, week: string | null) =>
+    ['ranking', 'challenge', challengeId, week ?? 'current'] as const,
 };
 
 export const fetchSeasonRanking = () =>
@@ -50,4 +52,26 @@ export function useSeasonRanking(enabled = true) {
 /** Ranking histórico: suma de todas las temporadas (R19). */
 export function useAllTimeRanking(enabled = true) {
   return useQuery({ queryKey: rankingKeys.allTime(), queryFn: fetchAllTimeRanking, enabled });
+}
+
+export const fetchChallengeRanking = (challengeId: string, week: string | null) =>
+  apiRequest<ChallengeRanking>(() =>
+    api().GET('/rankings/challenges/{challenge_id}', {
+      params: {
+        path: { challenge_id: challengeId },
+        query: { limit: RANKING_LIMIT, ...(week ? { week } : {}) },
+      },
+    }),
+  );
+
+/**
+ * Clasificación de un reto en una semana de Liga (ADR 0011): el grupo que reparte los puntos,
+ * con la mejor marca validada de cada jugador. `week` nulo = semana en curso.
+ */
+export function useChallengeRanking(challengeId: string | null, week: string | null) {
+  return useQuery({
+    queryKey: rankingKeys.challenge(challengeId ?? '', week),
+    queryFn: () => fetchChallengeRanking(challengeId ?? '', week),
+    enabled: challengeId !== null,
+  });
 }

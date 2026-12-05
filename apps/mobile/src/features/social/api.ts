@@ -7,7 +7,6 @@ import type {
   BlockedUser,
   CircleScope,
   Friend,
-  FriendProfile,
   FriendRequests,
   FriendshipResult,
   GroupDetail,
@@ -15,6 +14,7 @@ import type {
   GroupInvitesResult,
   GroupList,
   InviteCode,
+  PlayerProfile,
 } from './types';
 
 /*
@@ -25,7 +25,10 @@ export const socialKeys = {
   all: ['social'] as const,
   friends: () => ['social', 'friends'] as const,
   requests: () => ['social', 'requests'] as const,
-  friend: (id: string) => ['social', 'friend', id] as const,
+  player: (ref: PlayerRef) =>
+    'userId' in ref
+      ? (['social', 'player', 'id', ref.userId] as const)
+      : (['social', 'player', 'username', ref.username] as const),
   invite: () => ['social', 'invite'] as const,
   blocks: () => ['social', 'blocks'] as const,
   groups: () => ['social', 'groups'] as const,
@@ -58,13 +61,27 @@ export function useFriendRequests() {
   });
 }
 
-export function useFriendProfile(userId: string) {
+/** Cómo se abre un perfil: por id (amigos, grupos, avisos) o por usuario (rankings). */
+export type PlayerRef = { userId: string } | { username: string };
+
+const fetchPlayer = (ref: PlayerRef) =>
+  apiRequest<PlayerProfile>(() =>
+    'userId' in ref
+      ? api().GET('/players/{user_id}', { params: { path: { user_id: ref.userId } } })
+      : api().GET('/players/by-username/{username}', {
+          params: { path: { username: ref.username } },
+        }),
+  );
+
+/**
+ * Perfil competitivo de cualquier jugador (ADR 0011): puntos, de dónde salen y récords; lo que
+ * juega esta semana solo si es de tu círculo. `null` = sin consulta (perfil propio aún cargando).
+ */
+export function usePlayerProfile(ref: PlayerRef | null) {
   return useQuery({
-    queryKey: socialKeys.friend(userId),
-    queryFn: () =>
-      apiRequest<FriendProfile>(() =>
-        api().GET('/friends/{user_id}', { params: { path: { user_id: userId } } }),
-      ),
+    queryKey: ref ? socialKeys.player(ref) : ['social', 'player', 'none'],
+    queryFn: () => fetchPlayer(ref ?? { username: '' }),
+    enabled: ref !== null,
   });
 }
 

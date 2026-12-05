@@ -1,3 +1,3 @@
-import { FriendProfileScreen } from '@/features/social/screens/FriendProfileScreen';
+import { PlayerProfileScreen } from '@/features/social/screens/PlayerProfileScreen';
 
-export default FriendProfileScreen;
+export default PlayerProfileScreen;

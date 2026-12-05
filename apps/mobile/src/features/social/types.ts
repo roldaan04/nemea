@@ -21,3 +21,8 @@ export type FriendsTab = 'friends' | 'groups' | 'activity';
 
 /** Ámbito de un ranking de círculo. */
 export type CircleScope = 'season' | 'all_time';
+
+/** Perfil de cualquier jugador (ADR 0011). `in_play` nulo si no es de tu círculo. */
+export type PlayerProfile = components['schemas']['PlayerProfile'];
+export type PlayerRelationship = PlayerProfile['relationship'];
+export type InPlayItem = components['schemas']['InPlayItem'];

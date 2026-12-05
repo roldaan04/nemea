@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { failedWithoutData } from '@/shared/api/queryState';
 
 import { useAllTimeRanking, useFriendsRanking, useSeasonRanking } from '../api';
+import { ChallengeRankingPanel } from '../components/ChallengeRankingPanel';
 import type { RankingTab } from '../types';
 
 import { RankingView, type RankingState } from './RankingView';
@@ -16,7 +17,8 @@ export function RankingScreen() {
   const season = useSeasonRanking(tab === 'monthly');
   const allTime = useAllTimeRanking(tab === 'allTime');
   const friends = useFriendsRanking('season', tab === 'friends');
-  const query = { monthly: season, allTime, friends }[tab];
+  // «Por reto» trae sus propias consultas; aquí se deja la mensual como referencia inactiva.
+  const query = { monthly: season, allTime, friends, byChallenge: season }[tab];
 
   // Avisos «te han superado» abren `/ranking?tab=friends`, también con la pestaña ya montada.
   // Se ajusta durante el render (patrón recomendado por React) en vez de en un efecto.
@@ -25,6 +27,9 @@ export function RankingScreen() {
     setSeenTabParam(params.tab);
     if (params.tab === 'friends') setTab('friends');
   }
+
+  const openPlayer = (username: string) =>
+    router.push({ pathname: '/players/[username]', params: { username } });
 
   let state: RankingState;
   if (failedWithoutData(query)) state = { status: 'error' };
@@ -40,6 +45,13 @@ export function RankingScreen() {
       onRetry={() => void query.refetch()}
       onBrowseChallenges={() => router.navigate('/challenges')}
       onInviteFriends={() => router.navigate('/friends')}
+      onOpenPlayer={openPlayer}
+      challengePanel={
+        <ChallengeRankingPanel
+          onOpenPlayer={openPlayer}
+          onBrowseChallenges={() => router.navigate('/challenges')}
+        />
+      }
       refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}
     />
   );

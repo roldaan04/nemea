@@ -20,3 +20,5 @@ cambio de username una vez cada 30 días, `birth_date` nunca se devuelve ni se e
 - `screens/EditProfileScreen.tsx`: PATCH solo con los campos cambiados; username bloqueado
   mientras dure el plazo, con la fecha en la que se podrá cambiar.
 - `components/UsernameField.tsx`: disponibilidad en vivo con espera de 400 ms.
+- `components/MySeasonSection.tsx`: «Tus puntos del mes» (ADR 0011): total, puesto y de dónde
+  sale cada punto (`ScoreBreakdown`, abre el reto), con «Ver mis retos» (`/challenges?tab=mine`).

@@ -15,9 +15,12 @@ export type CircleRankingState =
 export function CircleRanking({
   state,
   onRetry,
+  onOpenPlayer,
 }: {
   state: CircleRankingState;
   onRetry: () => void;
+  /** Abre el perfil del jugador (ADR 0011). */
+  onOpenPlayer?: (username: string) => void;
 }) {
   if (state.status === 'loading') {
     return (
@@ -42,7 +45,7 @@ export function CircleRanking({
   return (
     <View style={styles.list}>
       {state.ranking.entries.map((entry) => (
-        <RankRow key={entry.username} entry={entry} />
+        <RankRow key={entry.username} entry={entry} onPress={onOpenPlayer} />
       ))}
     </View>
   );

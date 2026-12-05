@@ -1,4 +1,5 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 import { NBSP } from '@/shared/util/format';
 
@@ -16,6 +17,7 @@ async function renderView(overrides: Partial<RankingViewProps> = {}) {
     onRetry: jest.fn(),
     onBrowseChallenges: jest.fn(),
     onInviteFriends: jest.fn(),
+    onOpenPlayer: jest.fn(),
     refresh: { refreshing: false, onRefresh: jest.fn() },
     ...overrides,
   };
@@ -70,6 +72,33 @@ describe('RankingView', () => {
       'accessibilityLabel',
       `Posición 12, Tú, 300${NBSP}puntos`,
     );
+  });
+
+  it('tocar a alguien del podio, de la lista o mi fila fija abre su perfil', async () => {
+    const user = userEvent.setup();
+    const { props } = await renderView({
+      state: { status: 'success', ranking: crowdedRanking(true) },
+    });
+
+    await user.press(await screen.findByRole('button', { name: /^Posición 1, Ana Pérez/ }));
+    await user.press(screen.getByRole('button', { name: /^Posición 4, Dani Sanz/ }));
+    await user.press(screen.getByTestId('my-rank-row'));
+
+    expect(props.onOpenPlayer).toHaveBeenNthCalledWith(1, 'ana');
+    expect(props.onOpenPlayer).toHaveBeenNthCalledWith(2, 'dani');
+    expect(props.onOpenPlayer).toHaveBeenNthCalledWith(3, 'yo');
+  });
+
+  it('«Por reto» muestra su panel en lugar del ranking de puntos', async () => {
+    await renderView({
+      tab: 'byChallenge',
+      state: { status: 'success', ranking: crowdedRanking() },
+      challengePanel: <Text>Panel por reto</Text>,
+    });
+
+    expect(await screen.findByText('Panel por reto')).toBeOnTheScreen();
+    expect(screen.queryByTestId('podium')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Por reto' })).toBeSelected();
   });
 
   it('histórico sin cabecera de temporada', async () => {

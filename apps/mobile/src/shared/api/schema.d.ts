@@ -363,6 +363,7 @@ export interface paths {
     };
     /**
      * Perfil de un amigo o de quien te ha pedido amistad
+     * @deprecated
      * @description Nivel, puntos de la temporada actual e históricos y récords validados. Nunca vídeos. También para quien te ha enviado una solicitud pendiente (`relationship`), para que decidas si aceptas; una solicitud que tú has enviado no da acceso.
      */
     get: operations['get_friend_profile'];
@@ -975,6 +976,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/players/by-username/{username}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Perfil de un jugador por su nombre de usuario
+     * @description Para abrir un perfil desde un ranking (ADR 0011). Cualquiera ve nivel, puntos, de dónde salen (reto, marca validada, puesto) y récords; lo que juega esta semana (`in_play`), solo tú, sus amigos y sus compañeros de grupo. Con un bloqueo en cualquier sentido, 404. Nunca vídeos.
+     */
+    get: operations['get_player_by_username'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/players/{user_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Perfil de un jugador
+     * @description Igual que `/players/by-username/{username}`, por identificador (amigos, miembros de grupo, avisos).
+     */
+    get: operations['get_player'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/rankings/all-time': {
     parameters: {
       query?: never;
@@ -987,6 +1028,26 @@ export interface paths {
      * @description Suma de los puntos de Liga de todas las temporadas (R19).
      */
     get: operations['get_all_time_ranking'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/rankings/challenges/{challenge_id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ranking de un reto en una semana de Liga
+     * @description Clasificación del grupo que reparte los puntos (R21): reto + semana de Liga, con la mejor marca validada de cada jugador y sus puntos (ADR 0011). Sin `week`, la semana en curso. Solo retos de Liga.
+     */
+    get: operations['get_challenge_ranking'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1428,6 +1489,89 @@ export interface components {
        */
       next_cursor: string | null;
     };
+    /** ChallengeRankingEntry */
+    ChallengeRankingEntry: {
+      /** Avatar Url */
+      avatar_url: string | null;
+      /**
+       * Best Result
+       * @description Mejor marca validada (R9)
+       */
+      best_result: number;
+      /** Display Name */
+      display_name: string;
+      /** Is Me */
+      is_me: boolean;
+      /**
+       * Points
+       * @description Puntos de Liga de esa participación; nulo si su temporada ya estaba congelada cuando se validó (R20)
+       */
+      points: number | null;
+      /**
+       * Rank
+       * @description Puesto de competición: los empatados comparten el mejor
+       */
+      rank: number;
+      /** Username */
+      username: string;
+    };
+    /** ChallengeRankingResponse */
+    ChallengeRankingResponse: {
+      challenge: components['schemas']['ChallengeRef'];
+      /**
+       * Entries
+       * @description Primeros puestos, en orden
+       */
+      entries: components['schemas']['ChallengeRankingEntry'][];
+      /** Is Current Week */
+      is_current_week: boolean;
+      /** @description Tu fila aunque no estés entre los primeros; nula si no tienes marca validada */
+      me: components['schemas']['ChallengeRankingEntry'] | null;
+      /**
+       * Next Week
+       * @description Nula en la semana en curso
+       */
+      next_week: string | null;
+      /**
+       * Previous Week
+       * Format: date
+       */
+      previous_week: string;
+      /** Total Players */
+      total_players: number;
+      /**
+       * Week Start
+       * Format: date
+       */
+      week_start: string;
+    };
+    /**
+     * ChallengeRef
+     * @description Lo mínimo de un reto para mostrar y formatear una marca.
+     */
+    ChallengeRef: {
+      /**
+       * Better
+       * @enum {string}
+       */
+      better: 'higher' | 'lower';
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Metric Kind
+       * @description `count` (repeticiones) o `time` (milisegundos)
+       */
+      metric_kind: string;
+      /** Slug */
+      slug: string;
+      /** Title */
+      title: string;
+      /** Unit Label */
+      unit_label: string | null;
+    };
     /**
      * ChallengeSummary
      * @description Reto tal como aparece en listados. No contiene nada que dependa del usuario.
@@ -1703,6 +1847,48 @@ export interface components {
       status: 'ok';
       /** Version */
       version: string;
+    };
+    /**
+     * InPlayItem
+     * @description Un reto que el jugador está jugando esta semana (ADR 0011: solo para su círculo).
+     */
+    InPlayItem: {
+      /** Attempts Used */
+      attempts_used: number;
+      /**
+       * Best Result
+       * @description Mejor marca validada (R9); nula si aún no hay
+       */
+      best_result: number | null;
+      challenge: components['schemas']['ChallengeRef'];
+      /**
+       * Closes At
+       * @description Fin de la semana de Liga; nulo en Libres
+       */
+      closes_at: string | null;
+      /** League Field Size */
+      league_field_size: number | null;
+      /** League Points */
+      league_points: number | null;
+      /** League Rank */
+      league_rank: number | null;
+      /** Max Attempts */
+      max_attempts: number;
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: 'league' | 'free';
+      /**
+       * Pending Validation
+       * @description Intentos enviados que esperan revisión
+       */
+      pending_validation: number;
+      /**
+       * State
+       * @description `active`, `completed` o `expired`. Puede crecer.
+       */
+      state: string;
     };
     /** InviteCode */
     InviteCode: {
@@ -2040,6 +2226,65 @@ export interface components {
        */
       video_url: string | null;
     };
+    /**
+     * PlayerProfile
+     * @description Perfil competitivo de cualquier jugador (ADR 0011). Nunca vídeos ni intentos sueltos.
+     */
+    PlayerProfile: {
+      /** All Time Points */
+      all_time_points: number;
+      /**
+       * In Play
+       * @description Retos de esta semana (Liga) y Libres activos. Nulo si no eres tú, su amigo o su compañero de grupo
+       */
+      in_play: components['schemas']['InPlayItem'][] | null;
+      /**
+       * League Week Start
+       * Format: date
+       */
+      league_week_start: string;
+      /** Level */
+      level: number;
+      /**
+       * Records
+       * @description Récords validados, en orden del catálogo
+       */
+      records: components['schemas']['RecordResponse'][];
+      /**
+       * Relationship
+       * @enum {string}
+       */
+      relationship: 'me' | 'friend' | 'incoming_request' | 'group_mate' | 'none';
+      /** Season Id */
+      season_id: string;
+      /** Season Points */
+      season_points: number;
+      /**
+       * Season Rank
+       * @description Puesto en el ranking mensual; nulo si no puntúa
+       */
+      season_rank: number | null;
+      /**
+       * Season Scores
+       * @description De dónde salen los puntos del mes: suma exactamente `season_points`
+       */
+      season_scores: components['schemas']['ScoreItem'][];
+      user: components['schemas']['PlayerSummary'];
+    };
+    /** PlayerSummary */
+    PlayerSummary: {
+      /** Avatar Url */
+      avatar_url: string | null;
+      /** Display Name */
+      display_name: string;
+      /**
+       * User Id
+       * @description Solo si hay relación (tú, amigo, solicitud recibida o compañero de grupo): hace falta para actuar. Nulo para el resto
+       */
+      user_id: string | null;
+      /** Username */
+      username: string;
+    };
     /** ProfileCreate */
     ProfileCreate: {
       /**
@@ -2176,6 +2421,36 @@ export interface components {
       validated_value: number | null;
       /** Validation Status */
       validation_status: string;
+    };
+    /**
+     * ScoreItem
+     * @description De dónde salen unos puntos: una participación de Liga puntuada (R21).
+     */
+    ScoreItem: {
+      /**
+       * Best Result
+       * @description Mejor marca validada (R9): repeticiones o milisegundos
+       */
+      best_result: number;
+      challenge: components['schemas']['ChallengeRef'];
+      /**
+       * Field Size
+       * @description Participantes con marca validada en el reto esa semana
+       */
+      field_size: number;
+      /**
+       * League Week Start
+       * Format: date
+       * @description Lunes de la semana de Liga (Madrid)
+       */
+      league_week_start: string;
+      /** Points */
+      points: number;
+      /**
+       * Rank
+       * @description Puesto en el reto esa semana
+       */
+      rank: number;
     };
     /** SeasonResponse */
     SeasonResponse: {
@@ -5705,6 +5980,122 @@ export interface operations {
       };
     };
   };
+  get_player_by_username: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        username: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PlayerProfile'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_player: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PlayerProfile'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   get_all_time_ranking: {
     parameters: {
       query?: {
@@ -5727,6 +6118,68 @@ export interface operations {
       };
       /** @description Sin sesión o sesión no válida */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_challenge_ranking: {
+    parameters: {
+      query?: {
+        /** @description Lunes de la semana (AAAA-MM-DD) */
+        week?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        challenge_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChallengeRankingResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
         headers: {
           [name: string]: unknown;
         };

@@ -19,6 +19,8 @@ jest.mock('@/features/auth/authService', () => ({ signOut: jest.fn(async () => u
 jest.mock('@/features/wallet/components/ProgressionSection', () => ({
   ProgressionSection: () => null,
 }));
+// Los puntos del mes se prueban en `MySeasonSection.test.tsx`.
+jest.mock('../components/MySeasonSection', () => ({ MySeasonSection: () => null }));
 jest.mock('../api', () => ({
   useMe: jest.fn(),
   useCreateProfile: jest.fn(),

@@ -91,6 +91,7 @@ function GroupContent({
   onBack: () => void;
   onRefresh: () => void;
 }) {
+  const router = useRouter();
   const [scope, setScope] = useState<CircleScope>('season');
   const [inviting, setInviting] = useState(false);
   const ranking = useGroupRanking(group.id, scope);
@@ -142,7 +143,13 @@ function GroupContent({
         onChange={setScope}
         accessibilityLabel="Periodo del ranking"
       />
-      <CircleRanking state={rankingState} onRetry={() => void ranking.refetch()} />
+      <CircleRanking
+        state={rankingState}
+        onRetry={() => void ranking.refetch()}
+        onOpenPlayer={(username) =>
+          router.push({ pathname: '/players/[username]', params: { username } })
+        }
+      />
       <InviteCard
         title="Invita al grupo"
         message="Comparte el enlace o el código: quien lo use entra directamente."
@@ -170,6 +177,9 @@ function GroupContent({
             key={member.user.user_id}
             user={member.user}
             detail={member.is_owner ? `@${member.user.username} · creó el grupo` : undefined}
+            onPress={() =>
+              router.push({ pathname: '/users/[id]', params: { id: member.user.user_id } })
+            }
             actions={
               group.is_owner && !member.is_owner ? (
                 <Button

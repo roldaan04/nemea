@@ -8,10 +8,11 @@ import { AppText, Avatar, Button, ErrorState, Screen, Skeleton } from '@/shared/
 import { sizes, space, typography } from '@/shared/theme';
 
 import { useDeleteAccount, useMe } from '../api';
+import { MySeasonSection } from '../components/MySeasonSection';
 
 /**
- * Perfil propio: identidad, edición, progresión (nivel, logros, récords y monedero), textos
- * legales, cerrar sesión y eliminar cuenta.
+ * Perfil propio: identidad, edición, puntos del mes y de dónde salen (ADR 0011), progresión
+ * (nivel, logros, récords y monedero), textos legales, cerrar sesión y eliminar cuenta.
  */
 export function ProfileScreen() {
   const router = useRouter();
@@ -89,6 +90,8 @@ export function ProfileScreen() {
         onPress={() => router.push('/profile/edit')}
         fullWidth
       />
+
+      <MySeasonSection username={profile.username} />
 
       <ProgressionSection />
 

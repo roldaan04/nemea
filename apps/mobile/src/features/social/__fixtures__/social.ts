@@ -1,4 +1,6 @@
-import type { GroupInvitePreview, UserSummary } from '../types';
+import { challengeRef, scoreItem } from '@/features/ranking/__fixtures__/scores';
+
+import type { GroupInvitePreview, InPlayItem, PlayerProfile, UserSummary } from '../types';
 
 /** Datos de ejemplo con la forma exacta del contrato. Solo para tests. */
 export function user(overrides: Partial<UserSummary> = {}): UserSummary {
@@ -35,4 +37,39 @@ export function mutation(overrides: Record<string, unknown> = {}) {
     variables: undefined,
     ...overrides,
   } as never;
+}
+
+export function inPlayItem(overrides: Partial<InPlayItem> = {}): InPlayItem {
+  return {
+    challenge: challengeRef(),
+    mode: 'league',
+    state: 'active',
+    attempts_used: 1,
+    max_attempts: 3,
+    pending_validation: 1,
+    best_result: 42,
+    league_rank: 2,
+    league_field_size: 5,
+    league_points: 110,
+    closes_at: null,
+    ...overrides,
+  };
+}
+
+export function playerProfile(overrides: Partial<PlayerProfile> = {}): PlayerProfile {
+  const { user_id, username, display_name, avatar_url } = user();
+  return {
+    user: { user_id, username, display_name, avatar_url },
+    relationship: 'friend',
+    level: 3,
+    season_id: '2026-12',
+    season_points: 110,
+    season_rank: 4,
+    all_time_points: 340,
+    season_scores: [scoreItem()],
+    league_week_start: '2026-11-30',
+    in_play: [inPlayItem()],
+    records: [],
+    ...overrides,
+  };
 }

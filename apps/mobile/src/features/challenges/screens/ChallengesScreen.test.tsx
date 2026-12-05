@@ -14,7 +14,11 @@ import { useChallengeCatalog } from '../api';
 import { ChallengesScreen } from './ChallengesScreen';
 
 const mockRouter = { push: jest.fn() };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+const mockParams: { tab?: string } = {};
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  useLocalSearchParams: () => mockParams,
+}));
 jest.mock('@/features/participations/api', () => ({ useMyParticipations: jest.fn() }));
 jest.mock('../api', () => ({
   ...jest.requireActual('../api'),
@@ -69,6 +73,7 @@ async function renderCatalog(result: CatalogResult = catalogResult()) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  delete mockParams.tab;
   queryClient = new QueryClient();
 });
 
@@ -155,6 +160,14 @@ describe('ChallengesScreen', () => {
 
     await user.press(screen.getByRole('button', { name: 'Ver todos los retos' }));
     expect(screen.getByRole('tab', { name: 'Todos' })).toBeSelected();
+  });
+
+  it('«Ver mis retos» desde Perfil abre directamente «Mis retos» (`?tab=mine`)', async () => {
+    mockParams.tab = 'mine';
+    useMine.mockReturnValue(mineResult([]));
+    await renderCatalog();
+
+    expect(screen.getByRole('tab', { name: 'Mis retos' })).toBeSelected();
   });
 
   it('«Mis retos»: un intento en curso ofrece siempre «Continuar intento»', async () => {

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { EmptyState, ErrorState, Screen, SegmentedTabs, Skeleton } from '@/shared/components';
@@ -19,19 +20,27 @@ export type RankingViewProps = {
   onRetry: () => void;
   onBrowseChallenges: () => void;
   onInviteFriends: () => void;
+  /** Abre el perfil de un jugador (ADR 0011). */
+  onOpenPlayer: (username: string) => void;
   refresh: { refreshing: boolean; onRefresh: () => void };
+  /** Contenido de «Por reto» (con sus propias consultas); `state` no se usa en esa pestaña. */
+  challengePanel?: ReactNode;
 };
 
 const TABS = [
   { key: 'monthly', label: 'Mensual' },
   { key: 'allTime', label: 'Histórico' },
   { key: 'friends', label: 'Amigos' },
+  { key: 'byChallenge', label: 'Por reto' },
 ] as const;
 
 const PODIUM_SIZE = 3;
 const SKELETON_ROWS = 5;
 
-/** Ranking mensual e histórico (pantallas.md §6). Vista pura: el contenedor aporta los datos. */
+/**
+ * Ranking mensual, histórico, de amigos y por reto (pantallas.md §6). Vista pura: el contenedor
+ * aporta los datos. Cada fila abre el perfil del jugador (de dónde salen sus puntos).
+ */
 export function RankingView({
   tab,
   onChangeTab,
@@ -40,7 +49,9 @@ export function RankingView({
   onRetry,
   onBrowseChallenges,
   onInviteFriends,
+  onOpenPlayer,
   refresh,
+  challengePanel,
 }: RankingViewProps) {
   return (
     <Screen title="Ranking" scroll={false}>
@@ -51,15 +62,20 @@ export function RankingView({
           onChange={onChangeTab}
           accessibilityLabel="Tipo de ranking"
         />
-        <Content
-          tab={tab}
-          state={state}
-          now={now}
-          onRetry={onRetry}
-          onBrowseChallenges={onBrowseChallenges}
-          onInviteFriends={onInviteFriends}
-          refresh={refresh}
-        />
+        {tab === 'byChallenge' ? (
+          challengePanel
+        ) : (
+          <Content
+            tab={tab}
+            state={state}
+            now={now}
+            onRetry={onRetry}
+            onBrowseChallenges={onBrowseChallenges}
+            onInviteFriends={onInviteFriends}
+            onOpenPlayer={onOpenPlayer}
+            refresh={refresh}
+          />
+        )}
       </View>
     </Screen>
   );
@@ -72,8 +88,9 @@ function Content({
   onRetry,
   onBrowseChallenges,
   onInviteFriends,
+  onOpenPlayer,
   refresh,
-}: Omit<RankingViewProps, 'onChangeTab'>) {
+}: Omit<RankingViewProps, 'onChangeTab' | 'challengePanel'>) {
   if (state.status === 'loading') {
     return (
       <View testID="ranking-loading" accessibilityLabel="Cargando ranking" style={styles.list}>
@@ -129,11 +146,11 @@ function Content({
         testID="ranking-list"
         data={rest}
         keyExtractor={(entry) => entry.username}
-        renderItem={({ item }) => <RankRow entry={item} />}
+        renderItem={({ item }) => <RankRow entry={item} onPress={onOpenPlayer} />}
         ListHeaderComponent={
           <View style={styles.headerBlock}>
             {header}
-            <Podium entries={ranking.entries.slice(0, PODIUM_SIZE)} />
+            <Podium entries={ranking.entries.slice(0, PODIUM_SIZE)} onPressEntry={onOpenPlayer} />
           </View>
         }
         ItemSeparatorComponent={Separator}
@@ -150,7 +167,7 @@ function Content({
       />
       {meOutsideList ? (
         <View style={styles.sticky}>
-          <RankRow entry={meOutsideList} testID="my-rank-row" />
+          <RankRow entry={meOutsideList} onPress={onOpenPlayer} testID="my-rank-row" />
         </View>
       ) : null}
     </>

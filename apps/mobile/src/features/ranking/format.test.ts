@@ -1,7 +1,16 @@
 import { NBSP } from '@/shared/util/format';
 
 import { entry, season } from './__fixtures__/rankings';
-import { entryAccessibilityLabel, pointsLabel, seasonName, seasonStatusLabel } from './format';
+import {
+  entryAccessibilityLabel,
+  ordinal,
+  pointsGainLabel,
+  pointsLabel,
+  seasonName,
+  seasonStatusLabel,
+  standingLabel,
+  weekLabel,
+} from './format';
 
 describe('seasonName', () => {
   it.each([
@@ -48,4 +57,32 @@ it('lectura completa de una fila', () => {
   expect(entryAccessibilityLabel(entry({ is_me: true, points: 1 }))).toBe(
     `Posición 1, Tú, 1${NBSP}punto`,
   );
+});
+
+describe('puesto en un reto (ADR 0011)', () => {
+  it('ordinal y «N.º de M»; solo el ordinal si va solo', () => {
+    expect(ordinal(2)).toBe('2.º');
+    expect(standingLabel(2, 5)).toBe('2.º de 5');
+    expect(standingLabel(1, 1)).toBe('1.º');
+    expect(standingLabel(3, 1240)).toBe('3.º de 1.240');
+  });
+
+  it('puntos que aporta una participación', () => {
+    expect(pointsGainLabel(110)).toBe(`+110${NBSP}pts`);
+  });
+});
+
+describe('weekLabel', () => {
+  it('la semana en curso es «Esta semana»', () => {
+    expect(weekLabel('2026-11-30', true)).toBe('Esta semana');
+  });
+
+  it('las demás, por su lunes, sin que la zona horaria mueva el día', () => {
+    expect(weekLabel('2026-11-30')).toBe('Semana del 30 de noviembre');
+    expect(weekLabel('2027-01-04')).toBe('Semana del 4 de enero');
+  });
+
+  it('una fecha ilegible no rompe: se muestra tal cual', () => {
+    expect(weekLabel('x')).toBe('Semana del x');
+  });
 });

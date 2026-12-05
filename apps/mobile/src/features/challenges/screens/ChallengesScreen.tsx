@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { MyParticipationsList } from '@/features/participations/components/MyParticipationsList';
@@ -23,7 +23,14 @@ const TABS = [
 export function ChallengesScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<CatalogTab>('all');
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<CatalogTab>(params.tab === 'mine' ? 'mine' : 'all');
+  // «Ver mis retos» (Perfil) abre `/challenges?tab=mine`, también con la pestaña ya montada.
+  const [seenTabParam, setSeenTabParam] = useState(params.tab);
+  if (params.tab !== seenTabParam) {
+    setSeenTabParam(params.tab);
+    if (params.tab === 'mine') setTab('mine');
+  }
   // Los hooks no pueden ser condicionales: en «Mis retos» se mantiene la caché de «Todos».
   const filter: CatalogFilter = tab === 'mine' ? 'all' : tab;
   const catalog = useChallengeCatalog(filter);
