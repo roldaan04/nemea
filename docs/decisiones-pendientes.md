@@ -15,7 +15,7 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 14. Viabilidad de la marca NEMEA (clases 9/41/42) y dominio definitivo antes de assets públicos.
     - **Fase 7 (2026-12-03):** los enlaces de invitación usan el esquema `nemea://`; los enlaces universales (https) esperan al dominio definitivo.
     - **Provisional (2026-11-04):** bundle id iOS y package Android `com.tuadministrativo.nemea`, scheme `nemea`, centralizados en `apps/mobile/src/shared/brand.ts`. Cerrar antes de la primera subida a tiendas (Fase 9): cambiarlos después crea una app nueva.
-15. Tratamiento de menores más allá de la edad mínima (vídeos de personas, ranking público, chat de grupo). La edad mínima ya está decidida (ver «Decidido»). El chat de grupo queda aplazado hasta resolver esto (Fase 7, ADR 0008).
+15. Tratamiento de menores más allá de la edad mínima (vídeos de personas, ranking público —desde el ADR 0011 con marcas validadas visibles—, chat de grupo). La edad mínima ya está decidida (ver «Decidido»). El chat de grupo queda aplazado hasta resolver esto (Fase 7, ADR 0008).
 16. RGPD pendiente: base legal para vídeos, consentimiento de anuncios (UMP en UE, ATT en iOS, Fase 8) y política de privacidad definitiva. El consentimiento del registro ya está decidido (ver «Decidido»).
 17. Compras: monedas y Premium deben ir por IAP de Apple/Google; ¿RevenueCat o integración directa?
 18. Premios reales con diamantes (fase futura): revisar normativa de sorteos/juego para evitar que se considere apuesta. ⚠️ **Más urgente desde la economía v2 (2026-12-03, ADR 0009):** monedas comprables → retos → diamantes canjeables por premios reales puede tratarse como juego con dinero real (Ley 13/2011, guía 5.3 de Apple, políticas de Google Play). Revisión legal **antes de la Fase 8** y de cualquier canje.
@@ -71,5 +71,6 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 - **Avisos (2026-12-03):** feed en la app + push de Expo (solicitudes, altas en grupo, «te han superado», récord batido). Preferencias y horas de silencio, pendientes (#31).
 - **Social, corrección (2026-12-03, ADR 0009):** se ve el perfil de quien te pide amistad (para decidir); cualquier miembro invita a amigos a un grupo ya creado (aviso con «Unirme», uno por persona y código).
 - **Subida de nivel (2026-12-03):** una sola celebración con el salto entero y la XP ganada.
+- **Visibilidad del ranking y perfiles (2026-12-05, ADR 0011):** mixta. Cualquiera ve retos de Liga puntuados, mejor marca validada, puesto, puntos y récords de cualquier jugador; lo que juega esta semana, solo amigos y compañeros de grupo. Perfil ajeno de solo lectura. Ranking por reto = reto + semana de Liga. Afecta a #15 (menores): revisar antes de publicar.
 - **Enlaces (2026-12-03):** esquema `nemea://` ya; el texto compartido incluye también el código. Universales con el dominio (#14).
 

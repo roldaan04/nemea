@@ -93,6 +93,13 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [x] Estructura preparada para assets de recompensa (`assets/rewards/`, `REWARD_ASSETS`).
 - [ ] Revisión visual en dispositivo (Expo Go) y, cuando haya, dibujos propios de trofeos y medallas.
 
+### Detalle del ranking y perfil de jugador (2026-12-05, ADR 0011)
+- [x] `GET /rankings/challenges/{id}?week=`: ranking por reto y semana de Liga con la mejor marca validada y los puntos (mismo grupo que R21).
+- [x] `GET /players/{id}` y `/players/by-username/{username}`: perfil de cualquier jugador con desglose de puntos del mes (suma = total, R18), puesto, récords y, solo para su círculo, lo que juega esta semana. `/friends/{id}` queda *deprecated*.
+- [x] Móvil: pestaña «Por reto», perfiles desde rankings y grupos, «Mis retos» con marca, puesto y puntos, y «Tus puntos del mes» en Perfil.
+- [ ] Revisión en dispositivo (Expo Go).
+- [ ] Revisión legal de marcas públicas con menores (#15) antes de publicar.
+
 ## Fase 8 · Monetización
 - [ ] IAP de monedas y suscripción Premium con verificación en servidor (tras la revisión legal #18).
 - [ ] Anuncios entre intentos (Free) con consentimiento (UMP/ATT). Tienda de cosméticos. Tienda de diamantes "Próximamente".

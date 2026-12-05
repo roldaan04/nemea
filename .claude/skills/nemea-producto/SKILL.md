@@ -41,7 +41,8 @@ Fuente: `docs/producto.md`. Si algo no está aquí ni allí, está en `docs/deci
 
 ### Ranking y temporadas
 - R18. El ranking competitivo se basa **exclusivamente** en puntos de Retos de Liga validados. Diamantes, XP, monedas y Premium no influyen.
-- R19. Rankings: mensual (temporada), histórico (acumulado), amigos/grupo privado (mismos puntos de Liga). Amigos y grupos: hechos en la Fase 7 (ADR 0008).
+- R19. Rankings: mensual (temporada), histórico (acumulado), amigos/grupo privado (mismos puntos de Liga) y por reto (reto + semana de Liga, el mismo grupo de R21, con la mejor marca validada). Amigos y grupos: Fase 7 (ADR 0008); por reto: ADR 0011.
+- R19b. Visibilidad (ADR 0011, decidido 2026-12-05): cualquiera ve de cualquier jugador sus retos de Liga puntuados, su mejor marca **validada**, su puesto y puntos y sus récords. Lo que juega esta semana (intentos, pendientes, Libres activos) solo lo ven amigos y compañeros de grupo. Nunca vídeos ni intentos sueltos; un bloqueo oculta el perfil. Menores (#15): pendiente de revisión legal.
 - R20. Temporada = 1 mes natural en hora de Madrid; la participación cuenta para la temporada en que se crea. El día 1 del mes siguiente es margen para validar; el día 2 a las 00:00 se congela (sus puntos ya no cambian) y se guarda la clasificación final. XP de fin de temporada al cerrarla (Fase 6). El historial queda visible (decisiones #1 y #12, ADR 0006).
 - R21. Puntuación provisional por participación de Liga, por puesto dentro del grupo **mismo reto + misma semana de Liga** con intentos validados (#4). Se recalcula con cada validación hasta congelar la temporada. Empates: comparten puesto y puntos (#5). Podio fijo aunque haya pocos participantes (#6):
 

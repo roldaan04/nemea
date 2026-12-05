@@ -23,7 +23,8 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 - Chip de modalidad en cada tarjeta: «Liga» si el reto es elegible para Liga; «Solo libre» si no (decisiones-pendientes #22).
 - Lista de ChallengeCards (disciplina, dificultad, intentos, coste, recompensa).
 - Filtros futuros: disciplina, dificultad, equipo necesario.
-- Vacío en "Mis retos": «Aún no has hecho ningún reto. Elige uno y empieza a medir.» (Fase 2: siempre vacío, con «Ver todos los retos»).
+- Vacío en "Mis retos": «Aún no has hecho ningún reto. Elige uno y empieza a medir.» (con «Ver todos los retos»). `?tab=mine` abre «Mis retos» (desde Perfil).
+- Tarjeta de «Mis retos» (ADR 0011): reto + chip, mejor marca validada en `h2` (o «Sin marca validada»), «2.º de 5 · +110 pts» en `ranking` si es Liga puntuada y «En marcha · te quedan N intentos · N por validar».
 - Lista paginada (scroll infinito, tira para actualizar). Estados: carga (esqueletos), error con «Reintentar», vacío propio de cada pestaña, «cargando más» y error al cargar más (con cursor inválido, el listado se reinicia).
 
 ## 3. Detalle del reto (`challenges/[id]`)
@@ -55,18 +56,22 @@ Rutas Expo Router orientativas entre paréntesis. Navegación inferior: Inicio �
 - Podium + lista RankRow; fila del usuario resaltada y sticky. Cabecera con temporada actual y días restantes.
 - Vacío temporada recién empezada: «La temporada acaba de empezar. Tus 3 retos de Liga cuentan desde ya.»
 - Fase 5 (implementado): Mensual · Histórico · Amigos (desde la Fase 7, ranking real del círculo; con solo tú, «Compite con los tuyos» + «Invitar amigos»; `?tab=friends` lo abre desde un aviso). Cabecera «Temporada Diciembre de 2026 · Quedan N días» o «Día de margen: se validan los últimos intentos». Podio (con empates, puesto real) + RankRow; si no estás en el top recibido (50), tu fila queda fija abajo. Vacío sin cifras de huecos: «Tus retos de Liga cuentan desde ya…» + «Ver retos». La participación de Liga muestra «Puntos de Liga» y «Vas 2.º de 5 en este reto esta semana…».
+- **Por reto** (ADR 0011): cuarta pestaña. Pills horizontales con los retos de Liga, selector de semana (← «Esta semana» / «Semana del 30 de noviembre» →, siguiente desactivada en la actual) con «reto · N jugadores». Filas con la marca validada como cifra y «+pts» como detalle; tu fila fija abajo si no está en la lista. Vacío: «Nadie ha marcado todavía» / «Esa semana no puntuó nadie».
+- Cualquier fila, el podio y tu fila fija abren el perfil del jugador (`players/[username]`, pista «Abre su perfil»).
 
 ## 7. Amigos y grupos (`(tabs)/friends`)
 - Lista de amigos, invitar (deep link), grupos privados, ranking del grupo, chat de grupo (fase posterior), actividad ("Jorge te ha superado por 8 puntos").
 - Fase 7 (hecho): SegmentedTabs **Amigos · Grupos · Actividad** (`Actividad · N` con no leídos; la tab muestra distintivo «1…9, 9+» y lo anuncia «N sin leer»).
-  - Amigos: tarjeta de invitación (compartir enlace, copiar código «ABCD-2345», nuevo código), «Añadir por nombre de usuario» (exacto, sin buscador), solicitudes («Te quieren de rival» / «Esperando respuesta»; tocar a quien te la envía abre su perfil con «Te ha pedido amistad» y Aceptar/Rechazar) y lista de amigos → perfil (`users/[id]`: nivel, puntos, récords validados; quitar y bloquear con confirmación; nunca vídeos). Enlace a bloqueados (`blocks`).
+  - Amigos: tarjeta de invitación (compartir enlace, copiar código «ABCD-2345», nuevo código), «Añadir por nombre de usuario» (exacto, sin buscador), solicitudes («Te quieren de rival» / «Esperando respuesta»; tocar a quien te la envía abre su perfil con «Te ha pedido amistad» y Aceptar/Rechazar) y lista de amigos → perfil (`users/[id]`; ver «Perfil de jugador» abajo). Enlace a bloqueados (`blocks`).
   - Grupos: «Crear grupo» (x/3), lista y unirse con código. Grupo (`groups/[id]`): «N de 50 miembros», ranking Mensual/Histórico, invitación (código/enlace y «Invitar amigos»: hoja con casillas de amigos que no son miembros → aviso con «Unirme»), miembros (el creador expulsa, regenera código y borra; todos pueden salir). `join/[code]` muestra vista previa y «Unirme al grupo» («Grupo completo» desactivado).
   - Actividad: feed con icono por tipo (los no leídos con borde y punto, no solo color) y «Activar avisos» solo en builds con push. Abrir el feed marca todo como leído.
+- **Perfil de jugador** (ADR 0011, `users/[id]` y `players/[username]`): avatar, nombre, @usuario, nota de relación («Compartís grupo», «Te ha pedido amistad. ¿Aceptas el reto?»); StatTiles Nivel · puntos del mes con «Mes · 4.º» · Histórico; «De dónde salen sus puntos» (fila por reto: trofeo, semana · puesto, marca y «+pts»; abre el reto); «En juego esta semana» solo para su círculo; récords. Solo lectura salvo amigo (quitar, bloquear) o solicitud recibida (aceptar, rechazar, bloquear). «No encontramos a este jugador» si no existe o hay bloqueo. Desde el grupo, el ranking y los miembros abren el perfil.
 - Pieza compartible (R29, desde la participación con resultado validado): tarjeta con wordmark, reto, cifra `display` tabular, nombre y eslogan; «Compartir imagen» y «Compartir texto con enlace».
 
 ## 8. Perfil (`(tabs)/profile`)
 - Fase 1: avatar (iniciales), nombre visible, @username y email; «Editar perfil» (username una vez cada 30 días, nombre visible, comunicaciones); Términos y Privacidad; «Cerrar sesión»; «Eliminar cuenta» (botón destructivo, doble confirmación).
 - Fase 6 (hecho): nivel + barra XP (`xp`), «Ver monedero», logros (grid; bloqueados en gris con candado y la palabra «bloqueado» para lectores) y récords personales.
+- «Tus puntos del mes» (ADR 0011): StatBadges de puntos y «N.º del mes», desglose por reto (`ScoreBreakdown`) y «Ver mis retos».
 - Fases posteriores: marco cosmético, título e historial de temporadas.
 
 ## 9. Monedero y tienda (`wallet`, `store`)
