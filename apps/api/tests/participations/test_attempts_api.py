@@ -20,6 +20,7 @@ from tests.participations.support import (
     play_attempt,
     record,
     start,
+    start_recording,
 )
 
 
@@ -141,6 +142,7 @@ class TestLeagueWeekEnd:
     ) -> None:
         pid = _participation(client, db_session, player, mode="league", max_attempts=1)
         attempt_id = begin_attempt(client, player.headers, pid).json()["attempt_in_progress_id"]
+        start_recording(client, player.headers, attempt_id)
 
         clock.now = WEDNESDAY + timedelta(minutes=1)
         final = client.post(f"/attempts/{attempt_id}/abandon", headers=player.headers).json()
@@ -198,6 +200,7 @@ class TestIdempotency:
     ) -> None:
         pid = _participation(client, db_session, player, max_attempts=2)
         abandoned = begin_attempt(client, player.headers, pid).json()["attempt_in_progress_id"]
+        start_recording(client, player.headers, abandoned)
         first = client.post(f"/attempts/{abandoned}/abandon", headers=player.headers)
         again = client.post(f"/attempts/{abandoned}/abandon", headers=player.headers)
         submitted = play_attempt(client, player.headers, pid, 4)["attempts"][1]["id"]

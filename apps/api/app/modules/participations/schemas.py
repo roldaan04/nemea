@@ -41,6 +41,10 @@ class AttemptResponse(BaseModel):
     started_at: datetime = Field(description="Hora del servidor al empezar el intento")
     submitted_at: datetime | None = Field(description="Hora del servidor al registrar el resultado")
     abandoned_at: datetime | None
+    recording_started_at: datetime | None = Field(
+        default=None,
+        description="Desde aquí el intento cuenta como gastado. Sin marca, abandonar lo libera.",
+    )
     has_video: bool
     video_duration_ms: int | None
     validation_status: str | None = Field(

@@ -301,6 +301,7 @@ def to_response(
                 started_at=attempt.started_at,
                 submitted_at=attempt.submitted_at,
                 abandoned_at=attempt.abandoned_at,
+                recording_started_at=attempt.recording_started_at,
                 has_video=attempt.video_path is not None,
                 video_duration_ms=attempt.video_duration_ms,
                 validation_status=attempt.validation_status,

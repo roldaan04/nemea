@@ -1,9 +1,13 @@
 """Casos de uso de los intentos (Fase 3: resultado manual y provisional).
 
 Ciclo de vida (ADR 0004):
-- `start_attempt` crea el intento N (`in_progress`) con la hora del servidor. Empezado cuenta
-  como gastado (antitrampas).
-- `request_video_upload` firma la subida directa del vídeo a Storage (bucket privado, Fase 4).
+- `start_attempt` crea el intento N (`in_progress`) con la hora del servidor.
+- `start_recording` lo marca justo antes de que la cámara grabe: desde ahí cuenta como gastado
+  (antitrampas). Abandonar ANTES libera el intento (se borra, como si no se hubiera empezado), por
+  si se entra sin querer (decisión del 2026-12-05). La API no ve la cámara: una app manipulada
+  podría marcar tarde; es el mismo límite que el resto del antitrampas (ADR 0005).
+- `request_video_upload` (exige la marca de grabación) firma la subida directa del vídeo a
+  Storage (bucket privado, Fase 4).
 - `submit_result` lo cierra con resultado y vídeo (`submitted`, validación `pending`);
   `abandon_attempt`, sin él (`abandoned`).
 - La validación (`app.modules.review`) acepta o rechaza; solo lo validado cuenta (R9).
@@ -29,6 +33,7 @@ from app.modules.participations.errors import (
     AttemptNotInProgressError,
     IdempotencyKeyReusedError,
     ParticipationClosedError,
+    RecordingNotStartedError,
     ResultOutOfRangeError,
     VideoDurationOutOfRangeError,
     VideoMissingError,
@@ -96,6 +101,27 @@ def start_attempt(
     return get_participation(session, user_id, participation_id)
 
 
+def start_recording(
+    session: Session, user_id: uuid.UUID, attempt_id: uuid.UUID, *, now: datetime
+) -> Participation:
+    """Marca que la cámara va a empezar a grabar: desde ahora el intento cuenta. Idempotente.
+
+    La app solo arranca la cámara si esta llamada responde bien.
+
+    Raises:
+        AttemptNotFoundError, ParticipationClosedError, AttemptNotInProgressError.
+    """
+    lock_user(session, user_id)
+    participation, attempt = _load_attempt(session, user_id, attempt_id)
+    _ensure_open(session, participation, now)
+    if attempt.status != "in_progress":
+        raise AttemptNotInProgressError(attempt.status)
+    if attempt.recording_started_at is None:
+        attempt.recording_started_at = now
+        session.commit()
+    return get_participation(session, user_id, participation.id)
+
+
 def request_video_upload(
     session: Session,
     user_id: uuid.UUID,
@@ -120,6 +146,8 @@ def request_video_upload(
     _ensure_open(session, participation, now)
     if attempt.status != "in_progress":
         raise AttemptNotInProgressError(attempt.status)
+    if attempt.recording_started_at is None:
+        raise RecordingNotStartedError
     signed = storage.create_signed_upload(video_path(user_id, attempt.id, content_type))
     return VideoUploadResponse(
         upload_url=signed.url,
@@ -152,6 +180,7 @@ def submit_result(
         AttemptNotInProgressError: el intento ya estaba cerrado.
         ResultOutOfRangeError, VideoDurationOutOfRangeError: valores fuera de las cotas técnicas.
         VideoMissingError, VideoTooLargeError, VideoTypeNotAllowedError: el vídeo no es válido.
+        RecordingNotStartedError: no se marcó el inicio de la grabación.
         StorageUnavailableError: Storage no responde.
     """
     lock_user(session, user_id)
@@ -161,6 +190,8 @@ def submit_result(
     _ensure_open(session, participation, now)
     if attempt.status != "in_progress":
         raise AttemptNotInProgressError(attempt.status)
+    if attempt.recording_started_at is None:
+        raise RecordingNotStartedError
     _validate_result(participation, value)
     if not MIN_VIDEO_DURATION_MS <= video.duration_ms <= MAX_VIDEO_DURATION_MS:
         raise VideoDurationOutOfRangeError(MIN_VIDEO_DURATION_MS, MAX_VIDEO_DURATION_MS)
@@ -190,10 +221,15 @@ def submit_result(
 def abandon_attempt(
     session: Session, user_id: uuid.UUID, attempt_id: uuid.UUID, *, now: datetime
 ) -> Participation:
-    """Cierra el intento en curso sin resultado: cuenta como gastado. Idempotente.
+    """Sale del intento en curso sin resultado. Idempotente.
+
+    - Sin grabación empezada: el intento se libera (se borra y no cuenta; el siguiente vuelve a
+      ser el mismo número). Repetir la llamada da `AttemptNotFoundError`: la app lo trata como
+      hecho.
+    - Con grabación empezada: queda `abandoned` y cuenta como gastado.
 
     Raises:
-        AttemptNotFoundError: no existe o es de otro usuario.
+        AttemptNotFoundError: no existe, es de otro usuario o ya se liberó.
         AttemptNotInProgressError: el intento ya tenía resultado.
     """
     lock_user(session, user_id)
@@ -204,6 +240,11 @@ def abandon_attempt(
     if attempt.status != "in_progress":
         raise AttemptNotInProgressError(attempt.status)
 
+    if attempt.recording_started_at is None:
+        # Es siempre el último intento (como mucho uno en curso): la numeración sigue contigua.
+        session.delete(attempt)
+        session.commit()
+        return get_participation(session, user_id, participation.id)
     attempt.status = "abandoned"
     attempt.abandoned_at = now
     _complete_if_exhausted(participation, now)

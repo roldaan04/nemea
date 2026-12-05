@@ -215,6 +215,19 @@
             "title": "Number",
             "type": "integer"
           },
+          "recording_started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Desde aquí el intento cuenta como gastado. Sin marca, abandonar lo libera.",
+            "title": "Recording Started At"
+          },
           "rejection_reason": {
             "anyOf": [
               {
@@ -3040,7 +3053,7 @@
     },
     "/attempts/{attempt_id}/abandon": {
       "post": {
-        "description": "Cierra el intento en curso sin resultado; cuenta como gastado. Idempotente.",
+        "description": "Sale del intento en curso sin resultado. Si aún no se empezó a grabar, el intento se libera y no cuenta (repetir da 404); si ya se grababa, queda abandonado y cuenta como gastado.",
         "operationId": "abandon_attempt",
         "parameters": [
           {
@@ -3132,6 +3145,105 @@
           }
         ],
         "summary": "Abandonar un intento",
+        "tags": [
+          "participations"
+        ]
+      }
+    },
+    "/attempts/{attempt_id}/recording": {
+      "post": {
+        "description": "La app la llama justo antes de que la cámara grabe y solo graba si responde bien. Desde aquí el intento cuenta como gastado aunque no se registre. Idempotente.",
+        "operationId": "start_attempt_recording",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParticipationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicto con el estado actual"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demasiadas peticiones"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Empezar a grabar el intento",
         "tags": [
           "participations"
         ]
@@ -6977,7 +7089,7 @@
     },
     "/participations/{participation_id}/attempts": {
       "post": {
-        "description": "Crea el intento N con la hora del servidor. Empezado cuenta como gastado aunque no se registre. Idempotente con `Idempotency-Key`. Devuelve la participación actualizada.",
+        "description": "Crea el intento N con la hora del servidor. Cuenta como gastado desde que empieza la grabación (`/recording`); antes, abandonarlo lo libera. Idempotente con `Idempotency-Key`. Devuelve la participación actualizada.",
         "operationId": "start_attempt",
         "parameters": [
           {

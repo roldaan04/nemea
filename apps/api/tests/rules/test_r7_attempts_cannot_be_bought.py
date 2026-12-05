@@ -1,7 +1,7 @@
 """Regla R7: los intentos no se compran ni se amplían. Cada reto define los suyos (R6).
 
-Un intento empezado cuenta como gastado aunque no se registre (antitrampas, aceptado en la
-Fase 3).
+Un intento cuenta como gastado desde que empieza a grabarse, aunque no se registre (antitrampas;
+antes de grabar se puede salir sin perderlo: `test_r7_attempt_counts_from_recording.py`).
 """
 
 from fastapi.testclient import TestClient

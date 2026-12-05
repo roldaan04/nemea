@@ -56,6 +56,7 @@ def _submitted_attempt(
             session, user_id, participation.id, new_key(), now=WEDNESDAY
         )
         attempt_id = started.attempts[0].id
+        attempts.start_recording(session, user_id, attempt_id, now=WEDNESDAY)
         storage.put(f"{user_id}/{attempt_id}.mp4", 1024)
         attempts.submit_result(
             session,

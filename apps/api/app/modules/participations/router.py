@@ -188,8 +188,9 @@ _attempt_limit = RateLimit("attempt_write", limit=60, window_seconds=60)
 @router.post(
     "/participations/{participation_id}/attempts",
     summary="Empezar el siguiente intento",
-    description="Crea el intento N con la hora del servidor. Empezado cuenta como gastado aunque "
-    "no se registre. Idempotente con `Idempotency-Key`. Devuelve la participación actualizada.",
+    description="Crea el intento N con la hora del servidor. Cuenta como gastado desde que "
+    "empieza la grabación (`/recording`); antes, abandonarlo lo libera. Idempotente con "
+    "`Idempotency-Key`. Devuelve la participación actualizada.",
     response_model=ParticipationResponse,
     status_code=status.HTTP_201_CREATED,
     responses=error_responses(401, 404, 409, 422, 429),
@@ -207,6 +208,27 @@ def start_attempt(
     participation = attempts.start_attempt(
         session, user.id, participation_id, idempotency_key, now=now
     )
+    return service.to_response(participation, now, media_url)
+
+
+@router.post(
+    "/attempts/{attempt_id}/recording",
+    summary="Empezar a grabar el intento",
+    description="La app la llama justo antes de que la cámara grabe y solo graba si responde "
+    "bien. Desde aquí el intento cuenta como gastado aunque no se registre. Idempotente.",
+    response_model=ParticipationResponse,
+    responses=error_responses(401, 404, 409, 422, 429),
+    dependencies=[Depends(_attempt_limit)],
+)
+def start_attempt_recording(
+    *,
+    attempt_id: uuid.UUID,
+    user: CurrentUser,
+    session: DbSession,
+    now: Now,
+    media_url: MediaUrl,
+) -> ParticipationResponse:
+    participation = attempts.start_recording(session, user.id, attempt_id, now=now)
     return service.to_response(participation, now, media_url)
 
 
@@ -278,7 +300,9 @@ def submit_attempt_result(
 @router.post(
     "/attempts/{attempt_id}/abandon",
     summary="Abandonar un intento",
-    description="Cierra el intento en curso sin resultado; cuenta como gastado. Idempotente.",
+    description="Sale del intento en curso sin resultado. Si aún no se empezó a grabar, el "
+    "intento se libera y no cuenta (repetir da 404); si ya se grababa, queda abandonado y cuenta "
+    "como gastado.",
     response_model=ParticipationResponse,
     responses=error_responses(401, 404, 409, 422, 429),
     dependencies=[Depends(_attempt_limit)],

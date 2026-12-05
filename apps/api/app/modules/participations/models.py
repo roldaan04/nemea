@@ -107,8 +107,10 @@ class Participation(Base):
 class Attempt(Base):
     """Intento de una participación (Fase 3: resultado manual y provisional).
 
-    Un intento empezado cuenta como gastado aunque no se registre (antitrampas): solo puede
-    acabar `submitted` (con resultado) o `abandoned` (sin él). Las fechas las pone el servidor.
+    Antes de grabar (`recording_started_at` vacío), abandonar libera el intento: se borra y no
+    cuenta. Desde que empieza la grabación cuenta como gastado aunque no se registre (antitrampas):
+    solo puede acabar `submitted` (con resultado) o `abandoned` (sin él). Las fechas las pone el
+    servidor.
     """
 
     __tablename__ = "attempts"
@@ -142,6 +144,10 @@ class Attempt(Base):
             name="review_fields_match_validation",
         ),
         CheckConstraint("validated_value >= 0", name="validated_value_non_negative"),
+        CheckConstraint(
+            "status <> 'submitted' OR recording_started_at IS NOT NULL",
+            name="submitted_needs_recording",
+        ),
         CheckConstraint(
             "(video_path IS NULL) = (video_size_bytes IS NULL) "
             "AND (video_path IS NULL) = (video_content_type IS NULL) "
@@ -179,6 +185,8 @@ class Attempt(Base):
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     abandoned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # La app lo marca justo antes de que la cámara empiece a grabar: desde ahí el intento cuenta.
+    recording_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     idempotency_key: Mapped[str] = mapped_column(String(100))
     # Vídeo en el bucket privado (Fase 4): `{user_id}/{attempt_id}.{ext}`.
     video_path: Mapped[str | None] = mapped_column(String(200))

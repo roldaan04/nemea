@@ -130,6 +130,17 @@ class AttemptNotInProgressError(AppError):
         )
 
 
+class RecordingNotStartedError(AppError):
+    """Se pide subir o registrar un intento cuya grabación no se ha marcado como empezada."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "recording_not_started",
+            "Graba el intento antes de subir el vídeo.",
+            status.HTTP_409_CONFLICT,
+        )
+
+
 class ResultOutOfRangeError(AppError):
     """Cotas técnicas provisionales (no regla de producto) del resultado manual."""
 

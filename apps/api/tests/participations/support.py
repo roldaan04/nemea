@@ -94,10 +94,25 @@ def begin_attempt(
 VIDEO = {"content_type": "video/mp4", "duration_ms": 30_000}
 
 
+def start_recording(client: TestClient, headers: dict[str, str], attempt_id: str) -> Any:
+    """`POST /attempts/{id}/recording`: desde aquí el intento cuenta como gastado."""
+    return client.post(f"/attempts/{attempt_id}/recording", headers=headers)
+
+
 def request_upload(
-    client: TestClient, headers: dict[str, str], attempt_id: str, content_type: str = "video/mp4"
+    client: TestClient,
+    headers: dict[str, str],
+    attempt_id: str,
+    content_type: str = "video/mp4",
+    *,
+    recorded: bool = True,
 ) -> Any:
-    """`POST /attempts/{id}/video-upload` (con el Storage falso, el vídeo queda «subido»)."""
+    """`POST /attempts/{id}/video-upload` (con el Storage falso, el vídeo queda «subido»).
+
+    Por defecto marca antes la grabación, como hace la app.
+    """
+    if recorded:
+        start_recording(client, headers, attempt_id)
     return client.post(
         f"/attempts/{attempt_id}/video-upload", json={"content_type": content_type}, headers=headers
     )
@@ -125,10 +140,12 @@ def record(
 def play_attempt(
     client: TestClient, headers: dict[str, str], participation_id: str, value: int | None
 ) -> Any:
-    """Empieza un intento y lo registra (`value`) o lo abandona (`None`); devuelve el JSON final."""
+    """Empieza un intento y lo registra (`value`) o lo abandona ya grabando (`None`, cuenta como
+    gastado); devuelve el JSON final."""
     started = begin_attempt(client, headers, participation_id).json()
     attempt_id = started["attempt_in_progress_id"]
     if value is None:
+        start_recording(client, headers, attempt_id)
         return client.post(f"/attempts/{attempt_id}/abandon", headers=headers).json()
     return record(client, headers, attempt_id, value).json()
 

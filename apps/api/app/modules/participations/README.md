@@ -27,7 +27,8 @@ provisional hasta la Fase 4). Decisiones de diseño: ADR 0004 y ADR 0003 §7.
   ruta `{user_id}/{attempt_id}.mp4|mov`; se puede pedir de nuevo para reintentar.
 - `POST /attempts/{id}/result` `{value, video}`: la API comprueba el vídeo en Storage (existe,
   tamaño ≤ `ATTEMPT_VIDEO_MAX_BYTES`, tipo) y el intento queda pendiente de validar (`review`).
-- `POST /attempts/{id}/abandon`: cierra sin resultado; el intento cuenta como gastado.
+- `POST /attempts/{id}/recording`: la app lo llama justo antes de grabar; desde ahí el intento cuenta. Subir el vídeo y registrar el resultado lo exigen (`recording_not_started`).
+- `POST /attempts/{id}/abandon`: sale sin resultado. Sin grabar aún, el intento se borra y no cuenta (repetir da 404); grabando o ya grabado, queda `abandoned` y cuenta como gastado.
 
 ## Reglas que aplica (tests en `tests/rules/`)
 - **R1** modalidad fija; **R1b** Liga solo en retos elegibles.
@@ -36,7 +37,7 @@ provisional hasta la Fase 4). Decisiones de diseño: ADR 0004 y ADR 0003 §7.
 - **R4 + #1**: semana de lunes 00:00 a lunes 00:00 en Madrid, también con cambio de hora.
 - **R5 + #10**: Libres ilimitados y sin huecos, pero solo uno abierto por reto (índice único parcial).
 - **ADR 0003 §7**: la participación copia `max_attempts`, `metric_kind` y `better` del reto (R6).
-- **R7**: tope de intentos, sin vía para ampliarlo; un intento empezado cuenta como gastado.
+- **R7**: tope de intentos, sin vía para ampliarlo; un intento cuenta como gastado desde que empieza a grabarse (antes, salir lo libera; 2026-12-05).
 - **R9 + #3**: `best_result` es el mejor resultado **validado** (máximo o mínimo según
   `better`). Lo recalcula `review` al validar.
 - **R8**: punto de enganche comentado en `start_attempt` (anuncios en la Fase 8).

@@ -17,6 +17,7 @@ from tests.participations.support import (
     record,
     request_upload,
     start,
+    start_recording,
 )
 from tests.storage_support import FakeSupabaseStorage
 
@@ -63,6 +64,7 @@ class TestSignedUpload:
         self, client: TestClient, db_session: Session, player: Player, clock: Clock
     ) -> None:
         _, abandoned = _attempt(client, db_session, player)
+        start_recording(client, player.headers, abandoned)
         client.post(f"/attempts/{abandoned}/abandon", headers=player.headers)
         _, league_attempt = _attempt(client, db_session, player, mode="league")
 

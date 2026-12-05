@@ -236,6 +236,7 @@ def test_submit_and_abandon_racing_on_one_attempt_leave_one_consistent_outcome(
         attempt_id = session.scalars(
             select(Attempt.id).where(Attempt.participation_id == pid)
         ).one()
+        attempts.start_recording(session, user_id, attempt_id, now=WEDNESDAY)
     storage = FakeSupabaseStorage()
     storage.put(f"{user_id}/{attempt_id}.mp4", 1024 * 1024)
 
