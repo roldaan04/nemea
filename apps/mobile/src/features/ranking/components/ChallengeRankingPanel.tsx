@@ -18,6 +18,8 @@ const SKELETON_ROWS = 4;
 export type ChallengeRankingPanelProps = {
   onOpenPlayer: (username: string) => void;
   onBrowseChallenges: () => void;
+  /** Reto con el que abrir (p. ej. desde «Líderes de la semana»); si no, el primero. */
+  initialChallengeId?: string | null;
 };
 
 /**
@@ -28,12 +30,14 @@ export type ChallengeRankingPanelProps = {
 export function ChallengeRankingPanel({
   onOpenPlayer,
   onBrowseChallenges,
+  initialChallengeId = null,
 }: ChallengeRankingPanelProps) {
   const catalog = useChallengeCatalog('league');
   const challenges = catalog.data ?? [];
   const [picked, setPicked] = useState<string | null>(null);
   const [week, setWeek] = useState<string | null>(null);
-  const selectedId = picked ?? challenges[0]?.id ?? null;
+  const initial = challenges.some((c) => c.id === initialChallengeId) ? initialChallengeId : null;
+  const selectedId = picked ?? initial ?? challenges[0]?.id ?? null;
   const ranking = useChallengeRanking(selectedId, week);
 
   if (failedWithoutData(catalog)) {

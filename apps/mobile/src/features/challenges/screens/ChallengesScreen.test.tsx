@@ -170,6 +170,14 @@ describe('ChallengesScreen', () => {
     expect(screen.getByRole('tab', { name: 'Mis retos' })).toBeSelected();
   });
 
+  it('«Jugar reto de Liga» desde Ranking abre la pestaña «Liga» (`?tab=league`)', async () => {
+    mockParams.tab = 'league';
+    await renderCatalog();
+
+    expect(screen.getByRole('tab', { name: 'Liga' })).toBeSelected();
+    expect(useCatalog).toHaveBeenLastCalledWith('league');
+  });
+
   it('«Mis retos»: un intento en curso ofrece siempre «Continuar intento»', async () => {
     const user = userEvent.setup();
     const current = participationInProgress();

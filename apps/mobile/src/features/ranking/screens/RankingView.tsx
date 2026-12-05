@@ -1,9 +1,17 @@
 import type { ReactNode } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
-import { EmptyState, ErrorState, Screen, SegmentedTabs, Skeleton } from '@/shared/components';
+import {
+  EmptyState,
+  ErrorState,
+  Screen,
+  SectionHeader,
+  SegmentedTabs,
+  Skeleton,
+} from '@/shared/components';
 import { colors, radius, space } from '@/shared/theme';
 
+import { MySeasonCard, type LeagueSlots } from '../components/MySeasonCard';
 import { Podium } from '../components/Podium';
 import { RankRow } from '../components/RankRow';
 import { SeasonHeader } from '../components/SeasonHeader';
@@ -25,6 +33,10 @@ export type RankingViewProps = {
   refresh: { refreshing: boolean; onRefresh: () => void };
   /** Contenido de «Por reto» (con sus propias consultas); `state` no se usa en esa pestaña. */
   challengePanel?: ReactNode;
+  /** Huecos de Liga de la semana para «Tu temporada» (Mensual); nulo mientras cargan. */
+  leagueSlots?: LeagueSlots | null;
+  /** «Líderes de la semana» bajo el podio (Mensual), con su propia consulta. */
+  weekLeaders?: ReactNode;
 };
 
 const TABS = [
@@ -52,6 +64,8 @@ export function RankingView({
   onOpenPlayer,
   refresh,
   challengePanel,
+  leagueSlots = null,
+  weekLeaders,
 }: RankingViewProps) {
   return (
     <Screen title="Ranking" scroll={false}>
@@ -74,6 +88,8 @@ export function RankingView({
             onInviteFriends={onInviteFriends}
             onOpenPlayer={onOpenPlayer}
             refresh={refresh}
+            leagueSlots={leagueSlots}
+            weekLeaders={weekLeaders}
           />
         )}
       </View>
@@ -90,6 +106,8 @@ function Content({
   onInviteFriends,
   onOpenPlayer,
   refresh,
+  leagueSlots = null,
+  weekLeaders,
 }: Omit<RankingViewProps, 'onChangeTab' | 'challengePanel'>) {
   if (state.status === 'loading') {
     return (
@@ -106,6 +124,21 @@ function Content({
 
   const { ranking } = state;
   const header = ranking.season ? <SeasonHeader season={ranking.season} now={now} /> : null;
+  // Mensual (ADR 0011): bajo el podio, tu temporada y los líderes de cada reto de la semana.
+  const extras =
+    tab === 'monthly' ? (
+      <>
+        <MySeasonCard
+          me={ranking.me}
+          ahead={ranking.ahead ?? null}
+          totalPlayers={ranking.total_players}
+          slots={leagueSlots}
+          onPlayLeague={onBrowseChallenges}
+          onOpenPlayer={onOpenPlayer}
+        />
+        {weekLeaders}
+      </>
+    ) : null;
   // Amigos (Fase 7): solo estás tú → invitar es lo único útil.
   if (tab === 'friends' && ranking.total_players <= 1) {
     return (
@@ -122,7 +155,7 @@ function Content({
   }
   if (ranking.entries.length === 0) {
     return (
-      <>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
         {header}
         <EmptyState
           icon="trophy"
@@ -132,7 +165,8 @@ function Content({
           message="Tus retos de Liga cuentan desde ya: cuando te validen un intento, sumarás puntos."
           action={{ label: 'Ver retos', onPress: onBrowseChallenges }}
         />
-      </>
+        {extras}
+      </ScrollView>
     );
   }
 
@@ -151,6 +185,8 @@ function Content({
           <View style={styles.headerBlock}>
             {header}
             <Podium entries={ranking.entries.slice(0, PODIUM_SIZE)} onPressEntry={onOpenPlayer} />
+            {extras}
+            {extras && rest.length > 0 ? <SectionHeader title="Clasificación" /> : null}
           </View>
         }
         ItemSeparatorComponent={Separator}
@@ -182,7 +218,8 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: space[4] },
   list: { gap: space[2] },
   listContent: { paddingBottom: space[6] },
-  headerBlock: { gap: space[2] },
+  headerBlock: { gap: space[4], paddingBottom: space[2] },
+  scrollContent: { gap: space[4], paddingBottom: space[6] },
   separator: { height: space[2] },
   sticky: {
     paddingTop: space[2],

@@ -8,6 +8,8 @@ export type ChallengeRef = components['schemas']['ChallengeRef'];
 export type ScoreItem = components['schemas']['ScoreItem'];
 export type ChallengeRanking = components['schemas']['ChallengeRankingResponse'];
 export type ChallengeRankingEntry = components['schemas']['ChallengeRankingEntry'];
+export type WeekLeaders = components['schemas']['WeekLeadersResponse'];
+export type ChallengeLeaders = components['schemas']['ChallengeLeaders'];
 
 /**
  * Pestañas de Ranking (pantallas.md §6). «Amigos»: temporada actual con tus amigos (Fase 7).

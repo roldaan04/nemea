@@ -117,6 +117,7 @@ export const sizes = {
   ctaRound: 48, // botón circular de flecha del hero
   cardThumb: 96, // foto de ChallengeCard
   slotCardHeight: 148, // LeagueSlotCard
+  leaderCardWidth: 200, // tarjeta de «Líderes de la semana» (Ranking)
   dot: 6, // paginador de carrusel
   dotActive: 18,
 } as const;

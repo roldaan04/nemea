@@ -89,6 +89,41 @@ describe('RankingView', () => {
     expect(props.onOpenPlayer).toHaveBeenNthCalledWith(3, 'yo');
   });
 
+  it('Mensual: bajo el podio, «Tu temporada», los líderes y la clasificación', async () => {
+    await renderView({
+      state: { status: 'success', ranking: { ...crowdedRanking(true), ahead: null } },
+      leagueSlots: { used: 2, total: 3 },
+      weekLeaders: <Text>Líderes</Text>,
+    });
+
+    expect(await screen.findByText('Tu temporada')).toBeOnTheScreen();
+    expect(screen.getByText('Líderes')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Clasificación' })).toBeOnTheScreen();
+  });
+
+  it('Mensual vacío: también muestra tu temporada y los líderes', async () => {
+    await renderView({
+      state: { status: 'success', ranking: ranking() },
+      weekLeaders: <Text>Líderes</Text>,
+    });
+
+    expect(await screen.findByText('La temporada acaba de empezar')).toBeOnTheScreen();
+    expect(screen.getByText(/Aún no puntúas este mes/)).toBeOnTheScreen();
+    expect(screen.getByText('Líderes')).toBeOnTheScreen();
+  });
+
+  it('Histórico: sin «Tu temporada» ni líderes de la semana', async () => {
+    await renderView({
+      tab: 'allTime',
+      state: { status: 'success', ranking: { ...crowdedRanking(), season: null } },
+      weekLeaders: <Text>Líderes</Text>,
+    });
+
+    expect(await screen.findByTestId('podium')).toBeOnTheScreen();
+    expect(screen.queryByText('Tu temporada')).toBeNull();
+    expect(screen.queryByText('Líderes')).toBeNull();
+  });
+
   it('«Por reto» muestra su panel en lugar del ranking de puntos', async () => {
     await renderView({
       tab: 'byChallenge',

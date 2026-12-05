@@ -19,17 +19,23 @@ const TABS = [
   { key: 'mine', label: 'Mis retos' },
 ] as const;
 
+/** `?tab=` que abre una pestaña desde fuera: «Ver mis retos» (Perfil) o «Jugar reto de Liga». */
+function tabFromParam(param: string | undefined): CatalogTab | null {
+  return param === 'mine' || param === 'league' ? param : null;
+}
+
 /** Catálogo de retos y «Mis retos» (participaciones propias, Fase 3). */
 export function ChallengesScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ tab?: string }>();
-  const [tab, setTab] = useState<CatalogTab>(params.tab === 'mine' ? 'mine' : 'all');
+  const [tab, setTab] = useState<CatalogTab>(tabFromParam(params.tab) ?? 'all');
   // «Ver mis retos» (Perfil) abre `/challenges?tab=mine`, también con la pestaña ya montada.
   const [seenTabParam, setSeenTabParam] = useState(params.tab);
   if (params.tab !== seenTabParam) {
     setSeenTabParam(params.tab);
-    if (params.tab === 'mine') setTab('mine');
+    const fromParam = tabFromParam(params.tab);
+    if (fromParam) setTab(fromParam);
   }
   // Los hooks no pueden ser condicionales: en «Mis retos» se mantiene la caché de «Todos».
   const filter: CatalogFilter = tab === 'mine' ? 'all' : tab;

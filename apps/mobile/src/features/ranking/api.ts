@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { api, apiRequest } from '@/shared/api/client';
 
-import type { ChallengeRanking, Ranking } from './types';
+import type { ChallengeRanking, Ranking, WeekLeaders } from './types';
 
 /*
  * Temporadas y rankings (`/rankings/*`). Los puntos los calcula el backend (R18–R21); el móvil
@@ -18,6 +18,7 @@ export const rankingKeys = {
   friends: (scope: 'season' | 'all_time') => ['ranking', 'friends', scope] as const,
   challenge: (challengeId: string, week: string | null) =>
     ['ranking', 'challenge', challengeId, week ?? 'current'] as const,
+  leaders: () => ['ranking', 'leaders', 'current'] as const,
 };
 
 export const fetchSeasonRanking = () =>
@@ -74,4 +75,15 @@ export function useChallengeRanking(challengeId: string | null, week: string | n
     queryFn: () => fetchChallengeRanking(challengeId ?? '', week),
     enabled: challengeId !== null,
   });
+}
+
+export const fetchWeekLeaders = () =>
+  apiRequest<WeekLeaders>(() => api().GET('/rankings/challenges/leaders'));
+
+/**
+ * Líderes de la semana en curso (ADR 0011): para cada reto de Liga, quién va primero, cuántos
+ * tienen marca validada y tu puesto.
+ */
+export function useWeekLeaders() {
+  return useQuery({ queryKey: rankingKeys.leaders(), queryFn: fetchWeekLeaders });
 }

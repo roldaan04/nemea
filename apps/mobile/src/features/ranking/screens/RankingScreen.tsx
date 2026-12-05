@@ -1,10 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { useLeagueWeek } from '@/features/participations/api';
 import { failedWithoutData } from '@/shared/api/queryState';
 
 import { useAllTimeRanking, useFriendsRanking, useSeasonRanking } from '../api';
 import { ChallengeRankingPanel } from '../components/ChallengeRankingPanel';
+import { WeekLeaders } from '../components/WeekLeaders';
 import type { RankingTab } from '../types';
 
 import { RankingView, type RankingState } from './RankingView';
@@ -17,6 +19,9 @@ export function RankingScreen() {
   const season = useSeasonRanking(tab === 'monthly');
   const allTime = useAllTimeRanking(tab === 'allTime');
   const friends = useFriendsRanking('season', tab === 'friends');
+  const week = useLeagueWeek();
+  // Reto elegido desde «Líderes de la semana»: abre «Por reto» con él.
+  const [focusChallengeId, setFocusChallengeId] = useState<string | null>(null);
   // «Por reto» trae sus propias consultas; aquí se deja la mensual como referencia inactiva.
   const query = { monthly: season, allTime, friends, byChallenge: season }[tab];
 
@@ -30,6 +35,11 @@ export function RankingScreen() {
 
   const openPlayer = (username: string) =>
     router.push({ pathname: '/players/[username]', params: { username } });
+  const browseLeague = () => router.navigate('/challenges?tab=league');
+  const openChallengeRanking = (challengeId: string) => {
+    setFocusChallengeId(challengeId);
+    setTab('byChallenge');
+  };
 
   let state: RankingState;
   if (failedWithoutData(query)) state = { status: 'error' };
@@ -43,15 +53,19 @@ export function RankingScreen() {
       state={state}
       now={new Date()}
       onRetry={() => void query.refetch()}
-      onBrowseChallenges={() => router.navigate('/challenges')}
+      onBrowseChallenges={browseLeague}
       onInviteFriends={() => router.navigate('/friends')}
       onOpenPlayer={openPlayer}
       challengePanel={
         <ChallengeRankingPanel
+          key={focusChallengeId ?? 'first'}
+          initialChallengeId={focusChallengeId}
           onOpenPlayer={openPlayer}
-          onBrowseChallenges={() => router.navigate('/challenges')}
+          onBrowseChallenges={browseLeague}
         />
       }
+      leagueSlots={week.data ? { used: week.data.slots_used, total: week.data.slots_total } : null}
+      weekLeaders={<WeekLeaders onOpenChallenge={openChallengeRanking} />}
       refresh={{ refreshing: query.isRefetching, onRefresh: () => void query.refetch() }}
     />
   );

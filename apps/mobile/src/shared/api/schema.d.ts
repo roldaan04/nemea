@@ -1036,6 +1036,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/rankings/challenges/leaders': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Líderes de la semana en cada reto de Liga
+     * @description Para cada reto de Liga publicado: quién va primero en la semana (empatados incluidos), cuántos tienen marca validada y tu fila (ADR 0011). Sin `week`, la semana en curso.
+     */
+    get: operations['get_week_leaders'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/rankings/challenges/{challenge_id}': {
     parameters: {
       query?: never;
@@ -1454,6 +1474,22 @@ export interface components {
       featured: components['schemas']['ChallengeSummary'][];
       /** Recommended */
       recommended: components['schemas']['ChallengeSummary'][];
+    };
+    /**
+     * ChallengeLeaders
+     * @description Un reto de Liga en la semana: quién va primero y dónde vas tú (ADR 0011).
+     */
+    ChallengeLeaders: {
+      challenge: components['schemas']['ChallengeRef'];
+      /**
+       * Leaders
+       * @description Primer puesto (varios si empatan); vacío si nadie tiene marca validada
+       */
+      leaders: components['schemas']['ChallengeRankingEntry'][];
+      /** @description Tu fila; nula sin marca validada */
+      me: components['schemas']['ChallengeRankingEntry'] | null;
+      /** Total Players */
+      total_players: number;
     };
     /** ChallengeMetric */
     ChallengeMetric: {
@@ -2350,6 +2386,8 @@ export interface components {
     };
     /** RankingResponse */
     RankingResponse: {
+      /** @description Quien va justo por delante de ti (ADR 0011); nulo si vas primero o no puntúas */
+      ahead?: components['schemas']['RankingEntry'] | null;
       /**
        * Entries
        * @description Primeros puestos, en orden
@@ -2627,6 +2665,21 @@ export interface components {
       weekly_coins_next_at: string;
       /** Xp */
       xp: number;
+    };
+    /** WeekLeadersResponse */
+    WeekLeadersResponse: {
+      /** Is Current Week */
+      is_current_week: boolean;
+      /**
+       * Items
+       * @description Un elemento por reto de Liga publicado
+       */
+      items: components['schemas']['ChallengeLeaders'][];
+      /**
+       * Week Start
+       * Format: date
+       */
+      week_start: string;
     };
   };
   responses: never;
@@ -6114,6 +6167,56 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['RankingResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_week_leaders: {
+    parameters: {
+      query?: {
+        /** @description Lunes de la semana (AAAA-MM-DD) */
+        week?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['WeekLeadersResponse'];
         };
       };
       /** @description Sin sesión o sesión no válida */

@@ -37,8 +37,8 @@ function rankingResult(overrides: Record<string, unknown> = {}) {
   } as never);
 }
 
-async function renderPanel() {
-  const props = { onOpenPlayer: jest.fn(), onBrowseChallenges: jest.fn() };
+async function renderPanel(initialChallengeId: string | null = null) {
+  const props = { onOpenPlayer: jest.fn(), onBrowseChallenges: jest.fn(), initialChallengeId };
   await render(<ChallengeRankingPanel {...props} />);
   return props;
 }
@@ -69,6 +69,15 @@ describe('ChallengeRankingPanel', () => {
     expect(screen.getByText(`+120${NBSP}pts`)).toBeOnTheScreen();
     await user.press(row);
     expect(props.onOpenPlayer).toHaveBeenCalledWith('ana');
+  });
+
+  it('abre con el reto pedido (desde «Líderes de la semana»)', async () => {
+    catalog();
+    rankingResult();
+    await renderPanel(juggling.id);
+
+    expect(useRanking).toHaveBeenLastCalledWith(juggling.id, null);
+    expect(screen.getByRole('tab', { name: juggling.title })).toBeSelected();
   });
 
   it('elegir otro reto pide su clasificación', async () => {
