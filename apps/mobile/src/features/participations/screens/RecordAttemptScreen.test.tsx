@@ -7,7 +7,7 @@ import { challengeDetail } from '@/features/challenges/__fixtures__/challenges';
 import { toApiError } from '@/shared/api/errors';
 
 import { participation, participationInProgress } from '../__fixtures__/participations';
-import { useAbandonAttempt, useParticipation, useSubmitResult } from '../api';
+import { useAbandonAttempt, useParticipation, useStartRecording, useSubmitResult } from '../api';
 import { useRecordings } from '../recordings';
 import { uploadAttemptVideo } from '../videoUpload';
 import { RecordAttemptScreen } from './RecordAttemptScreen';
@@ -23,6 +23,7 @@ jest.mock('../api', () => ({
   useParticipation: jest.fn(),
   useAbandonAttempt: jest.fn(),
   useSubmitResult: jest.fn(),
+  useStartRecording: jest.fn(),
 }));
 jest.mock('@/features/challenges/api', () => ({ useChallenge: jest.fn() }));
 jest.mock('../videoUpload', () => ({ uploadAttemptVideo: jest.fn() }));
@@ -39,6 +40,7 @@ const camera = (
 ).__camera;
 const submit = { mutateAsync: jest.fn() };
 const abandon = { mutate: jest.fn() };
+const startRecording = { mutateAsync: jest.fn() };
 
 function given(data = participationInProgress()) {
   jest.mocked(useParticipation).mockReturnValue({
@@ -56,6 +58,8 @@ beforeEach(() => {
   camera.permission.canAskAgain = true;
   jest.mocked(useSubmitResult).mockReturnValue(submit as never);
   jest.mocked(useAbandonAttempt).mockReturnValue(abandon as never);
+  jest.mocked(useStartRecording).mockReturnValue(startRecording as never);
+  startRecording.mutateAsync.mockResolvedValue(participationInProgress());
   jest.mocked(useChallenge).mockReturnValue({
     data: challengeDetail({
       metric: { kind: 'count', better: 'higher', unit_label: 'flexiones', time_limit_seconds: 60 },
@@ -84,6 +88,7 @@ describe('RecordAttemptScreen', () => {
     expect(screen.getByTestId('camera-view').props.mute).toBe(true);
     await user.press(screen.getByRole('button', { name: 'Grabar' }));
 
+    expect(startRecording.mutateAsync).toHaveBeenCalledWith(ATTEMPT_ID);
     expect(camera.recordAsync).toHaveBeenCalledWith({
       maxDuration: 70,
       maxFileSize: 48 * 1024 * 1024,
@@ -156,17 +161,54 @@ describe('RecordAttemptScreen', () => {
     expect(screen.getByText(/Este reto ya está cerrado/)).toBeOnTheScreen();
   });
 
-  it('abandonar pide confirmación y cuenta el intento como gastado', async () => {
+  it('si la API no marca la grabación, la cámara no graba y el intento sigue sin gastar', async () => {
+    const user = userEvent.setup();
+    startRecording.mutateAsync.mockRejectedValueOnce(new Error('offline'));
+    await render(<RecordAttemptScreen />);
+
+    await user.press(screen.getByRole('button', { name: 'Grabar' }));
+
+    expect(camera.recordAsync).not.toHaveBeenCalled();
+    expect(screen.getByText(/el intento sigue sin gastar/)).toBeOnTheScreen();
+  });
+
+  it('antes de grabar, salir no gasta el intento', async () => {
+    const user = userEvent.setup();
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+      buttons?.find((button) => button.text === 'Salir')?.onPress?.();
+    });
+    abandon.mutate.mockImplementation((_id, options) => options.onSuccess());
+    await render(<RecordAttemptScreen />);
+
+    expect(screen.getByTestId('before-recording-hint')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Salir sin grabar' }));
+
+    expect(alert.mock.calls[0]?.[1]).toMatch(/no pierdes el intento/);
+    expect(abandon.mutate).toHaveBeenCalledWith(ATTEMPT_ID, expect.anything());
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+    alert.mockRestore();
+  });
+
+  it('ya grabando, abandonar pide confirmación y cuenta el intento como gastado', async () => {
     const user = userEvent.setup();
     const alert = jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
       buttons?.find((button) => button.text === 'Abandonar')?.onPress?.();
     });
     abandon.mutate.mockImplementation((_id, options) => options.onSuccess());
+    const started = participationInProgress();
+    given({
+      ...started,
+      attempts: started.attempts.map((a) => ({
+        ...a,
+        recording_started_at: '2026-12-02T11:01:00Z',
+      })),
+    });
     await render(<RecordAttemptScreen />);
 
+    expect(screen.queryByTestId('before-recording-hint')).toBeNull();
     await user.press(screen.getByRole('button', { name: 'Abandonar el intento' }));
 
-    expect(alert.mock.calls[0]?.[1]).toMatch(/Contará como intento gastado/);
+    expect(alert.mock.calls[0]?.[1]).toMatch(/contará como intento gastado/);
     expect(abandon.mutate).toHaveBeenCalledWith(ATTEMPT_ID, expect.anything());
     expect(mockRouter.back).toHaveBeenCalledTimes(1);
     alert.mockRestore();

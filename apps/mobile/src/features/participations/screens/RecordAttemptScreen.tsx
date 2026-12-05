@@ -5,12 +5,13 @@ import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useChallenge } from '@/features/challenges/api';
+import { isApiError } from '@/shared/api/errors';
 import { failedWithoutData } from '@/shared/api/queryState';
 import { AppText, EmptyState, ErrorState, Skeleton } from '@/shared/components';
 import { colors, iconSize, radius, screenPadding, sizes, space } from '@/shared/theme';
 import { isUuid } from '@/shared/util/uuid';
 
-import { useAbandonAttempt, useParticipation } from '../api';
+import { useAbandonAttempt, useParticipation, useStartRecording } from '../api';
 import { AttemptRecorder } from '../components/AttemptRecorder';
 import { AttemptResultForm } from '../components/AttemptResultForm';
 import { recordingLimitSeconds } from '../policy';
@@ -18,7 +19,8 @@ import { useRecordings } from '../recordings';
 
 /**
  * Ejecución de un intento (`/participations/[id]/record`): grabar sin audio → escribir el
- * resultado → subir el vídeo y enviarlo a validar. La X abandona el intento (cuenta como gastado).
+ * resultado → subir el vídeo y enviarlo a validar. La X sale del intento: antes de pulsar «Grabar»
+ * no lo gasta (por si entraste sin querer); desde que se graba, cuenta como gastado.
  */
 export function RecordAttemptScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -30,6 +32,7 @@ export function RecordAttemptScreen() {
   });
   const [permission, requestPermission] = useCameraPermissions();
   const abandon = useAbandonAttempt();
+  const startRecording = useStartRecording();
   const attemptId = participation.data?.attempt_in_progress_id ?? null;
   const recording = useRecordings((state) => (attemptId ? state.byAttempt[attemptId] : undefined));
   const saveRecording = useRecordings((state) => state.save);
@@ -61,23 +64,40 @@ export function RecordAttemptScreen() {
     );
   }
 
-  const confirmAbandon = () =>
-    Alert.alert('¿Abandonar el intento?', 'Contará como intento gastado y no podrás registrarlo.', [
-      { text: 'Seguir', style: 'cancel' },
-      {
-        text: 'Abandonar',
-        style: 'destructive',
-        onPress: () =>
-          abandon.mutate(attemptId, {
-            onSuccess: () => {
-              clearRecording(attemptId);
-              leave();
-            },
-          }),
-      },
-    ]);
+  const attempt = data.attempts.find((item) => item.id === attemptId);
+  const attemptNumber = attempt?.number ?? 1;
+  // La API es la fuente de verdad; la grabación local cubre el instante antes de refrescar.
+  const recordingStarted = Boolean(attempt?.recording_started_at) || recording !== undefined;
 
-  const attemptNumber = data.attempts.find((attempt) => attempt.id === attemptId)?.number ?? 1;
+  const exit = () =>
+    abandon.mutate(attemptId, {
+      onSuccess: () => {
+        clearRecording(attemptId);
+        leave();
+      },
+      onError: (error) => {
+        // Un intento sin grabar ya liberado (p. ej. un reintento tras perder la respuesta).
+        if (isApiError(error, 'attempt_not_found')) leave();
+      },
+    });
+  const confirmExit = () =>
+    recordingStarted
+      ? Alert.alert(
+          '¿Abandonar el intento?',
+          'Ya has grabado: contará como intento gastado y no podrás registrarlo.',
+          [
+            { text: 'Seguir', style: 'cancel' },
+            { text: 'Abandonar', style: 'destructive', onPress: exit },
+          ],
+        )
+      : Alert.alert(
+          '¿Salir sin grabar?',
+          'Aún no has grabado, así que no pierdes el intento. Podrás empezarlo cuando quieras.',
+          [
+            { text: 'Seguir', style: 'cancel' },
+            { text: 'Salir', onPress: exit },
+          ],
+        );
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
@@ -92,8 +112,8 @@ export function RecordAttemptScreen() {
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Abandonar el intento"
-          onPress={confirmAbandon}
+          accessibilityLabel={recordingStarted ? 'Abandonar el intento' : 'Salir sin grabar'}
+          onPress={confirmExit}
           style={styles.close}
         >
           <X size={iconSize.lg} color={colors.text} />
@@ -124,10 +144,19 @@ export function RecordAttemptScreen() {
             }
           />
         ) : (
-          <AttemptRecorder
-            limitSeconds={recordingLimitSeconds(challenge.data?.metric.time_limit_seconds)}
-            onRecorded={(result) => saveRecording(attemptId, result)}
-          />
+          <>
+            {recordingStarted ? null : (
+              <AppText variant="label" color="textMuted" testID="before-recording-hint">
+                Hasta que pulses «Grabar» puedes salir sin gastar el intento. Desde ese momento
+                cuenta.
+              </AppText>
+            )}
+            <AttemptRecorder
+              limitSeconds={recordingLimitSeconds(challenge.data?.metric.time_limit_seconds)}
+              onBeforeRecord={() => startRecording.mutateAsync(attemptId)}
+              onRecorded={(result) => saveRecording(attemptId, result)}
+            />
+          </>
         )}
       </View>
     </SafeAreaView>

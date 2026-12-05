@@ -75,9 +75,29 @@ export interface paths {
     put?: never;
     /**
      * Abandonar un intento
-     * @description Cierra el intento en curso sin resultado; cuenta como gastado. Idempotente.
+     * @description Sale del intento en curso sin resultado. Si aún no se empezó a grabar, el intento se libera y no cuenta (repetir da 404); si ya se grababa, queda abandonado y cuenta como gastado.
      */
     post: operations['abandon_attempt'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/attempts/{attempt_id}/recording': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Empezar a grabar el intento
+     * @description La app la llama justo antes de que la cámara grabe y solo graba si responde bien. Desde aquí el intento cuenta como gastado aunque no se registre. Idempotente.
+     */
+    post: operations['start_attempt_recording'];
     delete?: never;
     options?: never;
     head?: never;
@@ -946,7 +966,7 @@ export interface paths {
     put?: never;
     /**
      * Empezar el siguiente intento
-     * @description Crea el intento N con la hora del servidor. Empezado cuenta como gastado aunque no se registre. Idempotente con `Idempotency-Key`. Devuelve la participación actualizada.
+     * @description Crea el intento N con la hora del servidor. Cuenta como gastado desde que empieza la grabación (`/recording`); antes, abandonarlo lo libera. Idempotente con `Idempotency-Key`. Devuelve la participación actualizada.
      */
     post: operations['start_attempt'];
     delete?: never;
@@ -1149,6 +1169,11 @@ export interface components {
       id: string;
       /** Number */
       number: number;
+      /**
+       * Recording Started At
+       * @description Desde aquí el intento cuenta como gastado. Sin marca, abandonar lo libera.
+       */
+      recording_started_at?: string | null;
       /** Rejection Reason */
       rejection_reason: string | null;
       /**
@@ -2556,6 +2581,82 @@ export interface operations {
     };
   };
   abandon_attempt: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        attempt_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ParticipationResponse'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description No encontrado */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Conflicto con el estado actual */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Datos no válidos */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Demasiadas peticiones */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  start_attempt_recording: {
     parameters: {
       query?: never;
       header?: never;

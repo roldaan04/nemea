@@ -152,6 +152,23 @@ export function useStartAttempt() {
 
 export type StartAttemptInput = { participationId: string; idempotencyKey: string };
 
+/**
+ * Marca en la API que la cámara va a empezar a grabar: desde aquí el intento cuenta como gastado.
+ * La cámara solo arranca si responde bien (decisión del 2026-12-05).
+ */
+export function useStartRecording() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (attemptId: string) =>
+      apiRequest<Participation>(() =>
+        api().POST('/attempts/{attempt_id}/recording', {
+          params: { path: { attempt_id: attemptId } },
+        }),
+      ),
+    onSuccess: (participation) => applyParticipation(queryClient, participation),
+  });
+}
+
 export const requestVideoUpload = (attemptId: string, contentType: VideoContentType) =>
   apiRequest<VideoUploadTicket>(() =>
     api().POST('/attempts/{attempt_id}/video-upload', {
@@ -181,7 +198,10 @@ export function useSubmitResult() {
   });
 }
 
-/** Abandonar el intento en curso: cuenta como gastado (antitrampas). */
+/**
+ * Salir del intento en curso. Sin grabar aún, la API lo libera (no cuenta); grabando o ya grabado,
+ * cuenta como gastado (antitrampas).
+ */
 export function useAbandonAttempt() {
   const queryClient = useQueryClient();
   return useMutation({

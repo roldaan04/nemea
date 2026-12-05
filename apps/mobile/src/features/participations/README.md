@@ -43,7 +43,9 @@ etiqueta genérica.
      nativo con progreso).
   5. Envía el resultado a validar.
 
-  La X abandona el intento (cuenta como gastado), previa confirmación.
+  La X sale del intento, previa confirmación: antes de pulsar «Grabar» no lo gasta («¿Salir sin
+  grabar?»); desde que se graba, cuenta como gastado. «Grabar» llama antes a
+  `useStartRecording` y la cámara solo arranca si la API responde.
 
 - `recordings.ts` (Zustand, solo en memoria) guarda la grabación pendiente de enviar por intento,
   para reintentar la subida sin repetir la grabación.
