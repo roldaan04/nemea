@@ -24,12 +24,14 @@ from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.modules.challenges.models import Challenge
 from app.modules.economy import achievements
 from app.modules.economy.ledger import Ledger
 from app.modules.economy.rewards import apply_league_rewards, reward_season_end
 from app.modules.participations.models import Participation
 from app.modules.profiles.models import Profile
 from app.modules.ranking.models import LedgerEntry, ParticipationScore, Season, SeasonStanding
+from app.modules.ranking.schemas import ChallengeRef, ScoreItem
 from app.modules.ranking.scoring import CURRENT_TABLE, competition_ranks, score_for
 from app.modules.ranking.seasons import SeasonWindow, season_of
 
@@ -319,6 +321,134 @@ def circle_ranking(
 def season_closed_at(session: Session, season_id: str) -> datetime | None:
     season = session.get(Season, season_id)
     return season.closed_at if season is not None else None
+
+
+def challenge_ref(challenge: Challenge) -> ChallengeRef:
+    return ChallengeRef(
+        id=challenge.id,
+        slug=challenge.slug,
+        title=challenge.title,
+        unit_label=challenge.unit_label,
+        metric_kind=challenge.metric_kind or "count",
+        better="lower" if challenge.better == "lower" else "higher",
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class ChallengeRankingRow:
+    user_id: uuid.UUID
+    username: str
+    display_name: str
+    avatar_url: str | None
+    rank: int
+    best_result: int
+    points: int | None
+
+
+def challenge_week_ranking(
+    session: Session, challenge_id: uuid.UUID, week_start: date
+) -> list[ChallengeRankingRow]:
+    """Clasificación de un reto en una semana de Liga: el mismo grupo que puntúa (R21).
+
+    El puesto se calcula aquí con la misma regla que `recompute_group` (empates comparten el
+    mejor), así coincide con los puntos aunque una participación de una temporada congelada no
+    tenga fila de puntos. Solo marcas validadas (`best_result`, R9).
+    """
+    rows = session.execute(
+        select(
+            Participation.user_id,
+            Participation.best_result,
+            Participation.better,
+            Profile.username,
+            Profile.display_name,
+            Profile.avatar_url,
+            ParticipationScore.points,
+        )
+        .join(Profile, Profile.id == Participation.user_id)
+        .outerjoin(ParticipationScore, ParticipationScore.participation_id == Participation.id)
+        .where(
+            Participation.mode == "league",
+            Participation.challenge_id == challenge_id,
+            Participation.league_week_start == week_start,
+            Participation.best_result.is_not(None),
+        )
+    ).all()
+    if not rows:
+        return []
+    higher = rows[0].better == "higher"
+    ordered = sorted(
+        rows,
+        key=lambda r: ((-(r.best_result or 0)) if higher else (r.best_result or 0), r.username),
+    )
+    ranks = competition_ranks([r.best_result or 0 for r in ordered], higher_is_better=higher)
+    return [
+        ChallengeRankingRow(
+            user_id=r.user_id,
+            username=r.username,
+            display_name=r.display_name,
+            avatar_url=r.avatar_url,
+            rank=rank,
+            best_result=int(r.best_result or 0),
+            points=r.points,
+        )
+        for r, rank in zip(ordered, ranks, strict=True)
+    ]
+
+
+def season_breakdown(session: Session, user_id: uuid.UUID, season_id: str) -> list[ScoreItem]:
+    """De dónde salen los puntos de un jugador en una temporada (ADR 0011).
+
+    Una fila por participación de Liga puntuada; la suma de `points` es exactamente su total en
+    el ranking vivo de la temporada (R18). Las más recientes primero.
+    """
+    rows = session.execute(
+        select(ParticipationScore, Participation.best_result, Challenge)
+        .join(Participation, Participation.id == ParticipationScore.participation_id)
+        .join(Challenge, Challenge.id == ParticipationScore.challenge_id)
+        .where(ParticipationScore.user_id == user_id, ParticipationScore.season_id == season_id)
+        .order_by(
+            ParticipationScore.league_week_start.desc(),
+            ParticipationScore.points.desc(),
+            Challenge.title,
+        )
+    ).all()
+    return [
+        ScoreItem(
+            challenge=challenge_ref(challenge),
+            league_week_start=score.league_week_start,
+            best_result=int(best or 0),
+            rank=score.rank,
+            field_size=score.field_size,
+            points=score.points,
+        )
+        for score, best, challenge in rows
+    ]
+
+
+def season_position(session: Session, user_id: uuid.UUID, season_id: str) -> int | None:
+    """Puesto del jugador en el ranking de la temporada; nulo si aún no puntúa.
+
+    Cerrada: el puesto congelado. Viva: 1 + jugadores con más puntos (ranking de competición),
+    sin calcular la clasificación entera.
+    """
+    season = session.get(Season, season_id)
+    if season is not None and season.closed_at is not None:
+        return session.scalar(
+            select(SeasonStanding.rank).where(
+                SeasonStanding.season_id == season_id, SeasonStanding.user_id == user_id
+            )
+        )
+    totals = (
+        select(ParticipationScore.user_id, func.sum(ParticipationScore.points).label("points"))
+        .where(ParticipationScore.season_id == season_id)
+        .group_by(ParticipationScore.user_id)
+        .subquery()
+    )
+    mine = session.scalar(select(totals.c.points).where(totals.c.user_id == user_id))
+    if mine is None:
+        return None
+    ahead = session.scalar(select(func.count()).select_from(totals).where(totals.c.points > mine))
+    return int(ahead or 0) + 1
 
 
 def _live_rows(session: Session, season_id: str | None) -> list[RankingRow]:

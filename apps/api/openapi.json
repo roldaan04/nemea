@@ -740,6 +740,187 @@
         "title": "ChallengePage",
         "type": "object"
       },
+      "ChallengeRankingEntry": {
+        "properties": {
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
+          "best_result": {
+            "description": "Mejor marca validada (R9)",
+            "title": "Best Result",
+            "type": "integer"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "is_me": {
+            "title": "Is Me",
+            "type": "boolean"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Puntos de Liga de esa participación; nulo si su temporada ya estaba congelada cuando se validó (R20)",
+            "title": "Points"
+          },
+          "rank": {
+            "description": "Puesto de competición: los empatados comparten el mejor",
+            "title": "Rank",
+            "type": "integer"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "username",
+          "display_name",
+          "avatar_url",
+          "best_result",
+          "points",
+          "is_me"
+        ],
+        "title": "ChallengeRankingEntry",
+        "type": "object"
+      },
+      "ChallengeRankingResponse": {
+        "properties": {
+          "challenge": {
+            "$ref": "#/components/schemas/ChallengeRef"
+          },
+          "entries": {
+            "description": "Primeros puestos, en orden",
+            "items": {
+              "$ref": "#/components/schemas/ChallengeRankingEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "is_current_week": {
+            "title": "Is Current Week",
+            "type": "boolean"
+          },
+          "me": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChallengeRankingEntry"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tu fila aunque no estés entre los primeros; nula si no tienes marca validada"
+          },
+          "next_week": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nula en la semana en curso",
+            "title": "Next Week"
+          },
+          "previous_week": {
+            "format": "date",
+            "title": "Previous Week",
+            "type": "string"
+          },
+          "total_players": {
+            "title": "Total Players",
+            "type": "integer"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge",
+          "week_start",
+          "is_current_week",
+          "previous_week",
+          "next_week",
+          "entries",
+          "total_players",
+          "me"
+        ],
+        "title": "ChallengeRankingResponse",
+        "type": "object"
+      },
+      "ChallengeRef": {
+        "description": "Lo mínimo de un reto para mostrar y formatear una marca.",
+        "properties": {
+          "better": {
+            "enum": [
+              "higher",
+              "lower"
+            ],
+            "title": "Better",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "metric_kind": {
+            "description": "`count` (repeticiones) o `time` (milisegundos)",
+            "title": "Metric Kind",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Label"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "unit_label",
+          "metric_kind",
+          "better"
+        ],
+        "title": "ChallengeRef",
+        "type": "object"
+      },
       "ChallengeSummary": {
         "description": "Reto tal como aparece en listados. No contiene nada que dependa del usuario.",
         "properties": {
@@ -1310,6 +1491,113 @@
           "version"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "InPlayItem": {
+        "description": "Un reto que el jugador está jugando esta semana (ADR 0011: solo para su círculo).",
+        "properties": {
+          "attempts_used": {
+            "title": "Attempts Used",
+            "type": "integer"
+          },
+          "best_result": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mejor marca validada (R9); nula si aún no hay",
+            "title": "Best Result"
+          },
+          "challenge": {
+            "$ref": "#/components/schemas/ChallengeRef"
+          },
+          "closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fin de la semana de Liga; nulo en Libres",
+            "title": "Closes At"
+          },
+          "league_field_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "League Field Size"
+          },
+          "league_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "League Points"
+          },
+          "league_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "League Rank"
+          },
+          "max_attempts": {
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "league",
+              "free"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "pending_validation": {
+            "description": "Intentos enviados que esperan revisión",
+            "title": "Pending Validation",
+            "type": "integer"
+          },
+          "state": {
+            "description": "`active`, `completed` o `expired`. Puede crecer.",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge",
+          "mode",
+          "state",
+          "attempts_used",
+          "max_attempts",
+          "pending_validation",
+          "best_result",
+          "league_rank",
+          "league_field_size",
+          "league_points",
+          "closes_at"
+        ],
+        "title": "InPlayItem",
         "type": "object"
       },
       "InviteCode": {
@@ -2033,6 +2321,148 @@
         "title": "PendingAttempt",
         "type": "object"
       },
+      "PlayerProfile": {
+        "description": "Perfil competitivo de cualquier jugador (ADR 0011). Nunca vídeos ni intentos sueltos.",
+        "properties": {
+          "all_time_points": {
+            "title": "All Time Points",
+            "type": "integer"
+          },
+          "in_play": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/InPlayItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Retos de esta semana (Liga) y Libres activos. Nulo si no eres tú, su amigo o su compañero de grupo",
+            "title": "In Play"
+          },
+          "league_week_start": {
+            "format": "date",
+            "title": "League Week Start",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "records": {
+            "description": "Récords validados, en orden del catálogo",
+            "items": {
+              "$ref": "#/components/schemas/RecordResponse"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "relationship": {
+            "enum": [
+              "me",
+              "friend",
+              "incoming_request",
+              "group_mate",
+              "none"
+            ],
+            "title": "Relationship",
+            "type": "string"
+          },
+          "season_id": {
+            "title": "Season Id",
+            "type": "string"
+          },
+          "season_points": {
+            "title": "Season Points",
+            "type": "integer"
+          },
+          "season_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Puesto en el ranking mensual; nulo si no puntúa",
+            "title": "Season Rank"
+          },
+          "season_scores": {
+            "description": "De dónde salen los puntos del mes: suma exactamente `season_points`",
+            "items": {
+              "$ref": "#/components/schemas/ScoreItem"
+            },
+            "title": "Season Scores",
+            "type": "array"
+          },
+          "user": {
+            "$ref": "#/components/schemas/PlayerSummary"
+          }
+        },
+        "required": [
+          "user",
+          "relationship",
+          "level",
+          "season_id",
+          "season_points",
+          "season_rank",
+          "all_time_points",
+          "season_scores",
+          "league_week_start",
+          "in_play",
+          "records"
+        ],
+        "title": "PlayerProfile",
+        "type": "object"
+      },
+      "PlayerSummary": {
+        "properties": {
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Solo si hay relación (tú, amigo, solicitud recibida o compañero de grupo): hace falta para actuar. Nulo para el resto",
+            "title": "User Id"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "username",
+          "display_name",
+          "avatar_url"
+        ],
+        "title": "PlayerSummary",
+        "type": "object"
+      },
       "ProfileCreate": {
         "additionalProperties": false,
         "properties": {
@@ -2403,6 +2833,49 @@
           "participation_best_result"
         ],
         "title": "ReviewResult",
+        "type": "object"
+      },
+      "ScoreItem": {
+        "description": "De dónde salen unos puntos: una participación de Liga puntuada (R21).",
+        "properties": {
+          "best_result": {
+            "description": "Mejor marca validada (R9): repeticiones o milisegundos",
+            "title": "Best Result",
+            "type": "integer"
+          },
+          "challenge": {
+            "$ref": "#/components/schemas/ChallengeRef"
+          },
+          "field_size": {
+            "description": "Participantes con marca validada en el reto esa semana",
+            "title": "Field Size",
+            "type": "integer"
+          },
+          "league_week_start": {
+            "description": "Lunes de la semana de Liga (Madrid)",
+            "format": "date",
+            "title": "League Week Start",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "rank": {
+            "description": "Puesto en el reto esa semana",
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "challenge",
+          "league_week_start",
+          "best_result",
+          "rank",
+          "field_size",
+          "points"
+        ],
+        "title": "ScoreItem",
         "type": "object"
       },
       "SeasonResponse": {
@@ -4456,6 +4929,7 @@
         ]
       },
       "get": {
+        "deprecated": true,
         "description": "Nivel, puntos de la temporada actual e históricos y récords validados. Nunca vídeos. También para quien te ha enviado una solicitud pendiente (`relationship`), para que decidas si aceptas; una solicitud que tú has enviado no da acceso.",
         "operationId": "get_friend_profile",
         "parameters": [
@@ -7198,6 +7672,165 @@
         ]
       }
     },
+    "/players/by-username/{username}": {
+      "get": {
+        "description": "Para abrir un perfil desde un ranking (ADR 0011). Cualquiera ve nivel, puntos, de dónde salen (reto, marca validada, puesto) y récords; lo que juega esta semana (`in_play`), solo tú, sus amigos y sus compañeros de grupo. Con un bloqueo en cualquier sentido, 404. Nunca vídeos.",
+        "operationId": "get_player_by_username",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": {
+              "maxLength": 30,
+              "minLength": 1,
+              "title": "Username",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Perfil de un jugador por su nombre de usuario",
+        "tags": [
+          "social"
+        ]
+      }
+    },
+    "/players/{user_id}": {
+      "get": {
+        "description": "Igual que `/players/by-username/{username}`, por identificador (amigos, miembros de grupo, avisos).",
+        "operationId": "get_player",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Perfil de un jugador",
+        "tags": [
+          "social"
+        ]
+      }
+    },
     "/rankings/all-time": {
       "get": {
         "description": "Suma de los puntos de Liga de todas las temporadas (R19).",
@@ -7264,6 +7897,116 @@
           }
         ],
         "summary": "Ranking histórico",
+        "tags": [
+          "ranking"
+        ]
+      }
+    },
+    "/rankings/challenges/{challenge_id}": {
+      "get": {
+        "description": "Clasificación del grupo que reparte los puntos (R21): reto + semana de Liga, con la mejor marca validada de cada jugador y sus puntos (ADR 0011). Sin `week`, la semana en curso. Solo retos de Liga.",
+        "operationId": "get_challenge_ranking",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "challenge_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Challenge Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Lunes de la semana (AAAA-MM-DD)",
+            "in": "query",
+            "name": "week",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lunes de la semana (AAAA-MM-DD)",
+              "title": "Week"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeRankingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No encontrado"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Datos no válidos"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ranking de un reto en una semana de Liga",
         "tags": [
           "ranking"
         ]

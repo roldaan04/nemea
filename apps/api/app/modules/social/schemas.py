@@ -1,17 +1,19 @@
-"""Contratos de amistades, bloqueos, invitaciones y grupos (Fase 7).
+"""Contratos de amistades, bloqueos, invitaciones, grupos (Fase 7) y perfil de jugador (ADR 0011).
 
-Entre amigos y compañeros de grupo se publica el perfil público (usuario, nombre, avatar), el
-nivel, los puntos de ranking y los récords validados; nunca vídeos ni intentos sueltos.
-`user_id` se expone para poder actuar (aceptar, quitar, bloquear, expulsar).
+Perfil de jugador (cualquiera, salvo bloqueo): nivel, puntos, de dónde salen (reto, marca
+validada, puesto) y récords. Lo que juega esta semana, solo para su círculo (amigos y compañeros
+de grupo). Nunca vídeos ni intentos sueltos. `user_id` se expone solo cuando hay relación, para
+poder actuar (aceptar, quitar, bloquear, expulsar).
 """
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from app.modules.economy.schemas import RecordResponse
+from app.modules.ranking.schemas import ChallengeRef, ScoreItem
 from app.modules.social.policy import INVITE_CODE_PATTERN
 
 
@@ -71,6 +73,56 @@ class FriendProfile(BaseModel):
     season_id: str
     season_points: int
     all_time_points: int
+    records: list[RecordResponse] = Field(description="Récords validados, en orden del catálogo")
+
+
+PlayerRelationship = Literal["me", "friend", "incoming_request", "group_mate", "none"]
+
+
+class PlayerSummary(BaseModel):
+    user_id: uuid.UUID | None = Field(
+        description="Solo si hay relación (tú, amigo, solicitud recibida o compañero de grupo): "
+        "hace falta para actuar. Nulo para el resto"
+    )
+    username: str
+    display_name: str
+    avatar_url: str | None
+
+
+class InPlayItem(BaseModel):
+    """Un reto que el jugador está jugando esta semana (ADR 0011: solo para su círculo)."""
+
+    challenge: ChallengeRef
+    mode: Literal["league", "free"]
+    state: str = Field(description="`active`, `completed` o `expired`. Puede crecer.")
+    attempts_used: int
+    max_attempts: int
+    pending_validation: int = Field(description="Intentos enviados que esperan revisión")
+    best_result: int | None = Field(description="Mejor marca validada (R9); nula si aún no hay")
+    league_rank: int | None
+    league_field_size: int | None
+    league_points: int | None
+    closes_at: datetime | None = Field(description="Fin de la semana de Liga; nulo en Libres")
+
+
+class PlayerProfile(BaseModel):
+    """Perfil competitivo de cualquier jugador (ADR 0011). Nunca vídeos ni intentos sueltos."""
+
+    user: PlayerSummary
+    relationship: PlayerRelationship
+    level: int
+    season_id: str
+    season_points: int
+    season_rank: int | None = Field(description="Puesto en el ranking mensual; nulo si no puntúa")
+    all_time_points: int
+    season_scores: list[ScoreItem] = Field(
+        description="De dónde salen los puntos del mes: suma exactamente `season_points`"
+    )
+    league_week_start: date
+    in_play: list[InPlayItem] | None = Field(
+        description="Retos de esta semana (Liga) y Libres activos. Nulo si no eres tú, su amigo o "
+        "su compañero de grupo"
+    )
     records: list[RecordResponse] = Field(description="Récords validados, en orden del catálogo")
 
 

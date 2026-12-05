@@ -1,11 +1,14 @@
-"""Contratos de temporadas y rankings (Fase 5).
+"""Contratos de temporadas y rankings (Fase 5; detalle por reto, ADR 0011).
 
-Un ranking muestra perfil público (usuario, nombre, avatar) y puntos de ranking; nunca resultados
-de intentos ni identificadores internos de otros usuarios. `status` se publica como `string`
-porque puede crecer.
+Un ranking muestra perfil público (usuario, nombre, avatar), puntos de ranking y, desde el
+ADR 0011, la mejor marca VALIDADA de cada participación de Liga (lo que hay que batir). Nunca
+intentos sueltos, pendientes, vídeos ni identificadores internos de otros usuarios. `status` se
+publica como `string` porque puede crecer.
 """
 
-from datetime import datetime
+import uuid
+from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -39,4 +42,52 @@ class RankingResponse(BaseModel):
     total_players: int
     me: RankingEntry | None = Field(
         description="Tu fila aunque no estés entre los primeros; nula si aún no puntúas"
+    )
+
+
+class ChallengeRef(BaseModel):
+    """Lo mínimo de un reto para mostrar y formatear una marca."""
+
+    id: uuid.UUID
+    slug: str
+    title: str
+    unit_label: str | None
+    metric_kind: str = Field(description="`count` (repeticiones) o `time` (milisegundos)")
+    better: Literal["higher", "lower"]
+
+
+class ScoreItem(BaseModel):
+    """De dónde salen unos puntos: una participación de Liga puntuada (R21)."""
+
+    challenge: ChallengeRef
+    league_week_start: date = Field(description="Lunes de la semana de Liga (Madrid)")
+    best_result: int = Field(description="Mejor marca validada (R9): repeticiones o milisegundos")
+    rank: int = Field(description="Puesto en el reto esa semana")
+    field_size: int = Field(description="Participantes con marca validada en el reto esa semana")
+    points: int
+
+
+class ChallengeRankingEntry(BaseModel):
+    rank: int = Field(description="Puesto de competición: los empatados comparten el mejor")
+    username: str
+    display_name: str
+    avatar_url: str | None
+    best_result: int = Field(description="Mejor marca validada (R9)")
+    points: int | None = Field(
+        description="Puntos de Liga de esa participación; nulo si su temporada ya estaba "
+        "congelada cuando se validó (R20)"
+    )
+    is_me: bool
+
+
+class ChallengeRankingResponse(BaseModel):
+    challenge: ChallengeRef
+    week_start: date
+    is_current_week: bool
+    previous_week: date
+    next_week: date | None = Field(description="Nula en la semana en curso")
+    entries: list[ChallengeRankingEntry] = Field(description="Primeros puestos, en orden")
+    total_players: int
+    me: ChallengeRankingEntry | None = Field(
+        description="Tu fila aunque no estés entre los primeros; nula si no tienes marca validada"
     )

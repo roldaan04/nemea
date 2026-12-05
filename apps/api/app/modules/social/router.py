@@ -19,7 +19,7 @@ from app.modules.ranking.router import SEASON_ID_PATTERN, ranking_entry, season_
 from app.modules.ranking.schemas import RankingResponse, SeasonResponse
 from app.modules.ranking.seasons import current_season, season_by_id
 from app.modules.ranking.service import RankingRow
-from app.modules.social import friends, group_invites, groups, standing
+from app.modules.social import friends, group_invites, groups, players, standing
 from app.modules.social.schemas import (
     BlockCreate,
     BlockList,
@@ -37,6 +37,7 @@ from app.modules.social.schemas import (
     GroupUpdate,
     InviteCode,
     InviteCodeInput,
+    PlayerProfile,
 )
 
 router = APIRouter(tags=["social"])
@@ -160,7 +161,58 @@ def remove_friend(user_id: uuid.UUID, user: CurrentUser, session: DbSession) -> 
 
 
 @router.get(
+    "/players/by-username/{username}",
+    summary="Perfil de un jugador por su nombre de usuario",
+    description="Para abrir un perfil desde un ranking (ADR 0011). Cualquiera ve nivel, puntos, "
+    "de dónde salen (reto, marca validada, puesto) y récords; lo que juega esta semana "
+    "(`in_play`), solo tú, sus amigos y sus compañeros de grupo. Con un bloqueo en cualquier "
+    "sentido, 404. Nunca vídeos.",
+    response_model=PlayerProfile,
+    responses=error_responses(401, 404, 422),
+)
+def get_player_by_username(
+    username: Annotated[str, Path(min_length=1, max_length=30)],
+    user: CurrentUser,
+    session: DbSession,
+    now: Now,
+    tz: BusinessTimezone,
+) -> PlayerProfile:
+    target = players.find_player(session, username=username)
+    return players.player_profile(
+        session,
+        user.id,
+        target,
+        season_id=current_season(now, tz).id,
+        now=now,
+        business_timezone=tz,
+    )
+
+
+@router.get(
+    "/players/{user_id}",
+    summary="Perfil de un jugador",
+    description="Igual que `/players/by-username/{username}`, por identificador (amigos, "
+    "miembros de grupo, avisos).",
+    response_model=PlayerProfile,
+    responses=error_responses(401, 404, 422),
+)
+def get_player(
+    user_id: uuid.UUID, user: CurrentUser, session: DbSession, now: Now, tz: BusinessTimezone
+) -> PlayerProfile:
+    target = players.find_player(session, user_id=user_id)
+    return players.player_profile(
+        session,
+        user.id,
+        target,
+        season_id=current_season(now, tz).id,
+        now=now,
+        business_timezone=tz,
+    )
+
+
+@router.get(
     "/friends/{user_id}",
+    deprecated=True,
     summary="Perfil de un amigo o de quien te ha pedido amistad",
     description="Nivel, puntos de la temporada actual e históricos y récords validados. Nunca "
     "vídeos. También para quien te ha enviado una solicitud pendiente (`relationship`), para "

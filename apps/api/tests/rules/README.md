@@ -22,3 +22,8 @@ Un test por regla de la skill `nemea-producto`, nombrado por la regla:
   dan nada competitivo ni económico). El chat de R28 está aplazado (#15). **R29** (pieza
   compartible con enlace al reto) es del móvil: la cubren los tests de `ShareCard`/`shareResult`
   en `apps/mobile/src/features/share/`.
+- ADR 0011 (detalle del ranking): R18 con el desglose de puntos del perfil
+  (`test_r18_score_breakdown_adds_up.py`: la suma de `season_scores` es exactamente el total) y R21
+  con el ranking por reto (`test_r21_challenge_ranking_matches_scoring.py`: mismos puestos y
+  puntos que la puntuación del grupo reto + semana). La visibilidad mixta la cubre
+  `tests/social/test_player_profile.py`.

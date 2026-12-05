@@ -12,9 +12,10 @@ competitivo ni económico (R18).
 | `friends.py` | Solicitudes, aceptar/rechazar/cancelar, quitar amigo, invitación personal, bloqueos. |
 | `groups.py` | Crear, listar, detalle, renombrar, borrar, entrar por código, salir (traspaso), expulsar, regenerar código y traspaso al borrar cuenta. |
 | `group_invites.py` | Invitar a amigos a un grupo ya creado: aviso con enlace «Unirme», uno por persona y código. |
-| `standing.py` | Perfil de un amigo o de quien te ha pedido amistad (nivel, puntos, récords validados) y rankings de amigos y de grupo. |
+| `standing.py` | Perfil de un amigo (`/friends/{id}`, *deprecated*) y rankings de amigos y de grupo. |
+| `players.py` | Perfil de cualquier jugador (ADR 0011): `find_player` (por id o usuario), `player_relationship` y `player_profile` con desglose de puntos, puesto del mes, récords y, solo para su círculo, `in_play`. |
 | `codes.py` | Código de invitación libre en ambos espacios (un código, un destino). |
-| `router.py` | `/friends…`, `/me/invite-code…`, `/blocks…`, `/groups…` (incl. `POST /groups/{id}/invites`), `/rankings/friends`, `/groups/{id}/ranking`. |
+| `router.py` | `/friends…`, `/me/invite-code…`, `/blocks…`, `/groups…` (incl. `POST /groups/{id}/invites`), `/rankings/friends`, `/groups/{id}/ranking`, `/players/{id}` y `/players/by-username/{username}`. |
 
 ## Reglas
 - **Solicitud** solo por nombre de usuario exacto (no hay buscador: menos acoso y enumeración).
@@ -23,7 +24,12 @@ competitivo ni económico (R18).
   otro abre). Regenerar el código invalida el anterior.
 - **Bloqueo** (en cualquier sentido): borra amistad o solicitud, impide solicitudes e invitaciones
   y silencia avisos. Al bloqueado se le responde «no existe». Desbloquear no restaura la amistad.
-- **Qué ve un amigo:** nivel, puntos de la temporada y del histórico y récords validados. Nunca
+- **Perfil de jugador (ADR 0011, visibilidad mixta):** cualquiera ve nivel, puntos y puesto del
+  mes, histórico, de dónde salen los puntos (reto, marca validada, puesto, puntos) y récords.
+  `in_play` (lo que juega esta semana) solo para `me`, `friend` y `group_mate`; si no, `null`.
+  Con `relationship: none`, `user_id` sale `null`. Un bloqueo en cualquier sentido → `404
+  user_not_found`. Test: `tests/social/test_player_profile.py`.
+- **Qué ve un amigo (`/friends/{id}`, *deprecated*, se mantiene por las apps instaladas):** nivel, puntos de la temporada y del histórico y récords validados. Nunca
   vídeos ni intentos sueltos. Lo mismo ve quien **recibe** una solicitud pendiente del perfil de
   quien la envía (`relationship: incoming_request`), para decidir si acepta; enviar una solicitud
   no da acceso al perfil del otro.
