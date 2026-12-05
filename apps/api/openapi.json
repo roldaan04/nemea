@@ -2271,6 +2271,16 @@
             "title": "Attempt Id",
             "type": "string"
           },
+          "better": {
+            "description": "`higher` o `lower`: qué resultado es mejor",
+            "title": "Better",
+            "type": "string"
+          },
+          "challenge_id": {
+            "format": "uuid",
+            "title": "Challenge Id",
+            "type": "string"
+          },
           "challenge_title": {
             "title": "Challenge Title",
             "type": "string"
@@ -2297,10 +2307,33 @@
             "title": "Participation Id",
             "type": "string"
           },
+          "scoring": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Qué cuenta en el reto",
+            "title": "Scoring"
+          },
           "submitted_at": {
             "format": "date-time",
             "title": "Submitted At",
             "type": "string"
+          },
+          "time_limit_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Limit Seconds"
           },
           "unit_label": {
             "anyOf": [
@@ -2317,6 +2350,18 @@
             "description": "Del autor; nada más de su perfil",
             "title": "Username",
             "type": "string"
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cómo debe grabarse para validarlo",
+            "title": "Validation"
           },
           "video_duration_ms": {
             "anyOf": [
@@ -2347,9 +2392,14 @@
           "attempt_id",
           "participation_id",
           "username",
+          "challenge_id",
           "challenge_title",
           "metric_kind",
           "unit_label",
+          "better",
+          "time_limit_seconds",
+          "scoring",
+          "validation",
           "mode",
           "number",
           "declared_value",
@@ -2801,6 +2851,126 @@
         "title": "RejectAttempt",
         "type": "object"
       },
+      "ReviewHistory": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewHistoryItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ReviewHistory",
+        "type": "object"
+      },
+      "ReviewHistoryItem": {
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "challenge_title": {
+            "title": "Challenge Title",
+            "type": "string"
+          },
+          "declared_value": {
+            "title": "Declared Value",
+            "type": "integer"
+          },
+          "metric_kind": {
+            "title": "Metric Kind",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "reviewer_username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nulo si el revisor borró su cuenta",
+            "title": "Reviewer Username"
+          },
+          "unit_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Label"
+          },
+          "username": {
+            "description": "Autor del intento",
+            "title": "Username",
+            "type": "string"
+          },
+          "validated_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validated Value"
+          },
+          "validation_status": {
+            "enum": [
+              "validated",
+              "rejected"
+            ],
+            "title": "Validation Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "username",
+          "challenge_title",
+          "metric_kind",
+          "unit_label",
+          "mode",
+          "declared_value",
+          "validation_status",
+          "validated_value",
+          "rejection_reason",
+          "reviewed_at",
+          "reviewer_username"
+        ],
+        "title": "ReviewHistoryItem",
+        "type": "object"
+      },
       "ReviewQueue": {
         "properties": {
           "items": {
@@ -2809,10 +2979,16 @@
             },
             "title": "Items",
             "type": "array"
+          },
+          "total_pending": {
+            "description": "Pendientes con los filtros aplicados",
+            "title": "Total Pending",
+            "type": "integer"
           }
         },
         "required": [
-          "items"
+          "items",
+          "total_pending"
         ],
         "title": "ReviewQueue",
         "type": "object"
@@ -2966,6 +3142,40 @@
           "status"
         ],
         "title": "SeasonResponse",
+        "type": "object"
+      },
+      "StaffProfile": {
+        "description": "Quién está en el panel y con qué rol (ADR 0012).",
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "validator",
+              "admin"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "username",
+          "display_name",
+          "role"
+        ],
+        "title": "StaffProfile",
         "type": "object"
       },
       "UnreadCount": {
@@ -3305,7 +3515,7 @@
   "paths": {
     "/admin/attempts": {
       "get": {
-        "description": "Intentos pendientes, los más antiguos primero, con un enlace firmado de 10 min para ver el vídeo. Solo personal revisor.",
+        "description": "Intentos pendientes, los más antiguos primero, con un enlace firmado de 10 min para ver el vídeo y los criterios de validación del reto. No incluye los tuyos. Solo personal revisor; queda en la auditoría qué vídeos se han firmado.",
         "operationId": "list_pending_attempts",
         "parameters": [
           {
@@ -3318,6 +3528,43 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "challenge_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Challenge Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "league",
+                    "free"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
             }
           }
         ],
@@ -3356,11 +3603,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Datos no válidos"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demasiadas peticiones"
           },
           "500": {
             "content": {
@@ -3471,6 +3728,16 @@
             },
             "description": "Datos no válidos"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demasiadas peticiones"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -3580,6 +3847,16 @@
             },
             "description": "Datos no válidos"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demasiadas peticiones"
+          },
           "500": {
             "content": {
               "application/json": {
@@ -3597,6 +3874,164 @@
           }
         ],
         "summary": "Validar un intento",
+        "tags": [
+          "review"
+        ]
+      }
+    },
+    "/admin/me": {
+      "get": {
+        "description": "Quién eres en el panel y con qué rol. 403 `staff_only` si no eres personal; 403 `mfa_required` si tu sesión no tiene segundo factor.",
+        "operationId": "get_staff_me",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin permiso"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demasiadas peticiones"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Tu perfil de revisor",
+        "tags": [
+          "review"
+        ]
+      }
+    },
+    "/admin/reviews": {
+      "get": {
+        "description": "Las tuyas; un admin ve las de todo el personal. Las más recientes primero.",
+        "operationId": "list_reviews",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewHistory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin sesión o sesión no válida"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sin permiso"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demasiadas peticiones"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error inesperado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decisiones recientes",
         "tags": [
           "review"
         ]

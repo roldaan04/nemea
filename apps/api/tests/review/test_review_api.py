@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.modules.review.models import StaffMember
+from tests.auth_support import AuthHeaders
 from tests.challenges.factories import add_challenge
 from tests.participations.conftest import Clock, Player
 from tests.participations.support import (
@@ -212,10 +213,12 @@ class TestDecisions:
 
 
 def test_admins_can_review_too(
+    *,
     client: TestClient,
     db_session: Session,
     player: Player,
     make_player: Callable[[], Player],
+    auth_headers: AuthHeaders,
     clock: Clock,
 ) -> None:
     admin = make_player()
@@ -223,4 +226,4 @@ def test_admins_can_review_too(
     db_session.flush()
     _, attempt_id = _submitted(client, db_session, player)
 
-    assert validate(client, admin.headers, attempt_id).status_code == 200
+    assert validate(client, auth_headers(admin.id, aal="aal2"), attempt_id).status_code == 200

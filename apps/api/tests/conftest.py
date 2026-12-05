@@ -101,7 +101,7 @@ def committed_sessions(engine: Engine) -> Iterator[sessionmaker[Session]]:
     with engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE activity_events, push_tokens, group_members, groups, "
+                "TRUNCATE admin_audit_log, activity_events, push_tokens, group_members, groups, "
                 "friend_invites, user_blocks, friendships, "
                 "celebrations, user_achievements, personal_records, "
                 "participation_rewards, wallets, week_settlements, ledger_entries, "
@@ -168,7 +168,7 @@ def client(app: FastAPI) -> Iterator[TestClient]:
 def auth_headers(ec_key: SigningKey) -> AuthHeaders:
     """Cabeceras `Authorization` con un token válido para el usuario indicado."""
 
-    def build(user_id: uuid.UUID) -> dict[str, str]:
-        return {"Authorization": f"Bearer {make_token(ec_key, user_id)}"}
+    def build(user_id: uuid.UUID, *, aal: str = "aal1") -> dict[str, str]:
+        return {"Authorization": f"Bearer {make_token(ec_key, user_id, aal=aal)}"}
 
     return build

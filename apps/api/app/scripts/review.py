@@ -24,7 +24,7 @@ from app.core.database import create_db_engine, create_session_factory
 from app.core.errors import AppError
 from app.core.supabase_storage import HttpSupabaseStorage
 from app.modules.profiles.models import Profile
-from app.modules.review import service
+from app.modules.review import audit, service
 from app.modules.review.models import StaffMember
 
 
@@ -81,6 +81,9 @@ def _grant(session: Session, args: argparse.Namespace) -> str:
         session.add(StaffMember(user_id=args.user_id, role=args.role))
     else:
         member.role = args.role
+    audit.record(
+        session, None, "staff_granted", target_user_id=args.user_id, details={"role": args.role}
+    )
     session.commit()
     return f"Rol {args.role} concedido a {args.user_id}."
 
@@ -89,6 +92,7 @@ def _revoke(session: Session, args: argparse.Namespace) -> str:
     member = session.get(StaffMember, args.user_id)
     if member is not None:
         session.delete(member)
+        audit.record(session, None, "staff_revoked", target_user_id=args.user_id)
         session.commit()
     return f"Rol retirado a {args.user_id}."
 
@@ -98,7 +102,7 @@ def _pending(session: Session, args: argparse.Namespace) -> str:
     storage = HttpSupabaseStorage(
         settings.supabase_url, settings.supabase_secret_key, settings.attempt_videos_bucket
     )
-    queue = service.pending_queue(session, limit=args.limit, storage=storage)
+    queue = service.pending_queue(session, limit=args.limit, storage=storage, reviewer=None)
     if not queue.items:
         return "No hay intentos pendientes."
     return "\n".join(

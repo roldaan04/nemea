@@ -80,9 +80,14 @@ def player(make_player: Callable[[], Player], clock: Clock) -> Player:
 
 
 @pytest.fixture
-def reviewer(make_player: Callable[[], Player], db_session: Session, clock: Clock) -> Player:
-    """Usuario con rol de revisor (`staff_members`)."""
+def reviewer(
+    make_player: Callable[[], Player],
+    db_session: Session,
+    clock: Clock,
+    auth_headers: AuthHeaders,
+) -> Player:
+    """Usuario con rol de revisor (`staff_members`) y sesión con segundo factor (`aal2`)."""
     staff = make_player()
     db_session.add(StaffMember(user_id=staff.id, role="validator"))
     db_session.flush()
-    return staff
+    return Player(staff.id, auth_headers(staff.id, aal="aal2"))

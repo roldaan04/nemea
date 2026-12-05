@@ -8,7 +8,7 @@ from functools import lru_cache
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import Field, SecretStr, ValidationError, field_validator
+from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 Environment = Literal["local", "test", "staging", "production"]
@@ -65,12 +65,22 @@ class Settings(DatabaseSettings):
     push_notifications_enabled: bool = True
     expo_push_access_token: SecretStr | None = None
     attempt_video_max_bytes: int = Field(default=50 * 1024 * 1024, ge=1024 * 1024)
+    # Panel de revisión (ADR 0012): exige sesión con segundo factor (`aal2`) en `/admin/*`.
+    # Solo se desactiva en desarrollo local si hace falta; nunca en producción.
+    admin_require_mfa: bool = True
 
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_cors_origins(cls, value: object) -> object:
         if isinstance(value, str):
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
+            value = [origin.strip() for origin in value.split(",") if origin.strip()]
+        if isinstance(value, list):
+            for origin in value:
+                # Orígenes explícitos: un comodín abriría la API a cualquier web (ADR 0012).
+                if not isinstance(origin, str) or "*" in origin:
+                    raise ValueError("CORS_ORIGINS no admite comodines: lista orígenes exactos")
+                if not origin.startswith(("https://", "http://localhost", "http://127.0.0.1")):
+                    raise ValueError(f"Origen CORS no válido (https:// o localhost): {origin}")
         return value
 
     @field_validator("business_timezone")
@@ -96,6 +106,12 @@ class Settings(DatabaseSettings):
         if not value.get_secret_value().startswith("sb_secret_"):
             raise ValueError("SUPABASE_SECRET_KEY debe ser una clave secreta nueva (sb_secret_…)")
         return value
+
+    @model_validator(mode="after")
+    def _mfa_required_outside_local(self) -> "Settings":
+        if not self.admin_require_mfa and self.environment in ("staging", "production"):
+            raise ValueError("ADMIN_REQUIRE_MFA no se puede desactivar en staging ni producción")
+        return self
 
     @property
     def use_json_logs(self) -> bool:

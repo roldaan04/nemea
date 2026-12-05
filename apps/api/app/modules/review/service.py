@@ -17,8 +17,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session, joinedload, selectinload
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, aliased, joinedload, selectinload
 
 from app.core.locks import lock_user
 from app.core.supabase_storage import StorageUnavailableError, SupabaseStorage
@@ -32,6 +32,7 @@ from app.modules.participations.policy import REVIEW_VIDEO_URL_TTL_SECONDS
 from app.modules.profiles.models import Profile
 from app.modules.ranking.seasons import season_of
 from app.modules.ranking.service import recompute_group
+from app.modules.review import audit
 from app.modules.review.errors import (
     AttemptAlreadyReviewedError,
     AttemptNotReviewableError,
@@ -40,7 +41,14 @@ from app.modules.review.errors import (
     StaffOnlyError,
 )
 from app.modules.review.models import StaffMember
-from app.modules.review.schemas import PendingAttempt, ReviewQueue, ReviewResult
+from app.modules.review.schemas import (
+    PendingAttempt,
+    ReviewHistory,
+    ReviewHistoryItem,
+    ReviewQueue,
+    ReviewResult,
+    StaffProfile,
+)
 
 STAFF_ROLES = ("validator", "admin")
 
@@ -59,40 +67,128 @@ def require_staff(session: Session, user_id: uuid.UUID) -> Reviewer:
     return Reviewer(member.user_id, member.role)
 
 
-def pending_queue(session: Session, *, limit: int, storage: SupabaseStorage) -> ReviewQueue:
+def staff_profile(session: Session, reviewer: Reviewer) -> StaffProfile:
+    """Perfil público del revisor y su rol, para el panel."""
+    profile = session.get(Profile, reviewer.user_id)
+    if profile is None:  # el rol cae en cascada con el perfil: no debería pasar
+        raise StaffOnlyError
+    return StaffProfile(
+        user_id=profile.id,
+        username=profile.username,
+        display_name=profile.display_name,
+        role="admin" if reviewer.role == "admin" else "validator",
+    )
+
+
+def pending_queue(
+    session: Session,
+    *,
+    limit: int,
+    storage: SupabaseStorage,
+    reviewer: Reviewer | None,
+    challenge_id: uuid.UUID | None = None,
+    mode: str | None = None,
+) -> ReviewQueue:
     """Intentos pendientes, los más antiguos primero (FIFO: la primera página siempre es la cola).
 
-    Si Storage no firma un enlace, el intento se lista igual sin `video_url` (no bloquea la cola).
+    Los intentos propios del revisor no se listan (no puede revisarlos). Si Storage no firma un
+    enlace, el intento se lista igual sin `video_url` (no bloquea la cola). Qué vídeos se han
+    firmado para quién queda en la auditoría (`queue_viewed`); `reviewer` nulo = terminal.
     """
-    rows = session.execute(
-        select(Attempt, Profile.username)
+    filters = [Attempt.validation_status == "pending"]
+    if reviewer is not None:
+        filters.append(Participation.user_id != reviewer.user_id)
+    if challenge_id is not None:
+        filters.append(Participation.challenge_id == challenge_id)
+    if mode is not None:
+        filters.append(Participation.mode == mode)
+    base = (
+        select(Attempt)
         .join(Participation, Attempt.participation_id == Participation.id)
+        .where(*filters)
+    )
+    total = session.scalar(select(func.count()).select_from(base.subquery())) or 0
+    rows = session.execute(
+        base.add_columns(Profile.username)
         .join(Profile, Participation.user_id == Profile.id)
-        .where(Attempt.validation_status == "pending")
         .options(joinedload(Attempt.participation).joinedload(Participation.challenge))
         .order_by(Attempt.submitted_at, Attempt.id)
         .limit(limit)
     ).all()
+    items = [_pending_item(attempt, username, storage) for attempt, username in rows]
+    signed = [str(item.attempt_id) for item in items if item.video_url is not None]
+    if signed:
+        audit.record(
+            session,
+            reviewer.user_id if reviewer else None,
+            "queue_viewed",
+            details={"signed_video_attempt_ids": signed},
+        )
+        session.commit()
+    return ReviewQueue(items=items, total_pending=total)
+
+
+def review_history(session: Session, reviewer: Reviewer, *, limit: int) -> ReviewHistory:
+    """Decisiones recientes: las propias para un revisor; las de todos para un admin."""
+    reviewer_profile = aliased(Profile)
+    query = (
+        select(Attempt, Profile.username, reviewer_profile.username)
+        .join(Participation, Attempt.participation_id == Participation.id)
+        .join(Profile, Participation.user_id == Profile.id)
+        .outerjoin(reviewer_profile, reviewer_profile.id == Attempt.reviewed_by)
+        .where(Attempt.validation_status.in_(("validated", "rejected")))
+        .options(joinedload(Attempt.participation).joinedload(Participation.challenge))
+        .order_by(Attempt.reviewed_at.desc(), Attempt.id)
+        .limit(limit)
+    )
+    if reviewer.role != "admin":
+        query = query.where(Attempt.reviewed_by == reviewer.user_id)
     items = []
-    for attempt, username in rows:
+    for attempt, username, reviewer_username in session.execute(query).all():
         participation = attempt.participation
         items.append(
-            PendingAttempt(
+            ReviewHistoryItem(
                 attempt_id=attempt.id,
-                participation_id=participation.id,
                 username=username,
                 challenge_title=participation.challenge.title,
                 metric_kind=participation.metric_kind,
                 unit_label=participation.challenge.unit_label,
                 mode=participation.mode,
-                number=attempt.number,
                 declared_value=attempt.result_value or 0,
-                video_duration_ms=attempt.video_duration_ms,
-                submitted_at=attempt.submitted_at or attempt.started_at,
-                video_url=_signed_video(storage, attempt.video_path),
+                validation_status=(
+                    "validated" if attempt.validation_status == "validated" else "rejected"
+                ),
+                validated_value=attempt.validated_value,
+                rejection_reason=attempt.rejection_reason,
+                reviewed_at=attempt.reviewed_at or attempt.submitted_at or attempt.started_at,
+                reviewer_username=reviewer_username,
             )
         )
-    return ReviewQueue(items=items)
+    return ReviewHistory(items=items)
+
+
+def _pending_item(attempt: Attempt, username: str, storage: SupabaseStorage) -> PendingAttempt:
+    participation = attempt.participation
+    challenge = participation.challenge
+    return PendingAttempt(
+        attempt_id=attempt.id,
+        participation_id=participation.id,
+        username=username,
+        challenge_id=challenge.id,
+        challenge_title=challenge.title,
+        metric_kind=participation.metric_kind,
+        unit_label=challenge.unit_label,
+        better=participation.better,
+        time_limit_seconds=challenge.time_limit_seconds,
+        scoring=challenge.scoring,
+        validation=challenge.validation,
+        mode=participation.mode,
+        number=attempt.number,
+        declared_value=attempt.result_value or 0,
+        video_duration_ms=attempt.video_duration_ms,
+        submitted_at=attempt.submitted_at or attempt.started_at,
+        video_url=_signed_video(storage, attempt.video_path),
+    )
 
 
 def validate_attempt(
@@ -127,6 +223,19 @@ def validate_attempt(
     attempt.reviewed_at = now
     attempt.reviewed_by = reviewer.user_id
     participation.best_result = _best_validated(participation)
+    audit.record(
+        session,
+        reviewer.user_id,
+        "attempt_validated",
+        target_user_id=participation.user_id,
+        attempt_id=attempt.id,
+        details={
+            "declared_value": attempt.result_value,
+            "accepted_value": accepted,
+            "corrected": accepted != attempt.result_value,
+            "mode": participation.mode,
+        },
+    )
     session.flush()
     # Fase 7: foto previa para los avisos de «te han superado» y «han batido tu récord».
     league_week_start = participation.league_week_start if participation.mode == "league" else None
@@ -175,6 +284,14 @@ def reject_attempt(
     attempt.rejection_reason = reason.strip()
     attempt.reviewed_at = now
     attempt.reviewed_by = reviewer.user_id
+    audit.record(
+        session,
+        reviewer.user_id,
+        "attempt_rejected",
+        target_user_id=participation.user_id,
+        attempt_id=attempt.id,
+        details={"declared_value": attempt.result_value, "mode": participation.mode},
+    )
     session.commit()
     return _result(attempt, participation)
 

@@ -52,3 +52,14 @@ class AttemptAlreadyReviewedError(AppError):
             status.HTTP_409_CONFLICT,
             details={"validation_status": validation_status},
         )
+
+
+class MfaRequiredError(AppError):
+    """Personal con sesión sin segundo factor: el panel exige `aal2` (ADR 0012)."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "mfa_required",
+            "Para revisar intentos necesitas verificar tu identidad con el segundo factor.",
+            status.HTTP_403_FORBIDDEN,
+        )

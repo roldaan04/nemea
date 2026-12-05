@@ -13,7 +13,7 @@ from app.modules.participations import attempts, service
 from app.modules.participations.models import Attempt
 from app.modules.participations.schemas import ParticipationCreate, VideoConfirmation
 from app.modules.review import service as review_service
-from app.modules.review.models import StaffMember
+from app.modules.review.models import AdminAuditEntry, StaffMember
 from app.scripts import review
 from tests.challenges.factories import build_challenge
 from tests.participations.support import WEDNESDAY, add_profile, new_key
@@ -88,6 +88,12 @@ def test_grant_and_revoke(cli_db: sessionmaker[Session]) -> None:
 
     with cli_db() as session:
         assert session.get(StaffMember, staff_id) is None
+        trail = session.scalars(
+            select(AdminAuditEntry.action)
+            .where(AdminAuditEntry.target_user_id == staff_id)
+            .order_by(AdminAuditEntry.created_at)
+        ).all()
+        assert trail == ["staff_granted", "staff_revoked"]  # ADR 0012: cambios de rol auditados
 
 
 def test_grant_requires_a_profile(cli_db: sessionmaker[Session]) -> None:

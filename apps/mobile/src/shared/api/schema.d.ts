@@ -13,7 +13,7 @@ export interface paths {
     };
     /**
      * Cola de intentos por validar
-     * @description Intentos pendientes, los más antiguos primero, con un enlace firmado de 10 min para ver el vídeo. Solo personal revisor.
+     * @description Intentos pendientes, los más antiguos primero, con un enlace firmado de 10 min para ver el vídeo y los criterios de validación del reto. No incluye los tuyos. Solo personal revisor; queda en la auditoría qué vídeos se han firmado.
      */
     get: operations['list_pending_attempts'];
     put?: never;
@@ -58,6 +58,46 @@ export interface paths {
      * @description Acepta el resultado declarado o uno corregido (`value`) y recalcula el mejor resultado de la participación. Definitivo; repetir la misma decisión es idempotente.
      */
     post: operations['validate_attempt'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Tu perfil de revisor
+     * @description Quién eres en el panel y con qué rol. 403 `staff_only` si no eres personal; 403 `mfa_required` si tu sesión no tiene segundo factor.
+     */
+    get: operations['get_staff_me'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/reviews': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Decisiones recientes
+     * @description Las tuyas; un admin ve las de todo el personal. Las más recientes primero.
+     */
+    get: operations['list_reviews'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2221,6 +2261,16 @@ export interface components {
        * Format: uuid
        */
       attempt_id: string;
+      /**
+       * Better
+       * @description `higher` o `lower`: qué resultado es mejor
+       */
+      better: string;
+      /**
+       * Challenge Id
+       * Format: uuid
+       */
+      challenge_id: string;
       /** Challenge Title */
       challenge_title: string;
       /**
@@ -2240,10 +2290,17 @@ export interface components {
        */
       participation_id: string;
       /**
+       * Scoring
+       * @description Qué cuenta en el reto
+       */
+      scoring: string | null;
+      /**
        * Submitted At
        * Format: date-time
        */
       submitted_at: string;
+      /** Time Limit Seconds */
+      time_limit_seconds: number | null;
       /** Unit Label */
       unit_label: string | null;
       /**
@@ -2251,6 +2308,11 @@ export interface components {
        * @description Del autor; nada más de su perfil
        */
       username: string;
+      /**
+       * Validation
+       * @description Cómo debe grabarse para validarlo
+       */
+      validation: string | null;
       /**
        * Video Duration Ms
        * @description Duración declarada por la app
@@ -2437,10 +2499,62 @@ export interface components {
        */
       reason: string;
     };
+    /** ReviewHistory */
+    ReviewHistory: {
+      /** Items */
+      items: components['schemas']['ReviewHistoryItem'][];
+    };
+    /** ReviewHistoryItem */
+    ReviewHistoryItem: {
+      /**
+       * Attempt Id
+       * Format: uuid
+       */
+      attempt_id: string;
+      /** Challenge Title */
+      challenge_title: string;
+      /** Declared Value */
+      declared_value: number;
+      /** Metric Kind */
+      metric_kind: string;
+      /** Mode */
+      mode: string;
+      /** Rejection Reason */
+      rejection_reason: string | null;
+      /**
+       * Reviewed At
+       * Format: date-time
+       */
+      reviewed_at: string;
+      /**
+       * Reviewer Username
+       * @description Nulo si el revisor borró su cuenta
+       */
+      reviewer_username: string | null;
+      /** Unit Label */
+      unit_label: string | null;
+      /**
+       * Username
+       * @description Autor del intento
+       */
+      username: string;
+      /** Validated Value */
+      validated_value: number | null;
+      /**
+       * Validation Status
+       * @enum {string}
+       */
+      validation_status: 'validated' | 'rejected';
+    };
     /** ReviewQueue */
     ReviewQueue: {
       /** Items */
       items: components['schemas']['PendingAttempt'][];
+      /**
+       * Total Pending
+       * @description Pendientes con los filtros aplicados
+       */
+      total_pending: number;
     };
     /** ReviewResult */
     ReviewResult: {
@@ -2519,6 +2633,26 @@ export interface components {
        * @description `open` (en juego), `validating` (día de margen) o `closed` (congelada). Puede crecer.
        */
       status: string;
+    };
+    /**
+     * StaffProfile
+     * @description Quién está en el panel y con qué rol (ADR 0012).
+     */
+    StaffProfile: {
+      /** Display Name */
+      display_name: string;
+      /**
+       * Role
+       * @enum {string}
+       */
+      role: 'validator' | 'admin';
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+      /** Username */
+      username: string;
     };
     /** UnreadCount */
     UnreadCount: {
@@ -2694,6 +2828,8 @@ export interface operations {
     parameters: {
       query?: {
         limit?: number;
+        challenge_id?: string | null;
+        mode?: ('league' | 'free') | null;
       };
       header?: never;
       path?: never;
@@ -2728,13 +2864,22 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse'];
         };
       };
-      /** @description Validation Error */
+      /** @description Datos no válidos */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['HTTPValidationError'];
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Demasiadas peticiones */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
         };
       };
       /** @description Error inesperado */
@@ -2817,6 +2962,15 @@ export interface operations {
           'application/json': components['schemas']['ErrorResponse'];
         };
       };
+      /** @description Demasiadas peticiones */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
       /** @description Error inesperado */
       500: {
         headers: {
@@ -2890,6 +3044,138 @@ export interface operations {
       };
       /** @description Datos no válidos */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Demasiadas peticiones */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  get_staff_me: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StaffProfile'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin permiso */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Demasiadas peticiones */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Error inesperado */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_reviews: {
+    parameters: {
+      query?: {
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReviewHistory'];
+        };
+      };
+      /** @description Sin sesión o sesión no válida */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Sin permiso */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+      /** @description Demasiadas peticiones */
+      429: {
         headers: {
           [name: string]: unknown;
         };

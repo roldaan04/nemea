@@ -3,6 +3,8 @@
 - La firma se comprueba con las claves públicas del JWKS del proyecto (claves asimétricas).
   Solo se aceptan ES256 y RS256: nunca HS256 (secreto compartido) ni `none`.
 - Se comprueban `iss`, `aud`, `exp`, `iat`, `sub` (UUID) y `role == "authenticated"`.
+- `aal` (nivel de autenticación de Supabase: `aal1` contraseña, `aal2` con segundo factor) se
+  conserva para que los endpoints sensibles (panel de revisión, ADR 0012) exijan MFA.
 - El JWKS se cachea como mucho 10 min (lo que cachea el edge de Supabase) para no romper la
   rotación de claves. Un `kid` desconocido provoca una nueva descarga, limitada para que un
   token inventado no pueda forzar peticiones continuas a Supabase.
@@ -74,6 +76,12 @@ class AuthenticatedUser:
 
     id: uuid.UUID
     email: str | None
+    aal: str | None = None
+
+    @property
+    def has_mfa(self) -> bool:
+        """La sesión se abrió con segundo factor (TOTP) además de la contraseña."""
+        return self.aal == "aal2"
 
 
 def http_jwks_fetcher(
@@ -243,7 +251,12 @@ class TokenVerifier:
         except ValueError as exc:
             raise InvalidTokenError("invalid_sub") from exc
         email = claims.get("email")
-        return AuthenticatedUser(id=user_id, email=email if isinstance(email, str) else None)
+        aal = claims.get("aal")
+        return AuthenticatedUser(
+            id=user_id,
+            email=email if isinstance(email, str) else None,
+            aal=aal if isinstance(aal, str) else None,
+        )
 
 
 # auto_error=False: devolvemos nuestro propio error con el contrato {code, message, details}.

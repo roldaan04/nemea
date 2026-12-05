@@ -8,7 +8,7 @@ import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Protocol
 
 import jwt
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
@@ -18,7 +18,11 @@ TEST_SUPABASE_URL = "https://nemea-test.supabase.co"
 TEST_ISSUER = f"{TEST_SUPABASE_URL}/auth/v1"
 TEST_AUDIENCE = "authenticated"
 
-AuthHeaders = Callable[[uuid.UUID], dict[str, str]]
+
+class AuthHeaders(Protocol):
+    """Cabeceras `Authorization` para un usuario; `aal="aal2"` = sesión con segundo factor."""
+
+    def __call__(self, user_id: uuid.UUID, *, aal: str = "aal1") -> dict[str, str]: ...
 
 
 @dataclass
@@ -76,6 +80,7 @@ def make_token(
         "exp": now + lifetime_seconds,
         "session_id": str(uuid.uuid4()),
         "is_anonymous": False,
+        "aal": "aal1",
     }
     claims.update(claim_overrides)
     claims = {name: value for name, value in claims.items() if value is not None}
