@@ -96,6 +96,7 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 ### Detalle del ranking y perfil de jugador (2026-12-05, ADR 0011)
 - [x] `GET /rankings/challenges/{id}?week=`: ranking por reto y semana de Liga con la mejor marca validada y los puntos (mismo grupo que R21).
 - [x] `GET /players/{id}` y `/players/by-username/{username}`: perfil de cualquier jugador con desglose de puntos del mes (suma = total, R18), puesto, récords y, solo para su círculo, lo que juega esta semana. `/friends/{id}` queda *deprecated*.
+- [x] Ranking mensual con «Tu temporada» (distancia al de delante, huecos de Liga) y «Líderes de la semana» (`GET /rankings/challenges/leaders`).
 - [x] Móvil: pestaña «Por reto», perfiles desde rankings y grupos, «Mis retos» con marca, puesto y puntos, y «Tus puntos del mes» en Perfil.
 - [ ] Revisión en dispositivo (Expo Go).
 - [ ] Revisión legal de marcas públicas con menores (#15) antes de publicar.

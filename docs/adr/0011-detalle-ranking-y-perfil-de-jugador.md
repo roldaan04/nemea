@@ -44,7 +44,14 @@ amigo (`GET /friends/{id}`).
    - `season_rank`: puesto congelado si la temporada está cerrada; si está viva,
      1 + jugadores con más puntos.
    - `in_play` y `records`.
-5. **`GET /friends/{user_id}` queda `deprecated`** pero se mantiene, porque las apps instaladas
+5. **Ranking mensual menos vacío** (añadido el mismo día tras revisarlo en el móvil):
+   - `RankingResponse.ahead`: quien va justo por delante de ti (aunque no esté en el top
+     recibido). Lo calcula la API (`row_ahead`) también en amigos y grupos. Campo opcional: no
+     rompe clientes.
+   - `GET /rankings/challenges/leaders?week=`: para cada reto de Liga publicado, quién va primero
+     (empatados incluidos), cuántos tienen marca y tu fila. Una consulta para toda la semana;
+     incluye los retos sin marcas para invitar a estrenarlos.
+6. **`GET /friends/{user_id}` queda `deprecated`** pero se mantiene, porque las apps instaladas
    lo usan. Se retirará cuando ninguna versión soportada lo llame.
 
 ### Móvil
@@ -52,6 +59,10 @@ amigo (`GET /friends/{id}`).
 - Ranking: cuarta pestaña **«Por reto»** (selector de retos de Liga + semana ←/→). Cada fila
   muestra la marca y los puntos (`+110 pts`). Todas las filas, el podio y tu fila fija abren el
   perfil (`/players/[username]`).
+- Ranking mensual: bajo el podio, **«Tu temporada»** (puesto, puntos, «Te faltan 100 pts para
+  alcanzar a X (1.º)» y huecos de Liga de la semana con «Jugar reto de Liga» →
+  `/challenges?tab=league`) y **«Líderes de la semana»** (carrusel por reto; tocar uno abre
+  «Por reto» con ese reto). Luego, «Clasificación».
 - Grupo: el ranking del grupo y la lista de miembros abren el perfil.
 - Perfil de jugador (`PlayerProfileScreen`, sustituye a `FriendProfileScreen`): nivel, puntos y
   puesto del mes, «Puntos» (de dónde salen: cada fila abre el reto), «En juego esta semana»
