@@ -85,7 +85,7 @@ describe('PlayerProfileScreen', () => {
     given({ data: playerProfile() });
     await render(<PlayerProfileScreen />);
 
-    expect(screen.getByText('De dónde salen sus puntos')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Puntos' })).toBeOnTheScreen();
     const row = screen.getByRole('button', { name: /^Sentadillas en 1 min, Esta semana/ });
     expect(row).toHaveAccessibleName(/42.sentadillas, 2\.º de 5, 110 puntos/);
     await u.press(row);
@@ -115,7 +115,7 @@ describe('PlayerProfileScreen', () => {
     });
     await render(<PlayerProfileScreen />);
 
-    expect(screen.getByText('De dónde salen sus puntos')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Puntos' })).toBeOnTheScreen();
     expect(screen.queryByText('En juego esta semana')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Bloquear' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Quitar amigo' })).toBeNull();
@@ -133,7 +133,7 @@ describe('PlayerProfileScreen', () => {
     given({ data: playerProfile({ relationship: 'me', season_scores: [] }) });
     await render(<PlayerProfileScreen />);
 
-    expect(screen.getByText('De dónde salen tus puntos')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Puntos' })).toBeOnTheScreen();
     expect(screen.getByText(/Este mes aún no has puntuado/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Bloquear' })).toBeNull();
   });

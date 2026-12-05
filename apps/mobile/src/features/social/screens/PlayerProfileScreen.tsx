@@ -126,7 +126,7 @@ export function PlayerProfileScreen() {
         />
       </View>
 
-      <SectionHeader title={isMe ? 'De dónde salen tus puntos' : 'De dónde salen sus puntos'} />
+      <SectionHeader title="Puntos" />
       <ScoreBreakdown
         items={data.season_scores}
         currentWeek={data.league_week_start}

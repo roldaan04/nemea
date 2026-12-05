@@ -54,7 +54,7 @@ amigo (`GET /friends/{id}`).
   perfil (`/players/[username]`).
 - Grupo: el ranking del grupo y la lista de miembros abren el perfil.
 - Perfil de jugador (`PlayerProfileScreen`, sustituye a `FriendProfileScreen`): nivel, puntos y
-  puesto del mes, «De dónde salen sus puntos» (cada fila abre el reto), «En juego esta semana»
+  puesto del mes, «Puntos» (de dónde salen: cada fila abre el reto), «En juego esta semana»
   (solo círculo) y récords.
 - Mis retos: cada tarjeta muestra la marca validada, «2.º de 5 · +110 pts» y
   «te quedan N intentos · N por validar».
