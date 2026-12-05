@@ -74,6 +74,7 @@ uv run python -m app.scripts.review pending                      # cola de inten
 uv run python -m app.scripts.close_seasons                       # cierra temporadas congeladas (Fase 5, idempotente)
 uv run python -m app.scripts.settle_weeks                        # cierre semanal: diamantes y XP por puesto (ADR 0009, idempotente)
 uv run python -m app.scripts.send_notifications                  # reintenta avisos push pendientes (Fase 7, idempotente)
+uv run python -m app.scripts.send_reminders                      # recordatorio de Liga del sábado 18:00 (#31, idempotente)
 uv run uvicorn app.main:create_app --factory --reload            # http://localhost:8000/docs
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
 uv run python -m app.scripts.export_openapi                     # tras cambiar un endpoint

@@ -108,6 +108,15 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [ ] Desplegar el panel (Fase 9) en un host que sirva el `_headers` generado y con su origen en `CORS_ORIGINS`.
 - [ ] Limitador de peticiones compartido (hoy en memoria, una sola instancia) antes de escalar la API.
 
+### Guía, historial y preferencias de avisos (2026-12-05, ADR 0013)
+- [x] `GET /rules` y guía «Cómo funciona» en Perfil, con enlaces desde la Liga y guía de primera vez en Inicio.
+- [x] Historial de temporadas y racha de semanas de Liga en el perfil de jugador y en «Tu temporada».
+- [x] Avisos de intento validado / no validado, recordatorio de Liga del sábado y logro desbloqueado.
+- [x] Preferencias de push por categoría y horas de silencio (`/me/notification-preferences`, migración 0013) y pantalla «Avisos».
+- [ ] Aplicar las migraciones 0012 y 0013 en Supabase.
+- [ ] Programar en cron `send_reminders` (cada hora o el sábado a las 18:00) junto a `send_notifications`, `settle_weeks` y `close_seasons`.
+- [ ] Revisión en dispositivo (Expo Go para la guía y «Avisos»; build de EAS para el push).
+
 ## Fase 8 · Monetización
 - [ ] IAP de monedas y suscripción Premium con verificación en servidor (tras la revisión legal #18).
 - [ ] Anuncios entre intentos (Free) con consentimiento (UMP/ATT). Tienda de cosméticos. Tienda de diamantes "Próximamente".
