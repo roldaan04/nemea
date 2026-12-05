@@ -7,7 +7,9 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 25. Revisión del contenido del catálogo antes de producción: reglas, qué cuenta, fin del intento, validación, técnica, calentamiento y seguridad de cada reto (`apps/api/app/modules/challenges/seed_data.py`, provisionales y aceptados para desarrollo el 2026-11-06).
 
 ## Validación
-11. **Provisional (2026-12-02, ADR 0005):** validación manual por personal revisor; la detección automática queda como aspiración futura. Pendiente: ¿qué retos no son validables solo con vídeo (p. ej. 100 metros, #11 original)?
+11. **Provisional (2026-12-02, ADR 0005):** validación manual por personal revisor; la detección automática queda como aspiración futura.
+    - **Decidido por ahora (2026-12-05):** los retos que no se pueden validar solo con vídeo (100 metros y similares, con tiempo o distancia que el vídeo no mide bien) se quedan como «Solo libre».
+    - **Idea futura, por profundizar:** aceptar como prueba el vídeo **más** una captura o export de una app de GPS tipo Strava (tiempo, distancia, ritmo). Antes de hacerlo hay que decidir qué apps se aceptan, cómo se verifica que la captura es del mismo esfuerzo y qué pasa con la privacidad de los datos de ubicación.
 12. **Provisional (2026-12-02, ADR 0005):** sin plazo máximo de validación; el usuario ve «Pendiente de validar», «Validado» o «Rechazado: motivo». Los puntos tras cerrar una temporada ya están decididos (ver «Decidido», 2026-12-03).
 13. **Provisional (2026-12-02, ADR 0005):** los vídeos se conservan mientras exista la cuenta (también los rechazados) y solo los ven los revisores con enlaces de 10 min; se borran todos al borrar la cuenta. Pendiente: plazo de retención definitivo (asesoría legal) y si se podrán compartir con amigos.
 
@@ -27,7 +29,6 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 29. **Marca y convenciones** (M11): el término `nemea` está fijo en `apps/api/app/modules/profiles/reserved.py`, fuera de `brand.ts` (renombrar la marca cuesta dos cambios, no uno). El commit `b0f54b4` está en español, contra la convención.
 30. **Perfiles huérfanos tras un borrado incompleto o desde el panel de Supabase** (ADR 0002 §5): el perfil queda en la BD sin usuario en Auth. **Resuelto en parte (2026-12-03):** su username se libera solo cuando alguien lo pide (el perfil huérfano se borra entonces). Sigue pendiente una limpieza global (manual o job) para los huérfanos cuyo nombre nadie pide: siguen apareciendo en los rankings. Mientras tanto, borra las cuentas de prueba desde la app («Eliminar cuenta»), no desde el panel de Supabase.
 
-31. **Preferencias de avisos** (Fase 7): hoy todos los tipos de aviso van al feed y, con permiso, por push. Falta decidir si se pueden silenciar por tipo y si hay horas de silencio (p. ej. 22:00–9:00 en hora de Madrid) antes de abrir la app al público.
 
 32. **Tope semanal de diamantes en Libre** (ADR 0009): 200 por persona y semana, provisional. Ajustar con datos reales; decidir también si la recuperación de monedas semanales tiene tope (una cuenta inactiva acumula 450/semana: posible incentivo a granjas de cuentas cuando haya canje).
 
@@ -68,7 +69,9 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 - **#27 · Monedero sin uso (2026-12-03):** resuelto; `BalancePill` vuelve a Inicio con datos reales.
 - **Social (2026-12-03, ADR 0008):** amistad mutua con solicitud, por `@usuario` exacto (sin buscador) o enlace de invitación. Un amigo ve puntos, nivel y récords validados, nunca vídeos. Se puede quitar y bloquear.
 - **Grupos privados (2026-12-03):** cualquiera crea hasta 3, de hasta 50 miembros; se entra por enlace o código; el dueño expulsa y regenera el código; ranking mensual e histórico. Sin chat (#15).
-- **Avisos (2026-12-03):** feed en la app + push de Expo (solicitudes, altas en grupo, «te han superado», récord batido). Preferencias y horas de silencio, pendientes (#31).
+- **Avisos (2026-12-03):** feed en la app + push de Expo (solicitudes, altas en grupo, «te han superado», récord batido).
+- **#31 · Preferencias de avisos (2026-12-05):** el usuario silencia el push por categoría (social, validaciones, recordatorios, ranking, logros) y tiene horas de silencio de 22:00 a 9:00 en hora de Madrid, activables. En silencio, el push se aplaza a las 9:00; el feed recibe siempre todo.
+- **Panel de revisión (2026-12-05, ADR 0012):** web propia (`apps/admin`) sobre la misma API, con 2FA obligatorio (TOTP), auditoría inmutable y sesión que caduca por inactividad.
 - **Social, corrección (2026-12-03, ADR 0009):** se ve el perfil de quien te pide amistad (para decidir); cualquier miembro invita a amigos a un grupo ya creado (aviso con «Unirme», uno por persona y código).
 - **Subida de nivel (2026-12-03):** una sola celebración con el salto entero y la XP ganada.
 - **Visibilidad del ranking y perfiles (2026-12-05, ADR 0011):** mixta. Cualquiera ve retos de Liga puntuados, mejor marca validada, puesto, puntos y récords de cualquier jugador; lo que juega esta semana, solo amigos y compañeros de grupo. Perfil ajeno de solo lectura. Ranking por reto = reto + semana de Liga. Afecta a #15 (menores): revisar antes de publicar.

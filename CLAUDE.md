@@ -16,7 +16,7 @@ Actúas como **Senior Software Engineer y Software Architect**. El objetivo es c
 - `apps/mobile`: Expo + React Native + TypeScript strict + Expo Router. TanStack Query (estado remoto), Zustand (solo estado local transversal).
 - `apps/api`: FastAPI + Python 3.12 + SQLAlchemy 2 + Alembic + pytest + Ruff.
 - PostgreSQL en Supabase. Supabase Auth emite JWT; la API los valida (JWKS, issuer, audience, exp). Storage privado para vídeos.
-- `apps/admin`: futuro (React + TS), consume la MISMA API.
+- `apps/admin`: panel de revisión web (Vite + React + TS strict + TanStack Query), consume la MISMA API. 2FA obligatorio y CSP estricta (ADR 0012).
 - Logos y assets de marca: `docs/brand/logos/` (pack maestro) → `apps/mobile/assets/brand/` (subconjunto que usa la app, en kebab-case).
 
 ## Skills del proyecto (obligatorias)
@@ -77,10 +77,17 @@ uv run python -m app.scripts.send_notifications                  # reintenta avi
 uv run uvicorn app.main:create_app --factory --reload            # http://localhost:8000/docs
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
 uv run python -m app.scripts.export_openapi                     # tras cambiar un endpoint
+
+# Panel de revisión (desde apps/admin; .env a partir de .env.example, solo claves públicas)
+npm install
+npm run dev                         # http://localhost:5173 (añade el origen a CORS_ORIGINS de la API)
+npm run lint && npm run typecheck && npm test
+npm run api:types                   # regenera el cliente tipado desde ../api/openapi.json
+npm run build && npm run check:secrets
 ```
 
-Contrato API ↔ móvil: si cambias un endpoint, exporta el OpenAPI (API) y ejecuta `npm run api:types`
-(móvil). CI falla si alguno de los dos está desfasado.
+Contrato API ↔ clientes: si cambias un endpoint, exporta el OpenAPI (API) y ejecuta `npm run api:types`
+en el móvil y, si toca `/admin/*`, en el panel. CI falla si alguno está desfasado.
 
 ## Definición de "hecho"
 - Checklist de `ingenieria-calidad` superada.

@@ -101,10 +101,17 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [ ] Revisión en dispositivo (Expo Go).
 - [ ] Revisión legal de marcas públicas con menores (#15) antes de publicar.
 
+### Panel de revisión web (2026-12-05, ADR 0012, adelantado de la Fase 9)
+- [x] API: 2FA obligatorio (`aal2`) en `/admin/*`, límites de peticiones, `no-store`, CORS estricto, auditoría inmutable (`admin_audit_log`, migración 0012), `GET /admin/me`, `GET /admin/reviews` y filtros en la cola (sin intentos propios).
+- [x] `apps/admin` (Vite + React): login, alta y verificación del 2FA, cola con filtros, revisión con vídeo y criterios, corrección del valor, rechazo con motivos, historial y atajos de teclado. CSP estricta, sesión en `sessionStorage` y cierre por inactividad.
+- [ ] Activar el MFA TOTP en Supabase, aplicar la migración 0012 y probar el panel con Supabase real (guiado).
+- [ ] Desplegar el panel (Fase 9) en un host que sirva el `_headers` generado y con su origen en `CORS_ORIGINS`.
+- [ ] Limitador de peticiones compartido (hoy en memoria, una sola instancia) antes de escalar la API.
+
 ## Fase 8 · Monetización
 - [ ] IAP de monedas y suscripción Premium con verificación en servidor (tras la revisión legal #18).
 - [ ] Anuncios entre intentos (Free) con consentimiento (UMP/ATT). Tienda de cosméticos. Tienda de diamantes "Próximamente".
 
 ## Fase 9 · Admin web y lanzamiento
-- [ ] `apps/admin`: validación de vídeos, gestión de retos y temporadas, moderación.
+- [ ] `apps/admin`: gestión de retos y temporadas, moderación (la validación de vídeos ya está, ver arriba).
 - [ ] Privacidad/RGPD, términos, analítica, crash reporting, builds EAS y fichas de tienda.
