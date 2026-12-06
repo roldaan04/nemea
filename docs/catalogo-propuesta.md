@@ -26,12 +26,8 @@ coste ni diamantes): se ajustarán con datos reales.
 
 ## Triples seguidos
 
-- **T1 · Distancia fija.** Las pistas tienen líneas de 3 distintas (FIBA 6,75 m, NBA 7,24 m,
-  colegios a veces menos), así que hoy no todos tiran desde la misma distancia. Propuesta: «Línea
-  FIBA (6,75 m) o más lejos. Si tu pista no la tiene, o está más cerca, marca 6,75 m desde el centro
-  del aro proyectado en el suelo.»
-- **T2 · Balón.** Hoy no se dice. Propuesta: «Balón de talla 7 o 6.» No se puede comprobar bien
-  en vídeo, así que es una norma de juego limpio, no de validación. Alternativa: talla libre.
+- **T1 · Distancia fija.** Linea de triple da igual la cancha (no especificar al usuario, simplemente que sean triples y ya)
+- **T2 · Balón.** Talla libre.
 - **T3 · Lanzamientos en suspensión.** Propuesta: aclarar que al aterrizar puedes pisar la línea o
   la zona; lo que cuenta es dónde están los pies **al despegar**. Así se evita rechazar triples
   buenos.
@@ -61,21 +57,17 @@ coste ni diamantes): se ajustarán con datos reales.
 
 ## Dominadas
 
-- **M1 · Barbilla por encima.** Propuesta: «La barbilla supera la barra con la cabeza en posición
-  natural; estirar el cuello hacia arriba no vale.»
+- **M1 · Barbilla por encima.** Barbilla por encima y ya
 - **M2 · Sin ayudas.** Propuesta: «Sin lastre, bandas elásticas ni ganchos o correas de agarre.
   Puedes usar magnesio y guantes normales.»
-- Sin cambios: se empieza con los brazos totalmente estirados, sin kipping, y el intento termina
-  tras 5 s sin repetición o al soltar la barra.
+- Sin cambios: se empieza con los brazos totalmente estirados, sin kipping, y el intento termina al soltar la barra.
 
 ## Flexiones 1 minuto
 
 - **F1 · Inicio del minuto.** Ya dice que empieza con la primera flexión. Propuesta: añadir «Si
   puedes, ten un cronómetro visible en el vídeo; si no, el revisor cuenta los 60 s desde la
   primera bajada.»
-- **F2 · Pecho.** Hoy, si el pecho toca el suelo, el intento termina. Es duro para rozar el suelo
-  sin querer. Propuesta: «Rozar el suelo con el pecho no termina el intento; apoyarse o descansar
-  abajo, sí.»
+- **F2 · Pecho.** Puedes parar de hacer las flexiones, son las maximas que metas en 60s, tu ves como te gestionas
 - Sin cambios: codos a 90° como mínimo, cuerpo recto y descanso solo arriba.
 
 ## Precisión → «Tiros libres seguidos» (Liga)
