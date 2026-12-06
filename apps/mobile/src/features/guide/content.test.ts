@@ -13,6 +13,15 @@ describe('guideSections', () => {
     expect(guideSections(rules).map((section) => section.key)).toEqual([...GUIDE_SECTION_KEYS]);
   });
 
+  it('deja XP, niveles y logros para el final', () => {
+    expect(GUIDE_SECTION_KEYS.slice(-2)).toEqual(['xp', 'achievements']);
+  });
+
+  it('habla de la hora de España, no de Madrid', () => {
+    expect(text('league')).toContain('(hora de España)');
+    expect(text('league')).not.toContain('Madrid');
+  });
+
   it('usa las cifras de la API, sin huecos ni NaN', () => {
     const all = guideSections(rules)
       .flatMap((section) => [section.title, ...section.paragraphs])

@@ -5,17 +5,18 @@ import { formatNumber, NBSP, pluralize } from '@/shared/util/format';
 
 import type { GameRules, PercentBand } from './types';
 
+/** Orden de lectura: primero cómo se compite; XP, niveles y logros, al final (lo secundario). */
 export const GUIDE_SECTION_KEYS = [
   'about',
   'league',
   'attempts',
   'ranking',
-  'xp',
-  'achievements',
   'coins',
   'diamonds',
   'premium',
   'social',
+  'xp',
+  'achievements',
 ] as const;
 export type GuideSectionKey = (typeof GUIDE_SECTION_KEYS)[number];
 
@@ -44,7 +45,7 @@ export function guideSections(rules: GameRules): GuideSection[] {
   const { league, scoring, season, coins, diamonds, xp } = rules;
   const slots = pluralize(league.slots_per_week, 'reto', 'retos');
   const xpUnit = (value: number) => `${formatNumber(value)}${NBSP}XP`;
-  const zone = league.timezone === 'Europe/Madrid' ? 'hora de Madrid' : league.timezone;
+  const zone = league.timezone === 'Europe/Madrid' ? 'hora de España' : league.timezone;
   const levels = xp.level_thresholds
     .slice(1, 5)
     .map((value, index) => `nivel ${index + 2}: ${xpUnit(value)}`)
@@ -96,24 +97,6 @@ export function guideSections(rules: GameRules): GuideSection[] {
       ],
     },
     {
-      key: 'xp',
-      title: 'XP y niveles',
-      icon: 'xp',
-      tint: 'xp',
-      paragraphs: [
-        `Cada reto con un intento validado te da ${xpUnit(xp.base)}, en Liga o Libre. En Liga, además, por puesto: ${xp.league_podium.map(xpUnit).join(', ')} al podio y ${bandList(xp.league_bands, xpUnit)}.`,
-        `Al cerrar la temporada: ${xpUnit(season.end_xp_first)} al campeón, ${xpUnit(season.end_xp_podium)} al podio, ${bandList(season.end_xp_bands, xpUnit)} y ${xpUnit(season.end_xp_rest)} al resto.`,
-        `Tu nivel nunca baja ni se reinicia: ${levels}…`,
-      ],
-    },
-    {
-      key: 'achievements',
-      title: 'Logros',
-      icon: 'achievement',
-      tint: 'xp',
-      paragraphs: ['Se ganan una sola vez y no se pierden. Cada uno da XP.'],
-    },
-    {
       key: 'coins',
       title: 'Monedas',
       icon: 'coins',
@@ -157,6 +140,24 @@ export function guideSections(rules: GameRules): GuideSection[] {
         'Añade amigos para ver su ranking y lo que juegan esta semana. Crea o únete a grupos privados con su propia clasificación, con los mismos puntos de Liga.',
         'Te avisamos cuando te superan, cuando validan tus intentos y cuando te quedan retos de Liga por jugar. Puedes elegir qué avisos recibir en «Avisos».',
       ],
+    },
+    {
+      key: 'xp',
+      title: 'XP y niveles',
+      icon: 'xp',
+      tint: 'xp',
+      paragraphs: [
+        `Cada reto con un intento validado te da ${xpUnit(xp.base)}, en Liga o Libre. En Liga, además, por puesto: ${xp.league_podium.map(xpUnit).join(', ')} al podio y ${bandList(xp.league_bands, xpUnit)}.`,
+        `Al cerrar la temporada: ${xpUnit(season.end_xp_first)} al campeón, ${xpUnit(season.end_xp_podium)} al podio, ${bandList(season.end_xp_bands, xpUnit)} y ${xpUnit(season.end_xp_rest)} al resto.`,
+        `Tu nivel nunca baja ni se reinicia: ${levels}…`,
+      ],
+    },
+    {
+      key: 'achievements',
+      title: 'Logros',
+      icon: 'achievement',
+      tint: 'xp',
+      paragraphs: ['Se ganan una sola vez y no se pierden. Cada uno da XP.'],
     },
   ];
 }
