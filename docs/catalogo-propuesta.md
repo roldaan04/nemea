@@ -1,6 +1,9 @@
-# Propuesta de catálogo v2 (borrador para aprobar)
+# Catálogo v2
 
-- **Estado:** propuesta, pendiente de tu aprobación (decisiones-pendientes #24 y #25).
+- **Estado:** **aprobado el 2026-12-06** con los cambios anotados abajo (T1, T2, M1, Dominadas y
+  F2) y aplicado en `seed_data.py`. P2 (alternativa) descartada; O1 y O2 aplazados hasta tener
+  datos de uso. Precisión queda como borrador oculto (la BD no deja archivar un reto sin
+  contenido). Cierra decisiones-pendientes #24 y #25.
 - **Fecha:** 2026-12-05
 - **Fuente actual:** `apps/api/app/modules/challenges/seed_data.py` (catálogo provisional del 2026-11-06).
 

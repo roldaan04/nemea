@@ -27,7 +27,8 @@ Marca `[x]` al completar. Cada fase termina con lint, typecheck y tests en verde
 - [x] Móvil: tipos generados, `useInfiniteQuery`, catálogo con pestañas Todos / Liga / Libres / Mis retos, detalle (Descripción · Técnica, CTA desactivado hasta la Fase 3) e Inicio con destacados y recomendados reales.
 - [x] Fotos con licencia de Pexels en `docs/brand/fotos/` (fuera del bundle).
 - [ ] Subir las fotos al bucket público `challenge-media` (manual, panel de Supabase).
-- [ ] Revisión del contenido del catálogo (decisiones-pendientes #25) y definición de Precisión (#24).
+- [x] Revisión del contenido del catálogo (#25) y definición de Precisión (#24): catálogo v2 aprobado el 2026-12-06 (`docs/catalogo-propuesta.md`). «Tiros libres seguidos» sustituye a Precisión.
+- [ ] Subir `challenges/tiros-libres-seguidos.jpg` al bucket `challenge-media` y ejecutar `seed_challenges` en cada BD.
 - [x] Auditoría independiente de las Fases 0–2 y correcciones (2026-11-08): lock por usuario en el
   borrado de cuenta, caché del JWKS ante caídas, cursor con rango validado, logs sin datos
   personales y con `user_id`, `/openapi.json` oculto en producción, pantallas que no se pierden

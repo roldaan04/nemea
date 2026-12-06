@@ -3,8 +3,6 @@
 Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de asumir. Cuando se decida, muévelo a "Decidido" con fecha.
 
 ## Producto y reglas
-24. Reto «Precisión»: disciplina, métrica (evitar techos bajos tipo «aciertos de 10», que generan muchos empates) y reglas. Sembrado como borrador no visible hasta que se defina.
-25. Revisión del contenido del catálogo antes de producción: reglas, qué cuenta, fin del intento, validación, técnica, calentamiento y seguridad de cada reto (`apps/api/app/modules/challenges/seed_data.py`, provisionales y aceptados para desarrollo el 2026-11-06).
 
 ## Validación
 11. **Provisional (2026-12-02, ADR 0005):** validación manual por personal revisor; la detección automática queda como aspiración futura.
@@ -70,6 +68,7 @@ Claude Code: si una tarea depende de algo de esta lista, **pregunta** antes de a
 - **Social (2026-12-03, ADR 0008):** amistad mutua con solicitud, por `@usuario` exacto (sin buscador) o enlace de invitación. Un amigo ve puntos, nivel y récords validados, nunca vídeos. Se puede quitar y bloquear.
 - **Grupos privados (2026-12-03):** cualquiera crea hasta 3, de hasta 50 miembros; se entra por enlace o código; el dueño expulsa y regenera el código; ranking mensual e histórico. Sin chat (#15).
 - **Avisos (2026-12-03):** feed en la app + push de Expo (solicitudes, altas en grupo, «te han superado», récord batido).
+- **#24 y #25 · Catálogo v2 (2026-12-06):** aprobado (`docs/catalogo-propuesta.md`). «Precisión» se sustituye por «Tiros libres seguidos» (Liga, techo alto); reglas aclaradas: Triples (cualquier línea de 3, talla libre, cuentan los pies al despegar), Dominio de balón (cualquier superficie; 10 min es la marca máxima), 100 metros (Solo libre; el revisor mide el tiempo a la décima), Dominadas (barbilla por encima, sin lastre ni ayudas, sin límite de 5 s) y Flexiones (paras cuando quieras; cuentan las válidas del minuto). Cifras sin cambios. «Plancha máxima» y «Comba 1 minuto», aplazados.
 - **#31 · Preferencias de avisos (2026-12-05):** el usuario silencia el push por categoría (social, validaciones, recordatorios, ranking, logros) y tiene horas de silencio de 22:00 a 9:00 en hora de Madrid, activables. En silencio, el push se aplaza a las 9:00; el feed recibe siempre todo. Avisos nuevos: intento validado (con puesto y puntos), no validado (con motivo), recordatorio de Liga el sábado a las 18:00 si quedan huecos y logro desbloqueado. Implementado en ADR 0013.
 - **Panel de revisión (2026-12-05, ADR 0012):** web propia (`apps/admin`) sobre la misma API, con 2FA obligatorio (TOTP), auditoría inmutable y sesión que caduca por inactividad.
 - **Social, corrección (2026-12-03, ADR 0009):** se ve el perfil de quien te pide amistad (para decidir); cualquier miembro invita a amigos a un grupo ya creado (aviso con «Unirme», uno por persona y código).
