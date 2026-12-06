@@ -2,12 +2,13 @@
 
 `app.scripts.seed_challenges` lo sincroniza con la BD de la API por `slug`.
 
-ESTADO DEL CONTENIDO: provisional (Fase 2, 2026-11-06).
-- Cifras (intentos, coste y diamantes): valores provisionales confirmados por producto.
-- Textos de reglas, técnica, validación, calentamiento y seguridad: borrador pendiente de revisión
-  antes de publicar en producción. No son texto legal: el aviso de salud de los Términos está en
-  decisiones-pendientes y lo redactará un profesional.
-- «Precisión» va como borrador (no visible) hasta que se defina su métrica.
+ESTADO DEL CONTENIDO: catálogo v2, aprobado el 2026-12-06 (`docs/catalogo-propuesta.md`,
+decisiones-pendientes #24 y #25).
+- Cifras (intentos, coste y diamantes): provisionales; se ajustarán con datos reales.
+- Textos de reglas, técnica, validación, calentamiento y seguridad: aprobados. No son texto legal:
+  el aviso de salud de los Términos lo redactará un profesional (#23).
+- «Precisión» nunca se publicó: queda como borrador oculto y la sustituye «Tiros libres seguidos»
+  (P1, P3).
 """
 
 from dataclasses import dataclass
@@ -78,14 +79,17 @@ CHALLENGES: Final[tuple[ChallengeSeed, ...]] = (
         ),
         scoring=(
             "Cuenta cada canasta lanzada con los dos pies detrás de la línea de 3 puntos, sin "
-            "pisarla. Si pisas la línea al lanzar, ese tiro no cuenta y el intento termina."
+            "pisarla. Lo que cuenta es dónde están tus pies al despegar: al aterrizar puedes "
+            "pisar la línea o la zona. Si pisas la línea al lanzar, ese tiro no cuenta y el "
+            "intento termina."
         ),
         attempt_end=(
             "El intento termina con el primer tiro fallado, al pisar la línea al lanzar o si "
             "pasan más de 15 segundos entre un tiro y el siguiente."
         ),
         rules=(
-            "Canasta a altura reglamentaria (3,05 m) y línea de 3 puntos marcada.",
+            "Canasta a altura reglamentaria (3,05 m) y línea de 3 puntos marcada (vale la de "
+            "cualquier pista).",
             "Puedes recoger tú el balón o que alguien te lo pase.",
             "Puedes lanzar desde cualquier punto detrás de la línea y cambiar de posición.",
         ),
@@ -134,12 +138,14 @@ CHALLENGES: Final[tuple[ChallengeSeed, ...]] = (
             "a la punta de los dedos), como en el fútbol."
         ),
         attempt_end=(
-            "El intento termina cuando el balón toca el suelo o cualquier objeto, cuando lo "
-            "tocas con el brazo o la mano, o al llegar a 10 minutos de grabación (cuenta lo "
-            "conseguido hasta ese momento)."
+            "El intento termina cuando el balón toca el suelo (aunque sea césped) o cualquier "
+            "objeto, cuando lo tocas con el brazo o la mano, o al llegar a 10 minutos de "
+            "grabación (cuenta lo conseguido hasta ese momento)."
         ),
         rules=(
             "Balón de fútbol de talla 5 (reglamentario).",
+            "Cualquier superficie. Si el balón bota en el suelo, el intento termina, aunque sea "
+            "en césped.",
             "Puedes moverte libremente mientras el balón siga dentro del plano del vídeo.",
         ),
         validation=(
@@ -148,7 +154,8 @@ CHALLENGES: Final[tuple[ChallengeSeed, ...]] = (
         ),
         technique=(
             "Toques suaves con el empeine y el tobillo firme. Mantén el balón a la altura de la "
-            "cintura y usa muslos y cabeza para recuperar el control cuando se te escape."
+            "cintura y usa muslos y cabeza para recuperar el control cuando se te escape. Si "
+            "llegas a los 10 minutos, enhorabuena: es la marca máxima del reto."
         ),
         warm_up=(
             "5 minutos de trote suave y movilidad de tobillos, rodillas y caderas.",
@@ -169,8 +176,8 @@ CHALLENGES: Final[tuple[ChallengeSeed, ...]] = (
         short_description="Tu mejor tiempo en 100 metros lisos.",
         discipline="athletics",
         difficulty="medium",
-        # «Solo libre» hasta resolver cómo validar un tiempo fiable con vídeo de móvil
-        # (decisiones-pendientes #11).
+        # «Solo libre» (2026-12-05, catálogo C2): el vídeo de móvil no da un tiempo fiable para
+        # la Liga. Idea futura: vídeo + captura de una app GPS (decisiones-pendientes #11).
         league_eligible=False,
         max_attempts=1,
         entry_cost_coins=150,
@@ -186,12 +193,16 @@ CHALLENGES: Final[tuple[ChallengeSeed, ...]] = (
         ),
         attempt_end="El intento termina al cruzar la línea de meta.",
         rules=(
-            "Distancia de 100 metros medida: pista de atletismo o recorrido medido y llano.",
+            "Pista de atletismo (100 m marcados) o recorrido llano medido con cinta métrica o "
+            "rueda de medir. Una medida con el GPS del móvil no vale.",
             "Corre siempre por la misma calle o línea recta, sin atajos.",
         ),
         validation=(
             "Graba sin cortes de forma que se vean la salida y la llegada; lo ideal es una "
-            "cámara fija en la línea de meta, en perpendicular, con la salida visible al fondo."
+            "cámara fija en la línea de meta, en perpendicular, con la salida visible al fondo. "
+            "El revisor mide el tiempo con el vídeo, desde tu primer movimiento hasta que el "
+            "torso cruza la meta, y lo redondea a la décima. Si no se ven claras la salida y la "
+            "llegada, el intento se rechaza."
         ),
         technique=(
             "Sal con el cuerpo inclinado hacia delante y ve irguiéndote en los primeros 20 "
@@ -228,16 +239,17 @@ CHALLENGES: Final[tuple[ChallengeSeed, ...]] = (
         format="Haz tantas dominadas seguidas como puedas, sin soltar la barra.",
         scoring=(
             "Una dominada válida empieza colgado con los brazos totalmente estirados, sube hasta "
-            "que la barbilla quede claramente por encima de la barra y vuelve a estirar los "
-            "brazos por completo. Agarre prono (palmas hacia delante), anchura libre."
+            "que la barbilla quede por encima de la barra y vuelve a estirar los brazos por "
+            "completo. Agarre prono (palmas hacia delante), anchura libre."
         ),
         attempt_end=(
-            "El intento termina al soltar la barra, al apoyar los pies en el suelo o en "
-            "cualquier soporte, o si pasan más de 5 segundos sin empezar la siguiente "
-            "repetición."
+            "El intento termina al soltar la barra o al apoyar los pies en el suelo o en "
+            "cualquier soporte."
         ),
         rules=(
             "Sin balanceo ni impulso de piernas (kipping): el cuerpo sube con los brazos.",
+            "Sin lastre, bandas elásticas ni ganchos o correas de agarre. Puedes usar magnesio y "
+            "guantes normales.",
             "Las repeticiones a medias (sin barbilla por encima o sin estirar los brazos) no "
             "cuentan, pero el intento continúa.",
         ),
@@ -266,11 +278,58 @@ CHALLENGES: Final[tuple[ChallengeSeed, ...]] = (
         image_path="challenges/dominadas.jpg",
     ),
     ChallengeSeed(
-        slug="precision",
-        title="Precisión",
-        # Borrador hasta definir disciplina, métrica y reglas (no visible para los usuarios).
-        status="draft",
+        slug="tiros-libres-seguidos",
+        title="Tiros libres seguidos",
+        status="published",
         sort_order=50,
+        short_description="¿Cuántos tiros libres encadenas sin fallar?",
+        discipline="basketball",
+        difficulty="medium",
+        league_eligible=True,
+        max_attempts=2,
+        entry_cost_coins=100,
+        diamonds_min=30,
+        diamonds_max=120,
+        metric_kind="count",
+        better="higher",
+        unit_label="tiros libres",
+        format=(
+            "Lanza tiros libres uno tras otro desde la línea de tiro libre. Cuenta cuántos "
+            "encestas seguidos antes del primer fallo."
+        ),
+        scoring=(
+            "Cuenta cada canasta lanzada con los pies detrás de la línea de tiro libre, sin "
+            "pisarla hasta que el balón toque el aro o entre."
+        ),
+        attempt_end=(
+            "El intento termina con el primer tiro fallado, al pisar la línea antes de que el "
+            "balón toque el aro o si pasan más de 15 segundos entre un tiro y el siguiente."
+        ),
+        rules=(
+            "Canasta a altura reglamentaria (3,05 m).",
+            "Línea de tiro libre a 4,60 m del tablero (5,80 m desde la línea de fondo). Si tu "
+            "pista no la tiene, márcala a esa distancia.",
+            "Puedes recoger tú el balón o que alguien te lo pase.",
+        ),
+        validation=(
+            "Graba en un solo plano, sin cortes, en el que se vean a la vez la canasta, la línea "
+            "de tiro libre y tus pies en cada lanzamiento."
+        ),
+        technique=(
+            "Repite la misma rutina antes de cada tiro: pies a la anchura de los hombros, un par "
+            "de botes, respiración y la misma mecánica. Termina el gesto con la muñeca relajada "
+            "y no aceleres entre tiros."
+        ),
+        warm_up=(
+            "5 minutos de movilidad de hombros, muñecas, caderas y tobillos.",
+            "Tiros cercanos al aro y aléjate poco a poco hasta la línea de tiro libre.",
+        ),
+        safety=(
+            "Pista seca, sin obstáculos ni personas en la zona de rebote.",
+            "Usa calzado deportivo con buen agarre.",
+            *_COMMON_SAFETY,
+        ),
+        image_path="challenges/tiros-libres-seguidos.jpg",
     ),
     ChallengeSeed(
         slug="flexiones-1-minuto",
@@ -296,8 +355,9 @@ CHALLENGES: Final[tuple[ChallengeSeed, ...]] = (
             "a estirar los brazos por completo. Solo apoyas manos y puntas de los pies."
         ),
         attempt_end=(
-            "El intento termina a los 60 segundos o si apoyas las rodillas, la cadera o el pecho "
-            "en el suelo. Puedes descansar, pero solo arriba, con los brazos estirados."
+            "El intento termina a los 60 segundos. Puedes parar a descansar cuando quieras: "
+            "cuentan todas las flexiones válidas que hagas en ese minuto, tú decides cómo "
+            "gestionarte."
         ),
         rules=(
             "Manos a la anchura de los hombros, más o menos.",
@@ -307,7 +367,8 @@ CHALLENGES: Final[tuple[ChallengeSeed, ...]] = (
         validation=(
             "Graba de perfil, sin cortes, con el cuerpo entero visible para que se vean la "
             "línea del cuerpo y el ángulo de los codos. El minuto empieza con la primera "
-            "flexión."
+            "flexión. Si puedes, ten un cronómetro visible en el vídeo; si no, el revisor cuenta "
+            "los 60 segundos desde la primera bajada."
         ),
         technique=(
             "Abdomen y glúteos apretados para mantener el cuerpo recto. Codos a unos 45° del "
@@ -323,5 +384,14 @@ CHALLENGES: Final[tuple[ChallengeSeed, ...]] = (
             *_COMMON_SAFETY,
         ),
         image_path="challenges/flexiones-1-minuto.jpg",
+    ),
+    ChallengeSeed(
+        slug="precision",
+        title="Precisión",
+        # Nunca se publicó y la sustituye «Tiros libres seguidos» (P3). Queda como borrador oculto:
+        # la BD exige el contenido completo para archivar, y un borrador ya no existe para el
+        # cliente (404). Se mantiene en el seed para no dejar una fila huérfana sin dueño.
+        status="draft",
+        sort_order=900,
     ),
 )

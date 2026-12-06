@@ -17,8 +17,9 @@ comprueba: `challenges/{slug}.jpg`).
 | `challenges/100-metros.jpg` | `challenges/100-metros.jpg` |
 | `challenges/dominadas.jpg` | `challenges/dominadas.jpg` |
 | `challenges/flexiones-1-minuto.jpg` | `challenges/flexiones-1-minuto.jpg` |
+| `challenges/tiros-libres-seguidos.jpg` | `challenges/tiros-libres-seguidos.jpg` |
 
-«Precisión» es un borrador sin imagen. Nunca subas a este bucket contenido de usuarios: los vídeos
+«Precisión» es un borrador sin imagen. Un test comprueba que cada reto publicado tiene aquí su foto. Nunca subas a este bucket contenido de usuarios: los vídeos
 irán a un bucket privado (Fase 4).
 
 ## Formato
@@ -47,3 +48,4 @@ Se han elegido tomas sin caras reconocibles.
 | `100-metros.jpg` | https://www.pexels.com/photo/a-close-up-shot-of-an-athlete-on-a-race-track-13159243/ | Thomas Ronveaux | 2026-11-04 |
 | `dominadas.jpg` | https://www.pexels.com/photo/man-in-gray-tank-top-doing-pull-ups-on-black-pull-up-bar-5837209/ | RDNE Stock project | 2026-11-06 |
 | `flexiones-1-minuto.jpg` | https://www.pexels.com/photo/a-shirtless-tattooed-man-doing-push-ups-on-the-concrete-floor-5320032/ | cottonbro studio | 2026-11-06 (recortada de nuevo a 4:3) |
+| `tiros-libres-seguidos.jpg` | https://www.pexels.com/photo/basketball-hoop-and-ball-at-night-in-dubai-41089196/ | Rizwan Khan | 2026-12-06 (recorte 4:3 centrado en el aro; sin personas) |

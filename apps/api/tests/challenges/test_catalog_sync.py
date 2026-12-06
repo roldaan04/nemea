@@ -1,6 +1,7 @@
 """Seed del catálogo: datos válidos y sincronización idempotente por slug."""
 
 import dataclasses
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -19,6 +20,8 @@ from tests.challenges.factories import add_challenge
 from tests.participations.support import add_profile, new_key
 
 PUBLISHED = [seed for seed in CHALLENGES if seed.status == "published"]
+# Originales de las fotos que se suben al bucket `challenge-media` (docs/brand/fotos/README.md).
+PHOTOS_DIR = Path(__file__).resolve().parents[4] / "docs" / "brand" / "fotos"
 
 
 class TestSeedData:
@@ -35,14 +38,25 @@ class TestSeedData:
             assert seed.warm_up, seed.slug
             assert seed.safety, seed.slug
 
-    def test_product_decisions_of_phase_2(self) -> None:
+    def test_each_published_image_has_its_original_photo(self) -> None:
+        for seed in PUBLISHED:
+            assert seed.image_path is not None
+            assert (PHOTOS_DIR / seed.image_path).is_file(), seed.image_path
+
+    def test_catalogue_v2_decisions(self) -> None:
         by_slug = {seed.slug: seed for seed in CHALLENGES}
 
-        # «Precisión» no se publica hasta que producto defina su métrica.
+        # P1 y P3 (2026-12-06): «Precisión» nunca se publicó; queda oculta y la sustituye
+        # «Tiros libres seguidos», de Liga y con techo alto (sin empates masivos, #24).
         assert by_slug["precision"].status == "draft"
-        assert by_slug["precision"].metric_kind is None
-        # 100 metros es «Solo libre» hasta resolver su validación (decisiones-pendientes #11).
+        free_throws = by_slug["tiros-libres-seguidos"]
+        assert free_throws.status == "published"
+        assert free_throws.league_eligible is True
+        assert (free_throws.metric_kind, free_throws.better) == ("count", "higher")
+        # C2: 100 metros sigue en «Solo libre» (decisiones-pendientes #11).
         assert by_slug["100-metros"].league_eligible is False
+        # 5 retos de Liga para 3 huecos semanales (R2).
+        assert sum(seed.league_eligible for seed in PUBLISHED) == 5
 
     def test_featured_ranks_and_sort_orders_are_unique(self) -> None:
         ranks = [seed.featured_rank for seed in CHALLENGES if seed.featured_rank is not None]
