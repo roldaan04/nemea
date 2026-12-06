@@ -835,6 +835,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/notification-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tus preferencias de avisos
+         * @description Qué categorías recibes por push y si tienes horas de silencio (22:00–9:00, Madrid). Sin guardar nada, todo está activado. El feed de la app recibe siempre todo.
+         */
+        get: operations["get_notification_preferences"];
+        /**
+         * Guardar tus preferencias de avisos
+         * @description Sustituye las preferencias completas. Idempotente.
+         */
+        put: operations["put_notification_preferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/profile": {
         parameters: {
             query?: never;
@@ -1148,6 +1172,26 @@ export interface paths {
          * @description Clasificación de una temporada por puntos de Liga (R19). Sin `season`, la actual. Cerrada, devuelve la clasificación congelada.
          */
         get: operations["get_season_ranking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reglas del juego
+         * @description Huecos de Liga, puntos por puesto, temporadas, monedas, diamantes, XP y niveles, leídos de la misma configuración versionada que aplica la API. Los logros están en `/me/achievements`.
+         */
+        get: operations["get_rules"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1697,6 +1741,21 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** CoinRules */
+        CoinRules: {
+            /**
+             * Weekly
+             * @description Monedas que llegan cada semana de Liga (R11)
+             */
+            weekly: number;
+            /**
+             * Weekly Activity
+             * @description Extra por semana con algún intento validado
+             */
+            weekly_activity: number;
+            /** Welcome */
+            welcome: number;
+        };
         /**
          * DiamondReward
          * @description Rango de diamantes por rendimiento en un reto validado (regla R15).
@@ -1706,6 +1765,29 @@ export interface components {
             max: number;
             /** Min */
             min: number;
+        };
+        /** DiamondRules */
+        DiamondRules: {
+            /**
+             * Formula
+             * @description Cómo se calculan, en texto
+             */
+            formula: string;
+            /**
+             * Free Weekly Cap
+             * @description Tope semanal de diamantes en retos Libres
+             */
+            free_weekly_cap: number;
+            /**
+             * Shop Available
+             * @description False mientras la tienda sea «próximamente» (R17)
+             */
+            shop_available: boolean;
+            /**
+             * Top Points
+             * @description Puntos que dan el máximo de diamantes del reto
+             */
+            top_points: number;
         };
         /**
          * ErrorResponse
@@ -1800,6 +1882,20 @@ export interface components {
              */
             status: "pending" | "accepted";
             user: components["schemas"]["UserSummary"];
+        };
+        /**
+         * GameRules
+         * @description Las reglas en cifras para la guía de la app. Nada aquí cambia por pagar (R26).
+         */
+        GameRules: {
+            coins: components["schemas"]["CoinRules"];
+            diamonds: components["schemas"]["DiamondRules"];
+            /** Economy Version */
+            economy_version: string;
+            league: components["schemas"]["LeagueRules"];
+            scoring: components["schemas"]["ScoringRules"];
+            season: components["schemas"]["SeasonRules"];
+            xp: components["schemas"]["XpRules"];
         };
         /** GroupCreate */
         GroupCreate: {
@@ -1981,11 +2077,47 @@ export interface components {
              */
             code: string;
         };
+        /** LeagueRules */
+        LeagueRules: {
+            /**
+             * Settlement Delay Hours
+             * @description Horas tras el lunes 00:00 en que se reparten diamantes y XP de puesto
+             */
+            settlement_delay_hours: number;
+            /**
+             * Slots Per Week
+             * @description Retos de Liga por semana (R2), iguales para todos
+             */
+            slots_per_week: number;
+            /** Timezone */
+            timezone: string;
+            /**
+             * Week Starts
+             * @description Inicio de la semana de Liga, en texto
+             */
+            week_starts: string;
+        };
         /** LeagueSlot */
         LeagueSlot: {
             participation: components["schemas"]["ParticipationResponse"] | null;
             /** Slot */
             slot: number;
+        };
+        /**
+         * LeagueStreakResponse
+         * @description Semanas de Liga seguidas con algún intento validado. Solo informativo: no da recompensas.
+         */
+        LeagueStreakResponse: {
+            /**
+             * Best Weeks
+             * @description La racha más larga
+             */
+            best_weeks: number;
+            /**
+             * Current Weeks
+             * @description Racha viva (incluye la semana en curso o la anterior)
+             */
+            current_weeks: number;
         };
         /**
          * LeagueWeekResponse
@@ -2096,6 +2228,42 @@ export interface components {
             items: components["schemas"]["Movement"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /**
+         * NotificationPreferencesBody
+         * @description Qué avisos recibes por push (decisión #31). En la app siempre los ves todos.
+         */
+        NotificationPreferencesBody: {
+            /**
+             * Achievements
+             * @description Logros desbloqueados
+             */
+            achievements: boolean;
+            /**
+             * Quiet Hours
+             * @description Sin push de 22:00 a 9:00 (hora de Madrid)
+             */
+            quiet_hours: boolean;
+            /**
+             * Ranking
+             * @description Te han superado o han batido tu récord
+             */
+            ranking: boolean;
+            /**
+             * Reminders
+             * @description Recordatorio del sábado si te quedan retos de Liga
+             */
+            reminders: boolean;
+            /**
+             * Social
+             * @description Solicitudes de amistad, amigos nuevos y grupos
+             */
+            social: boolean;
+            /**
+             * Validations
+             * @description Intentos validados o rechazados
+             */
+            validations: boolean;
         };
         /**
          * ParticipationChallenge
@@ -2321,6 +2489,16 @@ export interface components {
              */
             video_url: string | null;
         };
+        /** PercentBand */
+        PercentBand: {
+            /**
+             * Top Percent
+             * @description Hasta qué porcentaje del grupo aplica (5 = top 5 %)
+             */
+            top_percent: number;
+            /** Value */
+            value: number;
+        };
         /**
          * PlayerProfile
          * @description Perfil competitivo de cualquier jugador (ADR 0011). Nunca vídeos ni intentos sueltos.
@@ -2350,6 +2528,11 @@ export interface components {
              * @enum {string}
              */
             relationship: "me" | "friend" | "incoming_request" | "group_mate" | "none";
+            /**
+             * Season History
+             * @description Temporadas cerradas en las que puntuó, la más reciente primero (máx. 12)
+             */
+            season_history: components["schemas"]["SeasonHistoryItem"][];
             /** Season Id */
             season_id: string;
             /** Season Points */
@@ -2364,6 +2547,7 @@ export interface components {
              * @description De dónde salen los puntos del mes: suma exactamente `season_points`
              */
             season_scores: components["schemas"]["ScoreItem"][];
+            streak: components["schemas"]["LeagueStreakResponse"];
             user: components["schemas"]["PlayerSummary"];
         };
         /** PlayerSummary */
@@ -2601,6 +2785,51 @@ export interface components {
              */
             rank: number;
         };
+        /** ScoringRules */
+        ScoringRules: {
+            /**
+             * Bands
+             * @description Puntos aproximados por percentil
+             */
+            bands: components["schemas"]["PercentBand"][];
+            /**
+             * Minimum
+             * @description Mínimo para todo resultado validado
+             */
+            minimum: number;
+            /**
+             * Podium
+             * @description Puntos fijos del 1.º, 2.º y 3.º
+             */
+            podium: number[];
+            /** Version */
+            version: string;
+        };
+        /**
+         * SeasonHistoryItem
+         * @description Una temporada cerrada del jugador: su clasificación final congelada (R20).
+         */
+        SeasonHistoryItem: {
+            /**
+             * Participations
+             * @description Retos de Liga puntuados esa temporada
+             */
+            participations: number;
+            /** Points */
+            points: number;
+            /** Rank */
+            rank: number;
+            /**
+             * Season Id
+             * @description «AAAA-MM»
+             */
+            season_id: string;
+            /**
+             * Total Players
+             * @description Jugadores clasificados esa temporada
+             */
+            total_players: number;
+        };
         /** SeasonResponse */
         SeasonResponse: {
             /**
@@ -2630,6 +2859,22 @@ export interface components {
              * @description `open` (en juego), `validating` (día de margen) o `closed` (congelada). Puede crecer.
              */
             status: string;
+        };
+        /** SeasonRules */
+        SeasonRules: {
+            /** End Xp Bands */
+            end_xp_bands: components["schemas"]["PercentBand"][];
+            /** End Xp First */
+            end_xp_first: number;
+            /** End Xp Podium */
+            end_xp_podium: number;
+            /** End Xp Rest */
+            end_xp_rest: number;
+            /**
+             * Validation Grace Days
+             * @description Días del mes siguiente en que aún se validan intentos de la temporada
+             */
+            validation_grace_days: number;
         };
         /**
          * StaffProfile
@@ -2811,6 +3056,28 @@ export interface components {
              * Format: date
              */
             week_start: string;
+        };
+        /** XpRules */
+        XpRules: {
+            /**
+             * Base
+             * @description XP por cada participación con un intento validado
+             */
+            base: number;
+            /** League Bands */
+            league_bands: components["schemas"]["PercentBand"][];
+            /** League Podium */
+            league_podium: number[];
+            /**
+             * Level Step
+             * @description El nivel n exige level_step · n · (n − 1) / 2 XP
+             */
+            level_step: number;
+            /**
+             * Level Thresholds
+             * @description XP para empezar los niveles 1, 2, 3…
+             */
+            level_thresholds: number[];
         };
     };
     responses: never;
@@ -5722,6 +5989,104 @@ export interface operations {
             };
         };
     };
+    get_notification_preferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferencesBody"];
+                };
+            };
+            /** @description Sin sesión o sesión no válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error inesperado */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_notification_preferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationPreferencesBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferencesBody"];
+                };
+            };
+            /** @description Sin sesión o sesión no válida */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Datos no válidos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error inesperado */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     create_my_profile: {
         parameters: {
             query?: never;
@@ -6676,6 +7041,44 @@ export interface operations {
             };
             /** @description Datos no válidos */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Error inesperado */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_rules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameRules"];
+                };
+            };
+            /** @description Sin sesión o sesión no válida */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
